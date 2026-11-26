@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zapatería Las Mil Ideas</title>
+<meta name="description" content="Electrodomésticos en Maiquetía, La Guaira. Envíos a toda Venezuela. Pago Móvil, Zelle, Binance y efectivo.">
+<meta property="og:title" content="Zapatería Las Mil Ideas">
+<meta property="og:description" content="Electrodomésticos en Maiquetía, La Guaira. Envíos a toda Venezuela.">
+<meta property="og:image" content="https://lasmilideas.store/thumb.jpg">
+<meta property="og:url" content="https://lasmilideas.store/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tienda de barrio con catálogo grande, directa y confiable
+   IDEA: la lista de precios impresa convertida en vitrina
+   PICTURE: vitrina de productos reales sobre una franja azul
+   COLOUR and TYPE: azul catálogo dominante, blanco, rojo de precio; Montserrat
+   LAYOUT: cabecera fija, vitrina, filtros, rejilla, carrito lateral */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f4f6,#0d1420);--card:light-dark(#fff,#152033);--ink:light-dark(#14181f,#eef2f7);
+--mute:light-dark(#5b6472,#9aa6b6);--line:light-dark(#e1e4e9,#24324a);
+--blue:#01508f;--blue2:light-dark(#01508f,#5aa2e6);--red:light-dark(#d2232a,#ff5a60);--green:light-dark(#0b7a3b,#4cc985)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #f5b400;outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff;box-shadow:0 2px 10px #0003}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
+.logo{display:flex;flex-direction:column;line-height:1;font-weight:900;letter-spacing:.02em;text-decoration:none;color:#fff}
+.logo b{font-size:20px}.logo span{font-size:12.5px;font-weight:700;opacity:.85;margin-top:3px}
+.search{flex:1;display:flex;max-width:520px;margin-left:auto}
+.search input{width:100%;height:44px;border:0;border-radius:22px;padding:0 18px;font-size:16px;background:#fff;color:#14181f}
+.cartbtn{height:44px;border:0;border-radius:22px;padding:0 16px;background:#fff;color:var(--blue);font-weight:800;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.cartbtn i{font-style:normal;background:#d2232a;color:#fff;border-radius:12px;padding:1px 8px;font-size:13px}
+.hero{background:var(--blue);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:center;padding-block:34px 40px}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:900;text-wrap:balance}
+.hero p{margin:0 0 20px;max-width:46ch;opacity:.9}
+.hero .cta{display:inline-flex;height:48px;align-items:center;padding:0 24px;border-radius:24px;background:#fff;color:var(--blue);font-weight:800;text-decoration:none}
+.shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.shelf div{background:#fff;border-radius:14px;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;padding:10px;box-shadow:0 10px 24px #0004;overflow:hidden}
+.shelf div:nth-child(odd){transform:translateY(14px)}
+.shelf img{width:100%;height:100%;object-fit:contain}
+.bar{position:sticky;top:64px;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:12px;align-items:center;padding-block:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1}
+.chips button{flex:none;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:14px;font-weight:600;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+select{height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:14px}
+main{padding-block:22px 60px}
+.count{color:var(--mute);font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px #0002}
+.card .ph{background:#fff;aspect-ratio:4/3;display:grid;place-items:center;padding:14px;border:0;width:100%}
+.card .ph img{max-width:100%;max-height:100%;object-fit:contain}
+.card .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cat{font-size:13px;color:var(--mute);font-weight:600}
+.card h3{font-size:15px;line-height:1.3;margin:0;font-weight:700}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:8px}
+.price{color:var(--red);font-weight:900;font-size:21px;white-space:nowrap}
+.price sup{font-size:12px}
+.tag{font-size:13px;font-weight:700;border-radius:10px;padding:2px 8px;white-space:nowrap}
+.tag.pre{background:light-dark(#e6eefc,#1d2f52);color:var(--blue2)}.tag.dis{background:light-dark(#e3f5ea,#163a28);color:var(--green)}
+.add{height:44px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;width:100%;margin-top:8px}
+.add:active{transform:scale(.98)}
+.empty{padding:60px 0;text-align:center;color:var(--mute)}
+.ov{position:fixed;inset:0;background:#0008;z-index:40;display:none}
+.ov.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--card);z-index:50;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dh h2{margin:0;font-size:20px}
+.x{width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1}
+.items{flex:1;overflow:auto;padding:8px 18px}
+.it{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.it img{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:10px}
+.it b{font-size:14px;display:block;line-height:1.3}.it small{color:var(--mute);font-size:13px}
+.qty{display:flex;align-items:center;gap:4px;margin-top:6px}
+.qty button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:800}
+.it .p{font-weight:800;white-space:nowrap;text-align:right}
+.rm{border:0;background:none;color:var(--mute);font-size:13px;text-decoration:underline;padding:4px 0}
+.df{padding:16px 18px;border-top:1px solid var(--line);display:grid;gap:10px}
+.tot{display:flex;justify-content:space-between;font-size:18px;font-weight:800}
+.df input,.df textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;background:var(--bg)}
+.go{height:48px;border:0;border-radius:24px;background:#d2232a;color:#fff;font-weight:800;font-size:16px}
+.go:disabled{opacity:.45}
+.note{font-size:13px;color:var(--mute);margin:0}
+dialog{border:0;border-radius:18px;padding:0;width:min(760px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0009}
+.dm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.dm .ph{background:#fff;display:grid;place-items:center;padding:24px;min-height:280px}
+.dm .ph img{max-width:100%;max-height:340px;object-fit:contain}
+.dm .tx{padding:22px;display:flex;flex-direction:column;gap:10px}.dm .tx .cp{align-self:flex-start}
+.dm h2{margin:0;font-size:22px;line-height:1.2}
+.dm p{margin:0;font-size:15px;color:var(--mute)}
+.dm .code{font-size:13px;color:var(--mute)}
+.ordertxt{width:100%;min-height:180px;font-size:14px}
+.info{background:var(--card);border-top:1px solid var(--line)}
+.info h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 18px;font-weight:900}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s}
+.steps div{background:var(--bg);border-radius:16px;padding:18px}
+.steps b{display:flex;align-items:center;gap:10px;font-size:17px;margin-bottom:6px}
+.steps b::before{counter-increment:s;content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none}
+.steps p,.cols p{margin:0;color:var(--mute);font-size:15px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:40px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.pills span{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-weight:700;font-size:14px}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{font-weight:700;cursor:pointer;min-height:24px}
+details p{margin:8px 0 0;color:var(--mute);font-size:15px}
+.faq{margin-top:40px;max-width:820px}
+.paycards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:0 0 14px}
+.pc{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:4px}
+.pc b{font-size:16px}.pc span{font-size:15px;overflow-wrap:anywhere}.pc small{color:var(--mute);font-size:13px}
+.cp{justify-self:start;margin-top:6px;height:36px;border-radius:18px;border:1px solid var(--blue2);background:none;color:var(--blue2);font-weight:700;font-size:14px;padding:0 14px}
+.paybox{background:var(--bg);border:1px dashed var(--blue2);border-radius:12px;padding:10px 12px;font-size:14px;display:grid;gap:2px}
+.paybox:empty{display:none}
+.addr{background:var(--bg);border-radius:14px;padding:14px 16px;margin-top:12px;font-size:15px}
+.fl{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:-4px}
+.df select{width:100%;height:44px;border-radius:10px;font-size:16px;background:var(--bg)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts label{flex:1 1 auto;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14px;font-weight:600;cursor:pointer;text-align:center;white-space:nowrap}
+.opts input{position:absolute;opacity:0;pointer-events:none;white-space:nowrap}
+.opts label:has(input:checked){background:var(--blue);border-color:var(--blue);color:#fff}
+.opts label:has(input:focus-visible){outline:3px solid #f5b400}
+.err{color:var(--red);font-size:13px;font-weight:700;margin:0;min-height:0}
+.drawer{overflow-y:auto}.items{flex:none}.df{border-top:1px solid var(--line)}#send{position:sticky;bottom:10px;box-shadow:0 6px 16px #0003}
+.wa{position:fixed;right:18px;bottom:18px;z-index:30;height:54px;border-radius:27px;background:#1faa53;color:#fff;font-weight:800;display:flex;align-items:center;gap:8px;padding:0 20px;text-decoration:none;box-shadow:0 8px 20px #0004}
+.wa svg{width:24px;height:24px}
+footer{background:var(--blue);color:#fff;padding:28px 0;font-size:14px}
+footer b{font-size:18px;font-weight:900}
+.igl{display:inline-flex;align-items:center;gap:8px;margin-top:12px;height:44px;padding:0 18px;border-radius:22px;background:#fff;color:var(--blue);font-weight:800;text-decoration:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:#14181f;color:#fff;padding:12px 18px;border-radius:24px;font-weight:600;z-index:60;transition:transform .2s;pointer-events:none}
+.toast.on{transform:translate(-50%,0)}
+@media(max-width:760px){.steps,.cols{grid-template-columns:1fr}.wa span{display:none}.wa{padding:0 15px}.hero .wrap{grid-template-columns:1fr}.shelf{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.dm{grid-template-columns:1fr}.dm .ph{min-height:200px}}
+@media(max-width:600px){.top .wrap{flex-wrap:wrap;padding-block:10px;gap:10px}.search{order:3;max-width:none;flex-basis:100%}.bar{top:118px}.logo b{font-size:18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card h3{font-size:14px}.price{font-size:18px}.card .bd{padding:10px}.bar .wrap{flex-wrap:wrap}.chips{flex-basis:100%}}
+
+.toast{white-space:nowrap;max-width:90vw}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#inicio"><b>ZAPATERÍA</b><span>LAS MIL IDEAS</span></a>
+  <label class="search"><input id="q" type="search" placeholder="Buscar producto o código…" aria-label="Buscar"></label>
+  <button class="cartbtn" id="openCart" aria-label="Abrir carrito">Carrito <i id="cc">0</i></button>
+</div></header>
+
+<section class="hero" id="inicio"><div class="wrap">
+  <div>
+    <h1>Todo para tu hogar, a un mensaje de distancia</h1>
+    <p>Aires acondicionados, neveras, lavadoras, televisores, cocinas y más. Local en Maiquetía, La Guaira, y envíos a toda Venezuela. Paga con Pago Móvil, Zelle, Binance o efectivo.</p>
+    <a class="cta" href="#productos">Ver productos</a> <a class="cta" href="#como-comprar" style="background:transparent;color:#fff;border:2px solid #fff;margin-left:8px">Cómo comprar</a>
+  </div>
+  <div class="shelf" id="shelf" aria-hidden="true"></div>
+</div></section>
+
+<div class="bar" id="productos"><div class="wrap">
+  <div class="chips" id="chips" role="toolbar" aria-label="Categorías"></div>
+  <select id="sort" aria-label="Ordenar">
+    <option value="">Destacados</option><option value="asc">Precio: menor a mayor</option><option value="desc">Precio: mayor a menor</option><option value="dis">Disponibles primero</option>
+  </select>
+</div></div>
+
+<main class="wrap">
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>No encontramos productos con esa búsqueda.</div>
+</main>
+
+<section class="info band" id="como-comprar"><div class="wrap">
+  <h2>Cómo comprar</h2>
+  <div class="steps">
+    <div><b>Elige tus productos</b><p>Agrégalos al carrito. Puedes cambiar cantidades cuando quieras.</p></div>
+    <div><b>Envía tu pedido</b><p>Completa tus datos, la forma de pago y de entrega. El pedido te llega listo en WhatsApp.</p></div>
+    <div><b>Paga y recibe</b><p>Paga con los datos de esta página y envía el comprobante por WhatsApp. Al verificar el pago coordinamos la entrega o el retiro.</p></div>
+  </div>
+  <div class="cols">
+    <div id="pagos"><h2>Formas de pago</h2>
+      <div class="paycards" id="paycards"></div>
+      <p>Los precios están en dólares. Si pagas por Pago Móvil se calcula a la tasa oficial BCV del día. Envía el comprobante por WhatsApp para confirmar tu pedido.</p></div>
+    <div id="envios"><h2>Entregas</h2>
+      <div class="pills"><span>24 a 72 horas</span><span>Retiro en el local</span><span>Delivery en La Guaira</span><span>Envío nacional</span></div>
+      <p><b>Entregas de 24 a 72 horas</b> después de verificar tu pago (productos disponibles). Hacemos envíos a todo el país por MRW, Zoom o Tealca, con cobro a destino. El costo del delivery depende de la zona y se confirma por WhatsApp.</p>
+      <div class="addr"><b>Nuestro local</b><br>Frente a la Tienda Total, Maiquetía, La Guaira, Venezuela<br><a class="cp" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:10px" href="https://www.google.com/maps/search/?api=1&query=Tienda+Total+Maiquet%C3%ADa+La+Guaira+Venezuela" target="_blank" rel="noopener">Cómo llegar en Google Maps</a></div></div>
+  </div>
+  <div class="faq"><h2>Preguntas frecuentes</h2>
+    <details><summary>¿Qué significa pre-venta?</summary><p>Son productos que se apartan con tu pago y se entregan cuando llega el inventario. Te informamos la fecha estimada al confirmar el pedido.</p></details>
+    <details><summary>¿Los productos tienen garantía?</summary><p>Escríbenos por WhatsApp y te indicamos la garantía de cada producto antes de comprar. Conserva tu comprobante de compra.</p></details>
+    <details><summary>¿Dónde están ubicados?</summary><p>En Maiquetía, La Guaira, frente a la Tienda Total. Puedes retirar tu pedido en el local.</p></details>
+    <details><summary>¿Puedo pagar una parte en bolívares y otra en dólares?</summary><p>Sí, puedes combinar formas de pago. Indícalo en tu pedido y te ayudamos.</p></details>
+    <details><summary>¿Cuánto tarda la entrega?</summary><p>Los productos disponibles se entregan entre 24 y 72 horas después de verificar el pago, según tu zona. Los envíos nacionales dependen de la empresa de encomiendas.</p></details>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><b>Zapatería Las Mil Ideas</b><br>Frente a la Tienda Total, Maiquetía, La Guaira · Envíos a toda Venezuela · Precios en dólares (USD)<br>WhatsApp: +31 643 749 598 · Instagram: @lasmilideas.ve<br><a class="igl" href="https://www.instagram.com/lasmilideas.ve/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Síguenos @lasmilideas.ve</a></div></footer>
+<a class="wa" id="wa" href="https://wa.me/31643749598?text=Hola%2C%20vengo%20de%20la%20tienda%20web" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.2Z"/></svg><span>Escríbenos</span></a>
+
+<div class="ov" id="ov"></div>
+<aside class="drawer" id="drawer" aria-label="Carrito">
+  <div class="dh"><h2>Tu pedido</h2><button class="x" id="closeCart" aria-label="Cerrar">×</button></div>
+  <div class="items" id="items"></div>
+  <div class="df">
+    <div class="tot"><span>Total</span><span id="total">$0.00</span></div>
+    <input id="nm" placeholder="Nombre y apellido *" autocomplete="name">
+    <input id="tl" type="tel" placeholder="Teléfono *" autocomplete="tel" inputmode="tel">
+    <select id="st" aria-label="Estado"><option value="">Estado *</option></select>
+    <div class="fl">Entrega *</div>
+    <div class="opts" id="ent"></div>
+    <textarea id="ad" rows="2" placeholder="Ciudad y dirección (u oficina de MRW, Zoom o Tealca)"></textarea>
+    <div class="fl">Forma de pago *</div>
+    <div class="opts" id="pay"></div>
+    <div class="paybox" id="paybox"></div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="go" id="send" disabled>Enviar pedido por WhatsApp</button>
+    <p class="note" id="sendnote"></p>
+  </div>
+</aside>
+
+<dialog id="dlg"></dialog>
+<dialog id="odlg"><div class="tx" style="padding:22px;display:grid;gap:12px">
+  <h2 style="margin:0;font-size:20px">Tu pedido</h2>
+  <p class="note">Copia este texto y envíalo por WhatsApp a la tienda.</p>
+  <textarea class="ordertxt" id="otxt" readonly></textarea>
+  <div style="display:flex;gap:10px"><button class="go" id="copy" style="flex:1">Copiar pedido</button><button class="add" id="oclose" style="width:auto;padding:0 20px;margin:0">Cerrar</button></div>
+</div></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const WHATSAPP = "31643749598"; // número de la tienda con código de país, sin + ni espacios. Ej: "584121234567"
+const P = [{"code": "OSP-021B", "cat": "Altavoces", "title": "Altavoz portátil waterproof IPX5 gris 25W", "desc": "ALTAVOZ PORTATIL Waterproof IPX5 GRIS 25W de bateria de litio recargable 11V Iluminación LED, Conexiones: TIPO C/USB/TF/AUX/TWS, Bluetooth 5.3 Potencia de salida e impedancia del altavoz: 25W; altavoz:: 3.5”, 4ohm, 25W; 1.5” 4ohm/8W", "price": 72.8, "status": "Pre-Venta", "img": "img/8d9aa37048.jpg", "tags": "corneta cornetas parlante corneta bluetooth bocina sonido"}, {"code": "OSP-018B", "cat": "Altavoces", "title": "Altavoz portátil waterproof IPX5 negro 40W", "desc": "ALTAVOZ PORTATIL Waterproof IPX5 NEGRO 40W de bateria de litio recargable 7,4V Iluminación LED, Conexiones: TIPO C/USB/TF/FM/AUX/TWS, Bluetooth 5.3 Potencia de salida e impedancia del altavoz: 20 W x 2; altavoz: 3” 4 ohm/20 W", "price": 76.7, "status": "Pre-Venta", "img": "img/f3c5b42ffd.jpg", "tags": "corneta cornetas parlante corneta bluetooth bocina sonido"}, {"code": "OSP-019G", "cat": "Altavoces", "title": "Altavoz portátil waterproof IPX5 gris 40W", "desc": "ALTAVOZ PORTATIL Waterproof IPX5 GRIS 40W de bateria de litio recargable 7,4V Iluminación LED, Conexiones: TIPO C/USB/TF/FM/AUX/TWS, Bluetooth 5.3 Potencia de salida e impedancia del altavoz: 20 W x 2; altavoz: 3” 4 ohm/20 W", "price": 76.7, "status": "Pre-Venta", "img": "img/f3c5b42ffd.jpg", "tags": "corneta cornetas parlante corneta bluetooth bocina sonido"}, {"code": "OSP-020A", "cat": "Altavoces", "title": "Altavoz portátil waterproof IPX5 azul 40W", "desc": "ALTAVOZ PORTATIL Waterproof IPX5 AZUL40W de bateria de litio recargable 7,4V Iluminación LED, Conexiones: TIPO C/USB/TF/FM/AUX/TWS, Bluetooth 5.3 Potencia de salida e impedancia del altavoz: 20 W x 2; altavoz: 3” 4 ohm/20 W", "price": 76.7, "status": "Pre-Venta", "img": "img/f3c5b42ffd.jpg", "tags": "corneta cornetas parlante corneta bluetooth bocina sonido"}, {"code": "OSP-012B", "cat": "Altavoces", "title": "Altavoz portátil woofer 8 pulg x 1", "desc": "ALTAVOZ PORTATIL Woofer 8 pulg x 1. bateria recargable, iluminación LED: RGB. Conexiones: AUX, TF, USB, SD, RADIO AM/FM. Bluetooh 5.2.", "price": 83.2, "status": "", "img": "img/c5a1d86baa.jpg", "tags": "corneta cornetas parlante corneta bluetooth bocina sonido"}, {"code": "OSP-015R", "cat": "Altavoces", "title": "Altavoz portátil con ruedas y asa woofer 8 pulg x 1", "desc": "ALTAVOZ PORTATIL con ruedas y asa woofer 8 pulg x 1, bateria recargable. iluminación LED: RGB. Conexiones: AUX, TF, USB, SD, RADIO AM/FM. Bluetooh 5.2. potencia de salida: PMPO: 300W, RMS: 40W.", "price": 102.7, "status": "", "img": "img/83e0e3d79e.jpg", "tags": "corneta cornetas parlante corneta bluetooth bocina sonido"}, {"code": "OSP-016A", "cat": "Altavoces", "title": "Altavoz portátil con atril y asa woofer 12 pulg x 1", "desc": "ALTAVOZ PORTATIL con atril y asa woofer 12 pulg x 1, bateria recargable. iluminación LED: RGB. Conexiones: AUX, TF, USB, SD, RADIO AM/FM. Bluetooh 5.2. potencia de salida: PMPO: 500W, RMS: 80W.", "price": 123.5, "status": "Pre-Venta", "img": "img/84c7f03132.jpg", "tags": "corneta cornetas parlante corneta bluetooth bocina sonido"}, {"code": "OSP-017A", "cat": "Altavoces", "title": "Altavoz portátil con atril y asa woofer 15 pulg x 1", "desc": "ALTAVOZ PORTATIL con atril y asa woofer 15 pulg x 1, bateria recargable. iluminación LED: RGB. Conexiones: AUX, TF, USB, SD, RADIO AM/FM. Bluetooh 5.2. potencia de salida: PMPO: 800W, RMS: 80W.", "price": 175.5, "status": "Pre-Venta", "img": "img/84c7f03132.jpg", "tags": "corneta cornetas parlante corneta bluetooth bocina sonido"}, {"code": "OSP-013T", "cat": "Altavoces", "title": "Altavoz portátil torre woofer 8 pulg x 2", "desc": "ALTAVOZ PORTATIL torre woofer 8 pulg x 2 , bateria recargable, iluminación LED: RGB. Conexiones: AUX, TF, USB, SD, RADIO AM/FM. Bluetooh 5.2. potencia de salida: PMPO: 400W, RMS: 80W.", "price": 193.7, "status": "", "img": "img/693ee6ecea.jpg", "tags": "corneta cornetas parlante corneta bluetooth bocina sonido"}, {"code": "OSP-014T", "cat": "Altavoces", "title": "Altavoz portátil torre woofer 10 pulg x 2", "desc": "ALTAVOZ PORTATIL torre woofer 10 pulg x 2, bateria recargable, iluminación LED: RGB. Conexiones: AUX, TF, USB, SD, RADIO AM/FM. Bluetooh 5.2. potencia de salida: PMPO: 600W, RMS: 100W.", "price": 232.7, "status": "Pre-Venta", "img": "img/693ee6ecea.jpg", "tags": "corneta cornetas parlante corneta bluetooth bocina sonido"}, {"code": "OSP-024T", "cat": "Altavoces", "title": "Altavoz portátil tipo torre woofer 12\" x 2", "desc": "ALTAVOZ PORTATIL tipo torre woofer 12inchX2 de bateria recargable Iluminación LED: RGB, Conexiones: AUX, TF, SD, USB, RADIO AM/FM, Bluetooth 5.2 Potencia de salida: 120W Control remoto, Material del gabinete: Plástico ABS, Rango de frecuencia: 45Hz-20KHz Pantalla de visualización, 1 Micrófono Inalambrico, con asa.", "price": 336.7, "status": "", "img": "img/e55002cde2.jpg", "tags": "corneta cornetas parlante corneta bluetooth bocina sonido"}, {"code": "OAW-05M", "cat": "Aires acondicionados", "title": "Aire acondicionado de ventana 5.000 BTU · 110V, manual", "desc": "AIRE ACONDICIONADO DE VENTANA 5.000 BTU: 110V, manual", "price": 139.1, "status": "Pre-Venta", "img": "img/a307c1da13.jpg", "tags": "aire aires split ac clima"}, {"code": "OAW-06M", "cat": "Aires acondicionados", "title": "Aire acondicionado de ventana 6.000 BTU · 110V, manual", "desc": "AIRE ACONDICIONADO DE VENTANA 6.000 BTU: 110V, manual", "price": 145.6, "status": "Disponible", "img": "img/8d1f57e8c8.jpg", "tags": "aire aires split ac clima"}, {"code": "OAW-09C", "cat": "Aires acondicionados", "title": "Aire acondicionado de ventana 9.000 BTU · 110V, control remoto", "desc": "AIRE ACONDICIONADO DE VENTANA 9.000 BTU: 110V, Control Remoto", "price": 193.7, "status": "Pre-Venta", "img": "img/281c0cf1a1.jpg", "tags": "aire aires split ac clima"}, {"code": "OAW-09M", "cat": "Aires acondicionados", "title": "Aire acondicionado de ventana 9.000 BTU · 110V, manual", "desc": "AIRE ACONDICIONADO DE VENTANA 9.000 BTU: 110V, Manual", "price": 206.7, "status": "Pre-Venta", "img": "img/51b092d8d0.jpg", "tags": "aire aires split ac clima"}, {"code": "OAW-12M2", "cat": "Aires acondicionados", "title": "Aire acondicionado de ventana 12.000 BTU · 220V, manual", "desc": "AIRE ACONDICIONADO DE VENTANA 12.000 BTU: 220V, manual", "price": 266.5, "status": "Pre-Venta", "img": "img/665e7f692e.jpg", "tags": "aire aires split ac clima"}, {"code": "OAW-12C2", "cat": "Aires acondicionados", "title": "Aire acondicionado de ventana 12.000 BTU · 220V, control remoto", "desc": "AIRE ACONDICIONADO DE VENTANA 12.000 BTU: 220V, Control remoto", "price": 271.7, "status": "Disponible", "img": "img/fe5bfb0483.jpg", "tags": "aire aires split ac clima"}, {"code": "OAW-12C1", "cat": "Aires acondicionados", "title": "Aire acondicionado de ventana 12.000 BTU · 110V, control remoto", "desc": "AIRE ACONDICIONADO DE VENTANA 12.000 BTU: 110V, Control remoto", "price": 279.5, "status": "Disponible", "img": "img/43dae2e61b.jpg", "tags": "aire aires split ac clima"}, {"code": "OAW-12M1", "cat": "Aires acondicionados", "title": "Aire acondicionado de ventana 12.000 BTU · 110V, manual", "desc": "AIRE ACONDICIONADO DE VENTANA 12.000 BTU: 110V, Manual", "price": 279.5, "status": "Pre-Venta", "img": "img/7177cc7c7c.jpg", "tags": "aire aires split ac clima"}, {"code": "OAW-24M2", "cat": "Aires acondicionados", "title": "Aire acondicionado de ventana 24.000 BTU · 220V, manual", "desc": "AIRE ACONDICIONADO DE VENTANA 24.000 BTU: 220V, Manual", "price": 583.7, "status": "Pre-Venta", "img": "img/7177cc7c7c.jpg", "tags": "aire aires split ac clima"}, {"code": "OAS-122W", "cat": "Aires acondicionados", "title": "Aire acondicionado splits 12.000 BTU · 220V, control remoto", "desc": "AIRE ACONDICIONADO SPLITS 12.000 BTU: 220V, Control Remoto", "price": 305.5, "status": "Disponible", "img": "img/e30318ff1b.jpg", "tags": "aire aires split ac clima"}, {"code": "OAS-18W2", "cat": "Aires acondicionados", "title": "Aire acondicionado splits 18.000 BTU · 220V, control remoto", "desc": "AIRE ACONDICIONADO SPLITS 18.000 BTU: 220V, Control Remoto", "price": 479.7, "status": "Pre-Venta", "img": "img/e30318ff1b.jpg", "tags": "aire aires split ac clima"}, {"code": "OAS-24W2", "cat": "Aires acondicionados", "title": "Aire acondicionado splits 24.000 BTU · 220V, control remoto", "desc": "AIRE ACONDICIONADO SPLITS 24.000 BTU: 220V, Control Remoto", "price": 622.7, "status": "Pre-Venta", "img": "img/171f1add36.jpg", "tags": "aire aires split ac clima"}, {"code": "OAS-36W2", "cat": "Aires acondicionados", "title": "Aire acondicionado splits 36.000 BTU · 220V, control remoto", "desc": "AIRE ACONDICIONADO SPLITS 36.000 BTU: 220V, Control Remoto", "price": 973.7, "status": "Pre-Venta", "img": "img/171f1add36.jpg", "tags": "aire aires split ac clima"}, {"code": "OAP-60LI", "cat": "Aires acondicionados", "title": "Aire acondicionado piso techo 60.000 BTU · con control remoto, condensación de carga superior", "desc": "AIRE ACONDICIONADO PISO TECHO 60.000 BTU: con control remoto, condensación de carga superior, blanco 6ton", "price": 1586.0, "status": "Disponible", "img": "img/171f1add36.jpg", "tags": "aire aires split ac clima"}, {"code": "OEG-4WTE", "cat": "Cocinas", "title": "Cocina gas 4 hornillas con tapa de vidrio, color blanco", "desc": "COCINA GAS 4 HORNILLAS C/TAPA DE VIDRIO: Tope Acero Inox, 1 Rejilla Horno, Color Blanco", "price": 149.5, "status": "Pre-Venta", "img": "img/560d2cfb9c.jpg", "tags": "estufa cocina gas"}, {"code": "OEG-4BTE", "cat": "Cocinas", "title": "Cocina gas 4 hornillas con tapa de vidrio, color negro", "desc": "COCINA GAS 4 HORNILLAS C/TAPA DE VIDRIO: Tope Acero Inox, 1 Rejilla Horno, Color Negro", "price": 149.5, "status": "Pre-Venta", "img": "img/560d2cfb9c.jpg", "tags": "estufa cocina gas"}, {"code": "OEG-4GTE", "cat": "Cocinas", "title": "Cocina gas 4 hornillas con tapa de vidrio, color gris", "desc": "COCINA GAS 4 HORNILLAS C/TAPA DE VIDRIO: Tope Acero Inox, 1 Rejilla Horno, Color Gris", "price": 149.5, "status": "Pre-Venta", "img": "img/560d2cfb9c.jpg", "tags": "estufa cocina gas"}, {"code": "OEG-4ITM", "cat": "Cocinas", "title": "Cocina gas 4 hornillas tope acero inox", "desc": "COCINA GAS 4 HORNILLAS TOPE ACERO INOX Material Acero Inox", "price": 162.5, "status": "Pre-Venta", "img": "img/fa07715f88.jpg", "tags": "estufa cocina gas"}, {"code": "OEG-6BTM", "cat": "Cocinas", "title": "Cocina gas 6 hornillas con tapa de vidrio, color negro", "desc": "COCINA GAS 6 HORNILLAS C/TAPA DE VIDRIO: Tope Acero Inox, 1 Rejilla Horno, Color Negro", "price": 323.7, "status": "Pre-Venta", "img": "img/1e08cf778d.jpg", "tags": "estufa cocina gas"}, {"code": "OEG-6STM", "cat": "Cocinas", "title": "Cocina gas 6 hornillas con tapa de vidrio, color gris", "desc": "COCINA GAS 6 HORNILLAS C/TAPA DE VIDRIO: Tope Acero Inox, 1 Rejilla Horno, Color Gris", "price": 323.7, "status": "Pre-Venta", "img": "img/1e08cf778d.jpg", "tags": "estufa cocina gas"}, {"code": "OEG-4MSW", "cat": "Cocinas", "title": "Cocina de mesa gas 4 hornillas tope acero inox, color blanco", "desc": "COCINA DE MESA GAS 4 HORNILLAS TOPE ACERO INOX con rejillas esmaltadas doble removibles, perillas removibles, color: Blanco", "price": 54.6, "status": "Disponible", "img": "img/57c007a3ed.jpg", "tags": "estufa cocina gas"}, {"code": "OEG-4MSB", "cat": "Cocinas", "title": "Cocina de mesa gas 4 hornillas tope acero inox, color negro", "desc": "COCINA DE MESA GAS 4 HORNILLAS TOPE ACERO INOX con rejillas esmaltadas doble removibles, perillas removibles, color: Negro", "price": 54.6, "status": "Disponible", "img": "img/57c007a3ed.jpg", "tags": "estufa cocina gas"}, {"code": "OEG-4MSG", "cat": "Cocinas", "title": "Cocina de mesa gas 4 hornillas tope acero inox, color gris", "desc": "COCINA DE MESA GAS 4 HORNILLAS TOPE ACERO INOX con rejillas esmaltadas doble removibles, perillas removibles, color: Gris", "price": 54.6, "status": "Disponible", "img": "img/57c007a3ed.jpg", "tags": "estufa cocina gas"}, {"code": "OCH-99S", "cat": "Congeladores", "title": "Congelador blanco 99 LTS (modelo s)", "desc": "CONGELADOR BLANCO 99 LTS: función dual, cesta, recubrimiento interior de aluminio", "price": 193.7, "status": "Pre-Venta", "img": "img/5cf56b85e0.jpg", "tags": "freezer congelador nevera horizontal"}, {"code": "OCH-198S", "cat": "Congeladores", "title": "Congelador blanco 198 LTS", "desc": "CONGELADOR BLANCO 198 LTS: función dual, cesta, recubrimiento interior de aluminio", "price": 297.7, "status": "Pre-Venta", "img": "img/5cf56b85e0.jpg", "tags": "freezer congelador nevera horizontal"}, {"code": "OCH-99W", "cat": "Congeladores", "title": "Congelador blanco 99 LTS (modelo w)", "desc": "CONGELADOR BLANCO 99 LTS: función dual, cesta, recubrimiento interior de aluminio", "price": 188.5, "status": "Pre-Venta", "img": "img/fd3101f603.jpg", "tags": "freezer congelador nevera horizontal"}, {"code": "OCH-293W", "cat": "Congeladores", "title": "Congelador horizontal blanco 293 LTS", "desc": "CONGELADOR HORIZONTAL BLANCO 293 LTS: función dual, cesta, recubrimiento interior de aluminio", "price": 427.7, "status": "Pre-Venta", "img": "img/fd3101f603.jpg", "tags": "freezer congelador nevera horizontal"}, {"code": "OCH-508W", "cat": "Congeladores", "title": "Congelador horizontal blanco 508 LTS", "desc": "CONGELADOR HORIZONTAL BLANCO 508 LTS: función dual, cesta, recubrimiento interior de aluminio", "price": 765.7, "status": "Pre-Venta", "img": "img/0d3df32076.jpg", "tags": "freezer congelador nevera horizontal"}, {"code": "OFC-45SB", "cat": "Fabricadores de hielo", "title": "Fabricador comercial 45 kg", "desc": "FABRICADOR COMERCIAL 45 KG Acero inoxidable , hielo instantaneo, hace 03 tamanos de hielo, alarma cuando esta listo el hielo y para hielo", "price": 370.5, "status": "Disponible", "img": "img/b270c9abab.jpg", "tags": "maquina de hielo hielera"}, {"code": "OFC-60SB", "cat": "Fabricadores de hielo", "title": "Fabricador comercial 60 kg", "desc": "FABRICADOR COMERCIAL 60 KG Acero inoxidable , hielo instantaneo, hace 03 tamanos de hielo, alarma cuando esta listo el hielo y para hielo", "price": 453.7, "status": "Disponible", "img": "img/ae0938ca78.jpg", "tags": "maquina de hielo hielera"}, {"code": "OWD-03B", "cat": "Dispensadores de agua", "title": "Dispensador de agua fría y caliente, color negro", "desc": "DISPENSADOR DE AGUA FRIA Y CALIENTE con carga superior, tanque acero inox, almacenamiento y bloqueo agua caliente color negro", "price": 113.1, "status": "Pre-Venta", "img": "img/eba4ee24b5.jpg", "tags": "botellon botellón filtro enfriador"}, {"code": "OWD-03S", "cat": "Dispensadores de agua", "title": "Dispensador de agua fría y caliente, color gris", "desc": "DISPENSADOR DE AGUA FRIA Y CALIENTE con carga superior, tanque acero inox, almacenamiento y bloqueo agua caliente color gris", "price": 113.1, "status": "Pre-Venta", "img": "img/98cf9bbef2.jpg", "tags": "botellon botellón filtro enfriador"}, {"code": "OWD-G2W", "cat": "Dispensadores de agua", "title": "Dispensador de agua diseño de lujo, color blanco", "desc": "DISPENSADOR DE AGUA DISEÑO DE LUJO puerta de vidrio, despensa, agua fría caliente y bloqueo para niños , color blanco", "price": 115.7, "status": "Pre-Venta", "img": "img/eba4ee24b5.jpg", "tags": "botellon botellón filtro enfriador"}, {"code": "OWD-G2B", "cat": "Dispensadores de agua", "title": "Dispensador de agua diseño de lujo, color negro", "desc": "DISPENSADOR DE AGUA DISEÑO DE LUJO puerta de vidrio, despensa, agua fría caliente y bloqueo para niños , color negro", "price": 115.7, "status": "Pre-Venta", "img": "img/fbf2776aa4.jpg", "tags": "botellon botellón filtro enfriador"}, {"code": "OWD-G2S", "cat": "Dispensadores de agua", "title": "Dispensador de agua diseño de lujo, color plata", "desc": "DISPENSADOR DE AGUA DISEÑO DE LUJO puerta de vidrio, despensa, agua fría caliente y bloqueo para niños , color plata", "price": 115.7, "status": "Pre-Venta", "img": "img/fbf2776aa4.jpg", "tags": "botellon botellón filtro enfriador"}, {"code": "ORT-207S", "cat": "Refrigeradores", "title": "Refrigerador top mount semi-escarcha 207L", "desc": "REFRIGERADOR TOP MOUNT Semi-escarcha 207 lts vcm con bandeja para hielos y huevos, voltage 110v", "price": 349.7, "status": "", "img": "img/de0cb7cb82.jpg", "tags": "nevera neveras heladera frigorifico"}, {"code": "ORT-290V", "cat": "Refrigeradores", "title": "Refrigerador top mount sin escarcha 290L", "desc": "REFRIGERADOR TOP MOUNT Sin escarcha 290 lts vcm con bandeja para hielos y huevos, voltage 110v", "price": 622.7, "status": "Pre-Venta", "img": "img/22172c91a9.jpg", "tags": "nevera neveras heladera frigorifico"}, {"code": "ORT-350V", "cat": "Refrigeradores", "title": "Refrigerador top mount sin escarcha 350L", "desc": "REFRIGERADOR TOP MOUNT Sin escarcha 350 lts vcm con bandeja para hielos y huevos, voltage 110v", "price": 674.7, "status": "Pre-Venta", "img": "img/22172c91a9.jpg", "tags": "nevera neveras heladera frigorifico"}, {"code": "ORT-390V", "cat": "Refrigeradores", "title": "Refrigerador top mount sin escarcha 390L", "desc": "REFRIGERADOR TOP MOUNT Sin escarcha 390 lts vcm con bandeja para hielos y huevos, voltage 110v", "price": 726.7, "status": "Pre-Venta", "img": "img/22172c91a9.jpg", "tags": "nevera neveras heladera frigorifico"}, {"code": "ORE-095S", "cat": "Refrigeradores", "title": "Refrigerador ejecutivo 95L, color plata", "desc": "REFRIGERADOR EJECUTIVO Con Escarcha Una Puerta 95 Lts Vcm, Con Bandeja Para Huevo, Voltage 110v Luz Led, color: silver", "price": 206.7, "status": "Pre-Venta", "img": "img/0f90deb78f.jpg", "tags": "nevera neveras heladera frigorifico"}, {"code": "ORE-095B", "cat": "Refrigeradores", "title": "Refrigerador ejecutivo 95L, color negro", "desc": "REFRIGERADOR EJECUTIVO Con Escarcha Una Puerta 95 Lts Vcm, Con Bandeja Para Huevo, Voltage 110v Luz Led, color Negro", "price": 206.7, "status": "Pre-Venta", "img": "img/0f90deb78f.jpg", "tags": "nevera neveras heladera frigorifico"}, {"code": "ORE-100S", "cat": "Refrigeradores", "title": "Refrigerador ejecutivo 100L, color plata", "desc": "REFRIGERADOR EJECUTIVO Con Escarcha Una Puerta 100 Lts Vcm, Con Bandeja Para Huevo, Voltage 110v Luz Led, color plata", "price": 245.7, "status": "Pre-Venta", "img": "img/f3c7fde845.jpg", "tags": "nevera neveras heladera frigorifico"}, {"code": "OSC-211A", "cat": "Refrigeradores", "title": "Refrigerador exhibidor 211L, color blanco", "desc": "REFRIGERADOR EXHIBIDOR 211 L Con puerta de vidrio , color blanca con luz interna y ventilador, 110 W con llave", "price": 531.7, "status": "Pre-Venta", "img": "img/5a5e9ff195.jpg", "tags": "nevera neveras heladera frigorifico"}, {"code": "OSC-309A", "cat": "Refrigeradores", "title": "Refrigerador exhibidor 309L, color blanco", "desc": "REFRIGERADOR EXHIBIDOR 309L Con puerta de vidrio , color blanca con luz interna y ventilador, 110 W con llave", "price": 674.7, "status": "Pre-Venta", "img": "img/5a5e9ff195.jpg", "tags": "nevera neveras heladera frigorifico"}, {"code": "OSC-416A", "cat": "Refrigeradores", "title": "Refrigerador exhibidor 416L, color blanco", "desc": "REFRIGERADOR EXHIBIDOR 416L Con puerta de vidrio , color blanca con luz interna y ventilador, 110 W con llave", "price": 908.7, "status": "Pre-Venta", "img": "img/5a5e9ff195.jpg", "tags": "nevera neveras heladera frigorifico"}, {"code": "OSC-510B", "cat": "Refrigeradores", "title": "Refrigerador con 2 puertas, color negro", "desc": "REFRIGERADOR CON 2 PUERTAS de vidrio 510 lts , color negro con luz y ventilador, cerradura 2 llaves y voltage 110v", "price": 1287.0, "status": "", "img": "img/e92c06ff39.jpg", "tags": "nevera neveras heladera frigorifico"}, {"code": "OWA-10G2", "cat": "Lavadoras", "title": "Lavadora automática 10 kg carga superior", "desc": "LAVADORA AUTOMATICA 10kg carga superior cuerpo metalico gris con t/vidrio con bomba y entradas de agua fria y caliente 110v/60hz.", "price": 383.5, "status": "Disponible", "img": "img/403a14e793.jpg", "tags": "lavadora secadora"}, {"code": "OWA-12G2", "cat": "Lavadoras", "title": "Lavadora automática 12 kg carga superior", "desc": "LAVADORA AUTOMATICA 12kg carga superior cuerpo metalico gris con t/vidrio con bomba y entradas de agua fria y caliente 110v/60hz.", "price": 416.0, "status": "Disponible", "img": "img/403a14e793.jpg", "tags": "lavadora secadora"}, {"code": "OWA-14G2", "cat": "Lavadoras", "title": "Lavadora automática 14 kg carga superior", "desc": "LAVADORA AUTOMATICA 14kg carga superior cuerpo metalico gris con t/vidrio con bomba y entradas de agua fria y caliente 110v/60hz.", "price": 468.0, "status": "Pre-Venta", "img": "img/403a14e793.jpg", "tags": "lavadora secadora"}, {"code": "OMW-032B", "cat": "Microondas", "title": "Microondas 32L", "desc": "MICROONDAS 32L Negro con panel digital 120v/60hz, Potencia de salida 900w, Reloj digital, Temporizador,Plato ¯ Programas de cocción.", "price": 110.5, "status": "", "img": "img/971d571f8d.jpg", "tags": "micro horno"}, {"code": "OWS-7TW", "cat": "Lavadoras", "title": "Lavadora semiautomática doble tina 7 kg, tapas blancos", "desc": "LAVADORA SEMI-AUTOMATICA DOBLE TINA 7 KG tapas plásticas /potente centrifu-gado y reductor de humeda", "price": 193.7, "status": "Pre-Venta", "img": "img/d38a00956d.jpg", "tags": "lavadora secadora"}, {"code": "OWS-7TT", "cat": "Lavadoras", "title": "Lavadora semiautomática doble tina 7 kg, tapas azules", "desc": "LAVADORA SEMI-AUTOMATICA DOBLE TINA 7 KG tapas plásticas azul/potente centri-fugado y reductor de humeda", "price": 193.7, "status": "Pre-Venta", "img": "img/5288027137.jpg", "tags": "lavadora secadora"}, {"code": "OWS-9TW", "cat": "Lavadoras", "title": "Lavadora semiautomática doble tina 9 kg, tapas blancos", "desc": "LAVADORA SEMI-AUTOMATICA DOBLE TINA 9 KG tapas plásticas /potente centrifu-gado y reductor de humeda", "price": 232.7, "status": "Pre-Venta", "img": "img/5288027137.jpg", "tags": "lavadora secadora"}, {"code": "OWS-9TT", "cat": "Lavadoras", "title": "Lavadora semiautomática doble tina 9 kg, tapas azules", "desc": "LAVADORA SEMI-AUTOMATICA DOBLE TINA 9 KG tapas plásticas azul/potente centri-fugado y reductor de humeda", "price": 232.7, "status": "Pre-Venta", "img": "img/63957d1bdd.jpg", "tags": "lavadora secadora"}, {"code": "OWS-11TW", "cat": "Lavadoras", "title": "Lavadora semiautomática doble tina 11 kg, tapas blancos", "desc": "LAVADORA SEMI-AUTOMATICA DOBLE TINA 11 KG tapas plásticas /potente centrifu-gado y reductor de humeda", "price": 271.7, "status": "Pre-Venta", "img": "img/1f713cd885.jpg", "tags": "lavadora secadora"}, {"code": "OWS-11TT", "cat": "Lavadoras", "title": "Lavadora semiautomática doble tina 11 kg, tapas azules", "desc": "LAVADORA SEMI-AUTOMATICA DOBLE TINA 11 KG tapas plásticas azul/potente centri-fugado y reductor de humeda", "price": 271.7, "status": "Pre-Venta", "img": "img/1f713cd885.jpg", "tags": "lavadora secadora"}, {"code": "OTL-32SF", "cat": "Televisores", "title": "Televisor 32” smart TV ultra slim", "desc": "TELEVISOR 32” SMART TV ULTRA SLIM: v Youtube, HBO, Android 14, Memoria 1gb + 8gb , HDMI, Salida De Audio Y Video, USB", "price": 154.7, "status": "Pre-Venta", "img": "img/cf878d10fd.jpg", "tags": "tv tele pantalla smart"}, {"code": "OTL-40SF", "cat": "Televisores", "title": "Televisor 40” smart TV ultra slim", "desc": "TELEVISOR 40” SMART TV ULTRA SLIM: v Youtube, HBO, Android 14, Memoria 1gb + 8gb , HDMI, Salida De Audio Y Video, USB", "price": 219.7, "status": "Pre-Venta", "img": "img/cf878d10fd.jpg", "tags": "tv tele pantalla smart"}, {"code": "OTL-43SF", "cat": "Televisores", "title": "Televisor 43” smart TV ultra slim", "desc": "TELEVISOR 43” SMART TV ULTRA SLIM: v Youtube, HBO, Android 14, Memoria 1gb + 8gb , HDMI, Salida De Audio Y Video, USB", "price": 245.7, "status": "Pre-Venta", "img": "img/cf878d10fd.jpg", "tags": "tv tele pantalla smart"}, {"code": "OTQ-50FG", "cat": "Televisores", "title": "Televisor 50\" smart TV 4K alta gama", "desc": "TELEVISOR 50\" SMART TV 4K ALTA GAMA: Google TV QLED UHD, Bluetooth 5.0, WiFi, HDMI+USB, salida de audio, antena ISDB-T", "price": 422.5, "status": "Disponible", "img": "img/abfdd39ba5.jpg", "tags": "tv tele pantalla smart"}, {"code": "OTQ-55FG", "cat": "Televisores", "title": "Televisor 55\" smart TV 4K alta gama", "desc": "TELEVISOR 55\" SMART TV 4K ALTA GAMA: Google TV QLED UHD, Bluetooth 5.0, WiFi, HDMI+USB, salida de audio, antena ISDB-T", "price": 533.0, "status": "Disponible", "img": "img/abfdd39ba5.jpg", "tags": "tv tele pantalla smart"}, {"code": "OTQ-65FG", "cat": "Televisores", "title": "Televisor 65\" smart TV 4K alta gama", "desc": "TELEVISOR 65\" SMART TV 4K ALTA GAMA: Google TV QLED UHD, Bluetooth 5.0, WiFi, HDMI+USB, salida de audio, antena ISDB-T", "price": 669.5, "status": "Disponible", "img": "img/abfdd39ba5.jpg", "tags": "tv tele pantalla smart"}, {"code": "OBT-1442N", "cat": "Bases de TV", "title": "Base de TV fija de 14” a 42”", "desc": "BASE DE TV DE 14” a 42” FIJA ultra resistente Acero Laminado", "price": 5.2, "status": "Pre-Venta", "img": "img/1933e9215f.jpg", "tags": "soporte rack base pared"}, {"code": "OBT-2663N", "cat": "Bases de TV", "title": "Base de TV fija de 26” a 63”", "desc": "BASE DE TV DE 26” a 63” FIJA ultra resistente Acero Laminado", "price": 5.85, "status": "Pre-Venta", "img": "img/1933e9215f.jpg", "tags": "soporte rack base pared"}, {"code": "OBT-4080N", "cat": "Bases de TV", "title": "Base de TV fija de 40” a 80”", "desc": "BASE DE TV DE 40” a 80” FIJA ultra resistente Acero Laminado", "price": 8.45, "status": "Pre-Venta", "img": "img/1933e9215f.jpg", "tags": "soporte rack base pared"}, {"code": "OBT-3255N", "cat": "Bases de TV", "title": "Base de TV movible de 32” a 55”", "desc": "BASE DE TV DE 32” a 55” MOVIBLE ultra resistente / Acero Laminado / Cap.27,5kg", "price": 19.5, "status": "Pre-Venta", "img": "img/1497c6ee3f.jpg", "tags": "soporte rack base pared"}, {"code": "OPM-120V", "cat": "Protectores de voltaje", "title": "Protector de voltaje multipropósito 110V, color blanco", "desc": "PROTECTOR DE VOLTAJE MULTIPROPOSITO 110V color blanco para refrigeradores, disp. de agua, impresoras", "price": 8.45, "status": "Pre-Venta", "img": "img/f5c40bba3c.jpg", "tags": "protector regulador nevera aire"}, {"code": "OPM-121V", "cat": "Protectores de voltaje", "title": "Protector de voltaje multipropósito 110V, color negro", "desc": "PROTECTOR DE VOLTAJE MULTIPROPOSITO 110V color negro para refrigeradores, disp. de agua, impresoras", "price": 8.45, "status": "Pre-Venta", "img": "img/f5c40bba3c.jpg", "tags": "protector regulador nevera aire"}, {"code": "OP3-120V", "cat": "Protectores de voltaje", "title": "Protector de voltaje multienchufe 110V, color blanco", "desc": "PROTECTOR DE VOLTAJE MULTIENCHUFE 110V color blancoz para computadoras, reproductores de audio, televisores", "price": 9.75, "status": "Pre-Venta", "img": "img/e3457ecf4a.jpg", "tags": "protector regulador nevera aire"}, {"code": "OP3-121V", "cat": "Protectores de voltaje", "title": "Protector de voltaje multienchufe 110V, color negro", "desc": "PROTECTOR DE VOLTAJE MULTIENCHUFE 110V color negro para computadoras, reproductores de audio, televisores", "price": 9.75, "status": "Pre-Venta", "img": "img/b8f0e200a6.jpg", "tags": "protector regulador nevera aire"}, {"code": "OPP-120V", "cat": "Protectores de voltaje", "title": "Protector de voltaje interruptor 110V, color transparente", "desc": "PROTECTOR DE VOLTAJE INTERRUPTOR 110V para aires acondicionados, congeladores, color transparente", "price": 11.05, "status": "Pre-Venta", "img": "img/b8f0e200a6.jpg", "tags": "protector regulador nevera aire"}, {"code": "OPP-220V", "cat": "Protectores de voltaje", "title": "Protector de voltaje interruptor 220V, color transparente", "desc": "PROTECTOR DE VOLTAJE INTERRUPTOR 220V para aires acondicionados, congeladores, color transparente", "price": 11.05, "status": "Pre-Venta", "img": "img/94a174d1bd.jpg", "tags": "protector regulador nevera aire"}, {"code": "OPC-220V", "cat": "Protectores de voltaje", "title": "Protector de voltaje para cable 220V, color transparente", "desc": "PROTECTOR DE VOLTAJE PARA CABLE 220V para aires acondicionados, congeladores, color transparente", "price": 12.35, "status": "Pre-Venta", "img": "img/94a174d1bd.jpg", "tags": "protector regulador nevera aire"}, {"code": "OP5-120V", "cat": "Protectores de voltaje", "title": "Protector de voltaje para cable 110V, color transparente", "desc": "PROTECTOR DE VOLTAJE PARA CABLE 110V para aires acondicionados, congeladores, color transparente", "price": 16.25, "status": "Pre-Venta", "img": "img/94a174d1bd.jpg", "tags": "protector regulador nevera aire"}, {"code": "OVP-018B", "cat": "Ventiladores", "title": "Ventilador de pedestal 18”", "desc": "VENTILADOR DE PEDESTAL 18” 5 aspas plásticas 3 velocidades, rejilla metálica y motor de 75w. Presentacion en 2 colores: negro y azul ocuro.", "price": 21.97, "status": "", "img": "img/fa9e9f4e30.jpg", "tags": "ventilador abanico"}, {"code": "OVM-20B", "cat": "Ventiladores", "title": "Ventilador de mesa 20”", "desc": "VENTILADOR DE MESA 20” motor de cobre 90w, 3 Velocidades, Parrilla delantera y trasera de material plástico. Flujo de aire ajustable rotativo, Aspa de 5 pcs de material plástico.", "price": 33.67, "status": "", "img": "img/ovm20b.jpg", "tags": "ventilador abanico"}];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = v => '$' + v.toLocaleString('es-VE', {minimumFractionDigits:2, maximumFractionDigits:2});
+const priceHtml = v => { const [i,d] = v.toFixed(2).split('.'); return '$' + Number(i).toLocaleString('es-VE') + '<sup>,' + d + '</sup>'; };
+const tag = s => s === 'Disponible' ? '<span class="tag dis">Disponible</span>' : s ? '<span class="tag pre">Pre-venta</span>' : '';
+const ESTADOS = ['Amazonas','Anzoátegui','Apure','Aragua','Barinas','Bolívar','Carabobo','Cojedes','Delta Amacuro','Distrito Capital','Falcón','Guárico','La Guaira','Lara','Mérida','Miranda','Monagas','Nueva Esparta','Portuguesa','Sucre','Táchira','Trujillo','Yaracuy','Zulia'];
+const ENTREGA = ['Retiro en el local','Delivery en La Guaira','Envío nacional'];
+const PAYINFO = {
+  'Pago Móvil': {lines:['Banco Mercantil','Teléfono: 04241264173','Cédula: 25969074'], copy:'Banco Mercantil\n04241264173\n25969074', note:'En bolívares a tasa BCV del día'},
+  'Zelle': {lines:['bryanvalentediaz@gmail.com','Bryan Valente Díaz'], copy:'bryanvalentediaz@gmail.com', note:'En dólares'},
+  'Binance (USDT)': {lines:['bryanvalentediaz@gmail.com'], copy:'bryanvalentediaz@gmail.com', note:'Binance Pay, en USDT'},
+  'Efectivo USD': {lines:['Al retirar o recibir tu pedido'], copy:'', note:'Solo en el local o delivery en La Guaira'}
+};
+const PAGOS = Object.keys(PAYINFO);
+const radios = (name, arr) => arr.map((v,i) => `<label><input type="radio" name="${name}" value="${esc(v)}">${esc(v)}</label>`).join('');
+document.querySelector('#st').innerHTML += ESTADOS.map(e => `<option>${esc(e)}</option>`).join('');
+document.querySelector('#ent').innerHTML = radios('ent', ENTREGA);
+document.querySelector('#pay').innerHTML = radios('pay', PAGOS);
+document.querySelector('#paycards').innerHTML = PAGOS.map(k => `<div class="pc"><b>${esc(k)}</b>${PAYINFO[k].lines.map(l => `<span>${esc(l)}</span>`).join('')}<small>${esc(PAYINFO[k].note)}</small>${PAYINFO[k].copy ? `<button class="cp" data-copy="${esc(k)}">Copiar datos</button>` : ''}</div>`).join('');
+document.querySelector('#pay').addEventListener('change', e => { const k = e.target.value, i = PAYINFO[k]; document.querySelector('#paybox').innerHTML = i ? `<b>Paga a:</b>${i.lines.map(l => `<span>${esc(l)}</span>`).join('')}<small class="note">${esc(i.note)}</small>${i.copy ? `<button class="cp" data-copy="${esc(k)}">Copiar datos</button>` : ''}` : ''; });
+const cats = ['Todos', ...new Set(P.map(p => p.cat))];
+let cat = 'Todos', q = '', sort = '';
+let cart = {};
+try { cart = JSON.parse(localStorage.getItem('lmi-cart') || '{}') || {}; } catch (e) {}
+const save = () => { try { localStorage.setItem('lmi-cart', JSON.stringify(cart)); } catch (e) {} };
+const byCode = Object.fromEntries(P.map(p => [p.code, p]));
+
+$('#shelf').innerHTML = ['OSP-024T','ORT-290V','OTQ-50FG','OEG-6BTM','OWA-10G2','OAS-18W2','OWD-G2B','OVP-018B']
+  .map(c => byCode[c]).filter(Boolean).map(p => `<div><img src="${esc(p.img)}" alt=""></div>`).join('');
+
+function chips() {
+  $('#chips').innerHTML = cats.map(c => `<button aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+}
+function render() {
+  const words = q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').split(/\s+/).filter(Boolean);
+  let list = P.filter(p => (cat === 'Todos' || p.cat === cat) && words.every(w =>
+    (p.title + ' ' + p.desc + ' ' + p.code + ' ' + p.cat + ' ' + (p.tags || '')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(w)));
+  if (sort === 'asc') list = [...list].sort((a,b) => a.price - b.price);
+  if (sort === 'desc') list = [...list].sort((a,b) => b.price - a.price);
+  if (sort === 'dis') list = [...list].sort((a,b) => (b.status==='Disponible') - (a.status==='Disponible'));
+  $('#count').textContent = list.length + (list.length === 1 ? ' producto' : ' productos');
+  $('#empty').hidden = list.length > 0;
+  $('#grid').innerHTML = list.map(p => `
+    <article class="card">
+      <button class="ph" data-open="${esc(p.code)}" aria-label="Ver ${esc(p.title)}"><img loading="lazy" src="${esc(p.img)}" alt="${esc(p.title)}"></button>
+      <div class="bd">
+        <span class="cat">${esc(p.cat)} · ${esc(p.code)}</span>
+        <h3>${esc(p.title)}</h3>
+        <div class="row"><span class="price">${priceHtml(p.price)}</span>${tag(p.status)}</div>
+        <button class="add" data-add="${esc(p.code)}">Agregar</button>
+      </div>
+    </article>`).join('');
+}
+function cartRender() {
+  const codes = Object.keys(cart).filter(c => byCode[c] && cart[c] > 0);
+  const n = codes.reduce((s,c) => s + cart[c], 0);
+  const tot = codes.reduce((s,c) => s + cart[c] * byCode[c].price, 0);
+  $('#cc').textContent = n;
+  $('#total').textContent = money(tot);
+  $('#send').disabled = !n;
+  $('#items').innerHTML = codes.length ? codes.map(c => { const p = byCode[c]; return `
+    <div class="it"><img src="${esc(p.img)}" alt="">
+      <div><b>${esc(p.title)}</b><small>${esc(p.code)} · ${money(p.price)}</small>
+        <div class="qty"><button data-q="${esc(c)}" data-d="-1" aria-label="Quitar uno">−</button><span>${cart[c]}</span><button data-q="${esc(c)}" data-d="1" aria-label="Agregar uno">+</button></div></div>
+      <div><div class="p">${money(p.price * cart[c])}</div><button class="rm" data-rm="${esc(c)}">Quitar</button></div>
+    </div>`; }).join('') : '<p class="empty" style="padding:40px 0">Tu carrito está vacío.</p>';
+  $('#sendnote').textContent = 'Se abrirá WhatsApp con tu pedido listo. Te confirmamos la disponibilidad antes de pagar.';
+}
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1600); }
+function add(c, d = 1) { cart[c] = Math.max(0, (cart[c] || 0) + d); if (!cart[c]) delete cart[c]; save(); cartRender(); }
+function openCart(on) { $('#drawer').classList.toggle('on', on); $('#ov').classList.toggle('on', on); }
+function detail(c) {
+  const p = byCode[c]; if (!p) return;
+  $('#dlg').innerHTML = `<div class="dm"><div class="ph"><img src="${esc(p.img)}" alt="${esc(p.title)}"></div>
+    <div class="tx"><button class="x" style="align-self:flex-end;margin:-12px -12px 0 0" data-close aria-label="Cerrar">×</button>
+      <span class="cat">${esc(p.cat)}</span><h2>${esc(p.title)}</h2><span class="code">Código ${esc(p.code)}</span>
+      <p>${esc(p.desc)}</p>
+      <div class="row"><span class="price" style="font-size:28px">${priceHtml(p.price)}</span>${tag(p.status)}</div>
+      <button class="add" data-add="${esc(p.code)}">Agregar al pedido</button><a class="cp" style="justify-self:start;display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Mira este producto en Las Mil Ideas: ' + p.title + ' a ' + money(p.price) + ' — ' + location.origin + '')}">Compartir por WhatsApp</a></div></div>`;
+  $('#dlg').showModal();
+}
+function orderText() {
+  const codes = Object.keys(cart).filter(c => byCode[c]);
+  const tot = codes.reduce((s,c) => s + cart[c] * byCode[c].price, 0);
+  const v = k => ($(k) || {}).value?.trim() || '';
+  const ent = document.querySelector('input[name=ent]:checked')?.value || '', pay = document.querySelector('input[name=pay]:checked')?.value || '';
+  return 'Hola, quiero hacer este pedido en Zapatería Las Mil Ideas:\n\n' +
+    codes.map(c => `• ${cart[c]} x ${byCode[c].title} (${c}) — ${money(byCode[c].price * cart[c])}${byCode[c].status==='Disponible'?'':' [pre-venta]'}`).join('\n') +
+    `\n\nTotal: ${money(tot)}` +
+    `\n\nNombre: ${v('#nm')}\nTeléfono: ${v('#tl')}\nEstado: ${v('#st')}\nEntrega: ${ent}` + (v('#ad') ? `\nDirección: ${v('#ad')}` : '') + `\nForma de pago: ${pay}` + `\n\nEnviaré el comprobante de pago por aquí.`;
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,[data-close]'); if (!t) return;
+  if (t.dataset.copy) { const v = PAYINFO[t.dataset.copy].copy; navigator.clipboard.writeText(v).then(() => toast('Datos copiados'), () => toast(v.replace(/\n/g,' · '))); return; }
+  if (t.dataset.c) { cat = t.dataset.c; chips(); render(); }
+  else if (t.dataset.add) { add(t.dataset.add); toast('Agregado al pedido'); if ($('#dlg').open) $('#dlg').close(); }
+  else if (t.dataset.open) detail(t.dataset.open);
+  else if (t.dataset.q) add(t.dataset.q, +t.dataset.d);
+  else if (t.dataset.rm) { delete cart[t.dataset.rm]; save(); cartRender(); }
+  else if (t.hasAttribute('data-close')) $('#dlg').close();
+});
+$('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) $('#dlg').close(); });
+$('#openCart').onclick = () => openCart(true);
+$('#closeCart').onclick = $('#ov').onclick = () => openCart(false);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') openCart(false); });
+$('#q').addEventListener('input', e => { q = e.target.value; render(); });
+$('#sort').onchange = e => { sort = e.target.value; render(); };
+$('#send').onclick = () => {
+  const miss = [];
+  if (!$('#nm').value.trim()) miss.push('nombre');
+  if ($('#tl').value.replace(/\D/g,'').length < 7) miss.push('teléfono');
+  if (!$('#st').value) miss.push('estado');
+  if (!document.querySelector('input[name=ent]:checked')) miss.push('entrega');
+  if (document.querySelector('input[name=ent]:checked')?.value !== 'Retiro en el local' && !$('#ad').value.trim()) miss.push('dirección');
+  if (!document.querySelector('input[name=pay]:checked')) miss.push('forma de pago');
+  $('#err').textContent = miss.length ? 'Falta: ' + miss.join(', ') + '.' : '';
+  if (miss.length) return;
+  try { localStorage.setItem('lmi-cli', JSON.stringify({nm:$('#nm').value,tl:$('#tl').value,st:$('#st').value,ad:$('#ad').value})); } catch (e) {}
+  const txt = orderText();
+  if (WHATSAPP) { const a = document.createElement('a'); a.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(txt); a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+  else { $('#otxt').value = txt; $('#odlg').showModal(); }
+};
+$('#copy').onclick = async () => { try { await navigator.clipboard.writeText($('#otxt').value); toast('Pedido copiado'); } catch (e) { $('#otxt').select(); toast('Selecciona y copia el texto'); } };
+document.querySelector('.df').addEventListener('input', () => { $('#err').textContent = ''; });
+document.querySelector('.df').addEventListener('change', () => { $('#err').textContent = ''; });
+$('#oclose').onclick = () => $('#odlg').close();
+
+try { const c = JSON.parse(localStorage.getItem('lmi-cli') || 'null'); if (c) { $('#nm').value = c.nm || ''; $('#tl').value = c.tl || ''; $('#st').value = c.st || ''; $('#ad').value = c.ad || ''; } } catch (e) {}
+chips(); render(); cartRender();
+}
+</script>
+</body>
+</html>
