@@ -232,6 +232,7 @@ dialog::backdrop{background:rgba(6,20,40,.6);backdrop-filter:blur(3px)}
 @media(max-width:1000px){nav.main{display:none}.hero .wrap{grid-template-columns:1fr}.show{min-height:400px;max-width:560px}.two{grid-template-columns:1fr}.fg{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.trust .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:1fr}.dm{grid-template-columns:1fr}.dm .ph{min-height:240px;padding:20px}.dm .ph img{max-height:260px}.mbar.on{display:flex}body.hasbar .waf{bottom:84px}.pays{grid-template-columns:1fr}}
 @media(max-width:600px){.ann .wrap{justify-content:center}.ann span+span{display:none}.top .wrap{flex-wrap:wrap;gap:10px;padding-block:10px;min-height:0}.search{order:3;flex-basis:100%;max-width:none}.cartbtn{margin-left:auto}.tool{top:118px}.tool .wrap{flex-wrap:wrap;row-gap:10px}.chips{flex-basis:100%}select.sort{flex:1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card .bd{padding:2px 11px 12px}.card .ph{padding:12px}.card h3{font-size:13.5px}.price{font-size:18px}.add .t{display:none}.add{width:42px;padding:0;justify-content:center}.show{min-height:360px}.feat{width:86%}.mini{width:200px}.mini.b{display:none}.stats{gap:20px}.stats b{font-size:22px}.hero .wrap{padding-block:36px 44px}.fg{grid-template-columns:1fr}.cats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cat{padding:10px 8px}.cat b{font-size:13px}.rail{grid-auto-columns:72%}}
+body.lock{overflow:hidden}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -391,6 +392,11 @@ const cats = [...new Set(P.map(p => p.cat))];
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 let cat = 'Todos', q = '', sort = '', onlyAv = false, cart = {};
 try { cart = JSON.parse(localStorage.getItem('lmi-cart') || '{}') || {}; } catch (e) {}
+for (const k in cart) { const n = Math.floor(+cart[k]); if (n > 0) cart[k] = n; else delete cart[k]; }
+const copyText = t => {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+  return new Promise((ok, ko) => { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0'; document.body.appendChild(ta); ta.select(); let r = false; try { r = document.execCommand('copy'); } catch (e) {} ta.remove(); r ? ok() : ko(); });
+};
 const save = () => { try { localStorage.setItem('lmi-cart', JSON.stringify(cart)); } catch (e) {} };
 
 /* hero showcase */
@@ -455,7 +461,7 @@ function cartRender() {
 }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1700); }
 function add(c, d = 1) { cart[c] = Math.max(0, (cart[c] || 0) + d); if (!cart[c]) delete cart[c]; save(); cartRender(); }
-function openCart(on) { $('#drawer').classList.toggle('on', on); $('#ov').classList.toggle('on', on); cartRender(); }
+function openCart(on) { $('#drawer').classList.toggle('on', on); $('#drawer').inert = !on; $('#ov').classList.toggle('on', on); document.body.classList.toggle('lock', on); cartRender(); if (on) $('#closeCart').focus(); }
 function specs(p) {
   const d = p.desc.includes(':') ? p.desc.slice(p.desc.indexOf(':') + 1) : p.desc;
   return d.replace(/::/g, ':').split(/,|;|\. /).map(s => s.trim().replace(/^[:\-–]\s*/, '')).filter(s => s.length > 2).slice(0, 10);
@@ -474,11 +480,12 @@ function detail(c) {
       <div class="lnk"><a href="${ask}" target="_blank" rel="noopener">💬 Preguntar por WhatsApp</a><a href="${share}" target="_blank" rel="noopener">↗ Compartir</a></div>
       <p class="note" style="text-align:left">${p.status === 'Disponible' ? 'Disponible para entrega en 24 a 72 h.' : 'Pre-venta: se aparta con tu pago y se entrega al llegar el inventario.'}</p>
     </div></div>`;
-  $('#dlg').showModal();
+  if (!$('#dlg').open) $('#dlg').showModal();
+  $('#dlg').scrollTop = 0;
   try { history.replaceState(null, '', '#p-' + p.code); } catch (e) {}
 }
 function orderText() {
-  const codes = Object.keys(cart).filter(c => byCode[c]);
+  const codes = Object.keys(cart).filter(c => byCode[c] && cart[c] > 0);
   const tot = codes.reduce((s,c) => s + cart[c] * byCode[c].price, 0);
   const v = k => ($(k) || {}).value?.trim() || '';
   const ent = document.querySelector('input[name=ent]:checked')?.value || '', pay = document.querySelector('input[name=pay]:checked')?.value || '';
@@ -496,8 +503,8 @@ $('#pay').addEventListener('change', e => { const k = e.target.value, i = PAYINF
 
 document.addEventListener('click', e => {
   const t = e.target.closest('button,a[data-goc],[data-close]'); if (!t) return;
-  if (t.dataset.copy) { const v = PAYINFO[t.dataset.copy].copy; navigator.clipboard.writeText(v).then(() => toast('Datos copiados'), () => toast(v.replace(/\n/g,' · '))); return; }
-  if (t.dataset.goc) { cat = t.dataset.goc; chips(); render(); return; }
+  if (t.dataset.copy) { const v = PAYINFO[t.dataset.copy].copy; copyText(v).then(() => toast('Datos copiados'), () => toast(v.replace(/\n/g,' · '))); return; }
+  if (t.dataset.goc) { cat = t.dataset.goc; q = ''; $('#q').value = ''; chips(); render(); return; }
   if (t.dataset.c) { cat = t.dataset.c; chips(); render(); }
   else if (t.dataset.add) { add(t.dataset.add); toast('✓ Agregado a tu pedido'); }
   else if (t.dataset.addq) { add(t.dataset.addq, dq); toast('✓ Agregado a tu pedido'); $('#dlg').close(); }
@@ -509,11 +516,12 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('click', e => { if (e.target.id === 'goShop') openCart(false); });
 $('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) $('#dlg').close(); });
-$('#dlg').addEventListener('close', () => { if (location.hash.startsWith('#p-')) try { history.replaceState(null, '', location.pathname); } catch (e) {} });
+$('#dlg').addEventListener('close', () => { if (location.hash.startsWith('#p-')) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} });
 $('#openCart').onclick = () => openCart(true);
 $('#mbar').onclick = () => openCart(true);
 $('#closeCart').onclick = $('#ov').onclick = () => openCart(false);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') openCart(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#drawer').classList.contains('on')) openCart(false); });
+$('#drawer').inert = true;
 $('#q').addEventListener('input', e => { q = e.target.value; render(); });
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') $('#productos').scrollIntoView({behavior:'smooth'}); });
 $('#sort').onchange = e => { sort = e.target.value; render(); };
@@ -536,7 +544,7 @@ $('#send').onclick = () => {
   if (WHATSAPP) { const a = document.createElement('a'); a.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(txt); a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
   else { $('#otxt').value = txt; $('#odlg').showModal(); }
 };
-$('#copy').onclick = async () => { try { await navigator.clipboard.writeText($('#otxt').value); toast('Pedido copiado'); } catch (e) { $('#otxt').select(); } };
+$('#copy').onclick = async () => { try { await copyText($('#otxt').value); toast('Pedido copiado'); } catch (e) { $('#otxt').select(); } };
 $('#oclose').onclick = () => $('#odlg').close();
 try { const c = JSON.parse(localStorage.getItem('lmi-cli') || 'null'); if (c) { $('#nm').value = c.nm || ''; $('#tl').value = c.tl || ''; $('#st').value = c.st || ''; $('#ad').value = c.ad || ''; } } catch (e) {}
 chips(); render(); cartRender();
