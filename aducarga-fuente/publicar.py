@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory(dir=modulos) as tmp:
 
 html = html.replace(bloque[0], f'  <!-- CSS compilado: edite aducarga-fuente/index.html y ejecute publicar.py -->\n  <style>{estilos}</style>\n')
 html = re.sub(r'<!--\s+=+\s+GUÍA DE PERSONALIZACIÓN.*?-->\s*$', '', html, flags=re.S)
-html = html.replace('https://aducargagroup.com', DOMINIO)
+html = html.replace('https://aducargave.com', DOMINIO)
 (salida / 'index.html').write_text(html)
 (salida / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {DOMINIO}/sitemap.xml\n')
 (salida / 'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>{DOMINIO}/</loc></url>\n</urlset>\n')
