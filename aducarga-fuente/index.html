@@ -71,11 +71,9 @@
   <!-- ========== Animaciones (CSS normal) ========== -->
   <style>
     @media (prefers-reduced-motion: no-preference) {
-      /* Portada: se traza la línea de rodaje y la aeronave llega a su posición */
-      .taxi-line { stroke-dasharray: 1; animation: trace 1.8s ease-out both; }
-      .jet { animation: taxi 2s cubic-bezier(.2, .7, .2, 1) both; }
-      @keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-      @keyframes taxi { from { transform: translateY(150px); opacity: 0; } to { transform: none; opacity: 1; } }
+      /* Portada: la imagen se asienta lentamente al abrir la página */
+      .hero-img { animation: asentar 2.4s cubic-bezier(.2, .7, .2, 1) both; transform-origin: 75% 60%; }
+      @keyframes asentar { from { transform: scale(1.05); } to { transform: none; } }
 
       /* Aparición suave al hacer scroll (solo si hay JavaScript) */
       .js .reveal { opacity: 0; transition: opacity .7s ease-out; }
@@ -148,75 +146,58 @@
   <main id="contenido">
 
     <!-- ========== 2. HERO ========== -->
-    <section id="inicio" class="relative overflow-hidden bg-navy pt-18 text-white">
-      <div class="wrap relative z-10 flex items-center pb-10 pt-14 sm:pt-20 lg:min-h-[min(46rem,calc(100svh-4.5rem))] lg:py-20">
-        <div class="lg:w-[46%] xl:w-[48%]">
-          <h1 class="text-[2.6rem] font-extrabold leading-[1.04] tracking-[-0.03em] sm:text-6xl lg:text-[3.4rem] xl:text-7xl"><span class="block text-balance">Su aeronave en plataforma.</span> <span class="block text-balance">Su carga en destino.</span></h1>
-          <p class="mt-6 max-w-xl text-lg text-[#CFDBE8]">Aducarga Group reúne en un mismo equipo la atención de aeronaves de Aducarga FBO y la gestión de aduanas, transporte y almacenamiento de Aducarga Logística.</p>
-          <div class="mt-9 flex flex-col gap-3 sm:flex-row">
-            <a href="#fbo" class="btn btn-accent">Servicios FBO</a>
-            <a href="#logistica" class="btn border border-white/60 text-white hover:bg-white hover:text-navy">Soluciones Logísticas</a>
+    <section id="inicio" class="bg-mist pt-18">
+      <div class="relative isolate overflow-hidden bg-navy text-white">
+        <!-- FONDO DE PORTADA: para usar una foto propia, reemplace img/portada-plataforma*.webp con el mismo nombre.
+             Conviene que el motivo quede a la derecha, porque el texto ocupa la izquierda. -->
+        <img src="img/portada-plataforma.webp" srcset="img/portada-plataforma-1120.webp 1120w, img/portada-plataforma.webp 2240w" sizes="(min-width: 1024px) 100vw, 180vw" width="2240" height="1260" fetchpriority="high" alt="Avión de carga con la compuerta abierta y un jet privado en plataforma al atardecer" class="hero-img block h-72 w-full object-cover object-[100%_60%] sm:h-96 lg:absolute lg:inset-0 lg:-z-20 lg:h-full lg:object-[100%_55%]">
+        <div class="absolute inset-0 -z-10 hidden bg-linear-to-r from-navy from-15% via-navy/75 via-45% to-transparent to-75% lg:block"></div>
+        <div class="wrap flex items-center pb-28 pt-10 sm:pt-14 lg:min-h-[min(44rem,calc(100svh-9rem))] lg:pb-36 lg:pt-16">
+          <div class="lg:w-[50%]">
+            <h1 class="text-[2.6rem] font-extrabold leading-[1.04] tracking-[-0.03em] sm:text-6xl lg:text-[3.4rem] xl:text-[4.25rem]"><span class="block text-balance">Su aeronave en plataforma.</span> <span class="block text-balance">Su carga en destino.</span></h1>
+            <p class="mt-6 max-w-xl text-lg text-[#E3EBF3]">Aducarga Group reúne en un mismo equipo la atención de aeronaves de Aducarga FBO y la gestión de aduanas, transporte y almacenamiento de Aducarga Logística.</p>
+            <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+              <a href="#fbo" class="btn btn-accent">Servicios FBO</a>
+              <a href="#logistica" class="btn border border-white/60 text-white hover:bg-white hover:text-navy">Soluciones Logísticas</a>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Ilustración: plataforma vista desde el aire. Una línea de rodaje conecta aeronave y patio de carga.
-           Para usar una foto, reemplace el <svg> por <img class="... object-cover"> con las mismas clases. -->
-      <svg class="block h-72 w-full sm:h-96 lg:absolute lg:inset-0 lg:h-full lg:max-xl:left-28" viewBox="0 0 1440 760" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="Vista aérea de un avión privado en plataforma junto a un patio de contenedores">
-        <defs>
-          <pattern id="losa" width="120" height="120" patternUnits="userSpaceOnUse"><path d="M120 0H0V120" fill="none" stroke="#143A61" stroke-width="1.5"/></pattern>
-          <linearGradient id="desvanecer" x1="0" x2="1"><stop offset=".3" stop-color="#0A2540"/><stop offset=".62" stop-color="#0A2540" stop-opacity="0"/></linearGradient>
-          <g id="contenedor"><rect width="44" height="154" rx="2"/><path d="M4 14h36M4 28h36M4 42h36M4 56h36M4 70h36M4 84h36M4 98h36M4 112h36M4 126h36M4 140h36" stroke="#0A2540" stroke-opacity=".28" stroke-width="2"/></g>
-          <g id="jet">
-            <path d="M17-32 186 62v20L17 50ZM-17-32-186 62v20L-17 50Z"/>
-            <path d="M0 146 72 180v14L0 184-72 194v-14Z"/>
-            <rect x="23" y="74" width="20" height="58" rx="8"/><rect x="-43" y="74" width="20" height="58" rx="8"/><path d="M-26 92h52v16h-52z"/>
-            <path d="M0-192c10 14 20 40 21 78V90c0 40-9 74-15 104H-6C-12 164-21 130-21 90v-204c1-38 11-64 21-78Z"/>
-          </g>
-        </defs>
-        <rect width="1440" height="760" fill="#0E2E4F"/>
-        <rect width="1440" height="760" fill="url(#losa)"/>
-
-        <!-- Patio de contenedores -->
-        <path d="M1228 118h230v508h-230z" fill="#0A2540"/>
-        <g>
-          <use href="#contenedor" x="1240" y="130" fill="#2F6BB5"/><use href="#contenedor" x="1290" y="130" fill="#DCE5EE"/><use href="#contenedor" x="1340" y="130" fill="#1E4D8C"/><use href="#contenedor" x="1390" y="130" fill="#2F6BB5"/>
-          <use href="#contenedor" x="1240" y="295" fill="#DCE5EE"/><use href="#contenedor" x="1290" y="295" fill="#1E4D8C"/><use href="#contenedor" x="1340" y="295" fill="#E67E22"/><use href="#contenedor" x="1390" y="295" fill="#DCE5EE"/>
-          <use href="#contenedor" x="1240" y="460" fill="#1E4D8C"/><use href="#contenedor" x="1290" y="460" fill="#2F6BB5"/><use href="#contenedor" x="1340" y="460" fill="#DCE5EE"/><use href="#contenedor" x="1390" y="460" fill="#1E4D8C"/>
-        </g>
-
-        <!-- Línea de rodaje: una rama a la aeronave, otra al patio -->
-        <g fill="none" stroke="#E67E22" stroke-width="7">
-          <path class="taxi-line" pathLength="1" d="M640 780C800 700 1030 740 1030 590V110"/>
-          <path class="taxi-line" pathLength="1" d="M846 722C1000 691 1080 668 1450 668"/>
-          <path d="M1000 110h60"/>
-        </g>
-
-        <!-- Aeronave -->
-        <g transform="translate(1030 340)"><g class="jet">
-          <use href="#jet" x="16" y="20" fill="#051526" opacity=".45"/>
-          <use href="#jet" fill="#fff"/>
-          <path d="M-13-134C-8-146 8-146 13-134l-3 13c-6-4-14-4-20 0Z" fill="#0A2540"/>
-          <path d="M23 78h20M-43 78h20" stroke="#0A2540" stroke-width="5"/>
-          <path d="M150 42l36 20v20l-36-7ZM-150 42l-36 20v20l36-7Z" fill="#1E4D8C"/>
-          <path d="M0 110v74" stroke="#1E4D8C" stroke-width="5" stroke-linecap="round"/>
-          <path d="M18-26v74M-18-26v74" stroke="#C4D0DC" stroke-width="2"/>
-        </g></g>
-        <rect class="hidden lg:block" width="1440" height="760" fill="url(#desvanecer)"/>
-      </svg>
+      <!-- COTIZACIÓN RÁPIDA: pasa los datos al formulario de contacto -->
+      <div class="wrap relative z-10 -mt-18">
+        <div class="overflow-hidden rounded-md bg-white shadow-[0_18px_50px_-12px_rgb(10_37_64/.35)]">
+          <form id="form-rapido" class="grid gap-4 border-t-4 border-accent p-6 sm:p-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,6fr)_auto] lg:items-end">
+            <div><label for="r-servicio" class="font-semibold text-navy">¿Qué necesita?</label>
+              <select id="r-servicio" class="field min-h-12.5"><option value="FBO">Atender una aeronave</option><option value="Logística">Mover o nacionalizar carga</option></select></div>
+            <div><label for="r-detalle" class="font-semibold text-navy">Origen, destino y fecha</label>
+              <input id="r-detalle" class="field min-h-12.5" type="text" maxlength="300" placeholder="Ejemplo: Panamá a Valencia, 15 de marzo"></div>
+            <button type="submit" class="btn btn-accent min-h-12.5 lg:px-9">Cotizar</button>
+          </form>
+          <ul class="grid border-t border-line md:grid-cols-3 md:divide-x md:divide-line max-md:divide-y max-md:divide-line">
+            <li><a href="#fbo" class="flex h-full items-center gap-4 p-5 transition-colors hover:bg-mist sm:px-8"><svg class="icon text-brand" aria-hidden="true"><use href="#i-plane"/></svg><span><span class="block font-semibold text-navy">Aducarga FBO</span>Servicios en plataforma</span></a></li>
+            <li><a href="#logistica" class="flex h-full items-center gap-4 p-5 transition-colors hover:bg-mist sm:px-8"><svg class="icon text-brand" aria-hidden="true"><use href="#i-customs"/></svg><span><span class="block font-semibold text-navy">Aducarga Logística</span>Aduanas, transporte y bodega</span></a></li>
+            <li><a data-whatsapp href="https://wa.me/50764771220" target="_blank" rel="noopener" class="flex h-full items-center gap-4 p-5 transition-colors hover:bg-mist sm:px-8"><svg class="size-8 shrink-0 fill-[#0B6E4F]" aria-hidden="true"><use href="#i-whatsapp"/></svg><span><span class="block font-semibold text-navy">Hablar con un asesor</span>WhatsApp +507 6477-1220</span></a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="h-16 bg-linear-to-b from-mist to-white lg:h-20"></div>
     </section>
 
     <!-- ========== 3. SERVICIOS FBO ========== -->
-    <section id="fbo" class="py-20 lg:py-28">
-      <div class="wrap grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
-        <div class="lg:sticky lg:top-28 lg:self-start">
-          <h2 class="title">Aducarga FBO: atención completa para su aeronave</h2>
-          <p class="mt-5 text-lg">Coordinamos la operación en tierra de aviación privada, corporativa y de carga, para que la tripulación se concentre en volar.</p>
-          <a href="#contacto" data-servicio="FBO" class="btn btn-navy mt-8">Cotizar servicio FBO</a>
+    <section id="fbo" class="pb-20 pt-8 lg:pb-28 lg:pt-12">
+      <div class="wrap">
+        <div class="grid overflow-hidden rounded-md bg-navy text-[#E3EBF3] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <img src="img/fbo.webp" width="1440" height="900" loading="lazy" alt="Jet privado estacionado en plataforma" class="h-64 w-full object-cover object-[80%_50%] sm:h-96 lg:order-2 lg:h-full lg:min-h-[28rem]">
+          <div class="p-7 sm:p-10 lg:p-14">
+            <h2 class="title text-white">Aducarga FBO: atención completa para su aeronave</h2>
+            <p class="mt-5 text-lg">Coordinamos la operación en tierra de aviación privada, corporativa y de carga, para que la tripulación se concentre en volar.</p>
+            <a href="#contacto" data-servicio="FBO" class="btn btn-accent mt-8">Cotizar servicio FBO</a>
+          </div>
         </div>
 
         <!-- Cada <li> es un servicio: duplique o elimine según su oferta -->
-        <ul class="reveal grid border-t border-line sm:grid-cols-2 sm:gap-x-10">
+        <ul class="reveal mt-6 grid sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-3 lg:gap-x-14">
           <li class="border-b border-line py-8">
             <svg class="icon text-brand" aria-hidden="true"><use href="#i-plane"/></svg>
             <h3 class="mt-4 text-xl font-semibold text-navy">Handling de aeronaves</h3>
@@ -254,12 +235,16 @@
     <!-- ========== 4. ADUCARGA LOGÍSTICA ========== -->
     <section id="logistica" class="bg-mist py-20 lg:py-28">
       <div class="wrap">
-        <div class="grid items-end gap-6 lg:grid-cols-2 lg:gap-16">
-          <h2 class="title">Aducarga Logística: su carga, de origen a destino</h2>
-          <p class="max-w-xl text-lg">Un solo interlocutor para la aduana, el transporte y la bodega. Usted sabe quién responde por su carga en cada etapa.</p>
+        <div class="grid overflow-hidden rounded-md bg-white lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <img src="img/carga.webp" width="1440" height="900" loading="lazy" alt="Plataforma elevadora cargando paletas en un avión de carga" class="h-64 w-full object-cover object-[55%_50%] sm:h-96 lg:h-full lg:min-h-[28rem]">
+          <div class="p-7 sm:p-10 lg:p-14">
+            <h2 class="title">Aducarga Logística: su carga, de origen a destino</h2>
+            <p class="mt-5 text-lg">Un solo interlocutor para la aduana, el transporte y la bodega. Usted sabe quién responde por su carga en cada etapa.</p>
+            <a href="#contacto" data-servicio="Logística" class="btn btn-navy mt-8">Cotizar servicio logístico</a>
+          </div>
         </div>
 
-        <ul class="reveal mt-12 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul class="reveal mt-8 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
           <li class="container-panel bg-navy text-white">
             <svg class="icon" aria-hidden="true"><use href="#i-customs"/></svg>
             <h3 class="mt-10 text-xl font-semibold">Agenciamiento aduanero</h3>
@@ -300,7 +285,6 @@
           <div class="border-t-4 border-accent pt-4"><dt class="text-lg font-semibold text-navy">Cobertura</dt><dd class="mt-1">Conectamos aeropuertos, puertos y ciudades mediante nuestra red de aliados.</dd></div>
           <div class="border-t-4 border-accent pt-4"><dt class="text-lg font-semibold text-navy">Costos claros</dt><dd class="mt-1">La cotización detalla cada concepto antes de mover la mercancía.</dd></div>
         </dl>
-        <a href="#contacto" data-servicio="Logística" class="btn btn-navy mt-12">Cotizar servicio logístico</a>
       </div>
     </section>
 
@@ -319,7 +303,9 @@
     </section>
 
     <!-- ========== 6. NOSOTROS ========== -->
-    <section id="nosotros" class="bg-navy py-20 text-[#CFDBE8] lg:py-28">
+    <section id="nosotros" class="relative isolate overflow-hidden bg-navy py-20 text-[#E3EBF3] lg:py-28">
+      <img src="img/patio.webp" width="1440" height="900" loading="lazy" alt="" class="absolute inset-0 -z-20 size-full object-cover">
+      <div class="absolute inset-0 -z-10 bg-linear-to-r from-navy/95 to-navy/65"></div>
       <div class="wrap grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
         <div>
           <h2 class="title text-white">Un grupo, dos especialidades</h2>
@@ -465,6 +451,16 @@
       $(`input[name="servicio"][value="${a.dataset.servicio}"]`).checked = true;
     }));
 
+    /* Cotización rápida: traslada servicio y detalle al formulario completo */
+    $('#form-rapido').addEventListener('submit', (e) => {
+      e.preventDefault();
+      $(`input[name="servicio"][value="${$('#r-servicio').value}"]`).checked = true;
+      const detalle = $('#r-detalle').value.trim();
+      if (detalle) $('#mensaje').value = detalle;
+      $('#contacto').scrollIntoView();
+      $('#nombre').focus({ preventScroll: true });
+    });
+
     /* Aparición suave al hacer scroll */
     const visibles = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window) {
@@ -525,8 +521,6 @@
        --color-navy    azul oscuro: títulos, portada, footer
        --color-brand   azul medio: iconos y paneles
        --color-accent  naranja: botones principales y líneas
-     La ilustración de la portada usa los mismos códigos dentro de su <svg>;
-     búsquelos y reemplácelos (#0A2540, #1E4D8C, #E67E22) si cambia la paleta.
 
   2. LOGO REAL
      Ya está puesto: a color en el header y en blanco en el footer.
@@ -541,10 +535,12 @@
      - Confirme que los servicios y beneficios descritos coinciden con su
        oferta y con sus autorizaciones vigentes.
 
-  4. IMÁGENES DE STOCK SUGERIDAS (Unsplash, Pexels, Adobe Stock)
-     - Portada:    "private jet apron aerial", "air cargo loading"
-     - FBO:        "business jet hangar", "aircraft refueling", "ground crew"
-     - Logística:  "container yard aerial", "warehouse forklift", "cargo port"
-     - Nosotros:   preferiblemente fotos reales de su equipo e instalaciones
-     Use formato WebP: 2000 px de ancho en portada y 1200 px en secciones.
+  4. IMÁGENES (carpeta img/)
+     Las actuales son ilustraciones 3D creadas para esta página. Para poner
+     fotos reales, guárdelas con el mismo nombre, en WebP:
+       portada-plataforma.webp       2240 x 1260 (motivo a la derecha)
+       portada-plataforma-1120.webp  1120 x 630  (la misma, para celulares)
+       fbo.webp, carga.webp, patio.webp   1440 x 900
+     Búsquedas en Unsplash, Pexels o Adobe Stock: "private jet apron",
+     "air cargo loading", "business jet hangar", "container yard aerial".
 -->

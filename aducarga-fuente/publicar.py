@@ -6,7 +6,7 @@ el CSS ya compilado, para que cargue más rápido y sin depender del CDN.
 Uso:  npm i tailwindcss@4 @tailwindcss/cli@4
       python3 publicar.py            (cambie DOMINIO al conectar el definitivo)
 """
-import pathlib, re, subprocess, sys, tempfile
+import pathlib, re, shutil, subprocess, sys, tempfile
 
 DOMINIO = 'https://aducargagroup.vercel.app'
 
@@ -28,3 +28,4 @@ html = html.replace('https://aducargagroup.com', DOMINIO)
 (salida / 'index.html').write_text(html)
 (salida / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {DOMINIO}/sitemap.xml\n')
 (salida / 'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>{DOMINIO}/</loc></url>\n</urlset>\n')
+shutil.copytree(aqui / 'img', salida / 'img', dirs_exist_ok=True)
