@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden}
+body{font-family:Archivo,system-ui,sans-serif;background:#1f4fd6;color:#fff;position:relative}
+.bg{position:absolute;inset:0;background:radial-gradient(1200px 900px at 80% 10%,#3a6bff 0,transparent 60%),radial-gradient(900px 900px at 0% 100%,#163aa3 0,transparent 60%),#1f4fd6}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.06) 2px,transparent 2px);background-size:120px 120px}
+.brand{position:absolute;top:90px;left:80px;right:80px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:40px;letter-spacing:.02em}
+.brand .tag{background:#ffd23f;color:#111827;padding:10px 22px;border-radius:999px;font-size:30px}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 80px;opacity:0}
+h1{font-size:120px;line-height:1.02;font-weight:900;letter-spacing:-.03em}
+h2{font-size:96px;line-height:1.05;font-weight:900;letter-spacing:-.03em}
+.y{color:#ffd23f}
+.sub{font-size:52px;font-weight:600;opacity:.92;margin-top:36px;line-height:1.25}
+.price{font-size:260px;font-weight:900;line-height:.9;letter-spacing:-.05em;color:#ffd23f}
+.price small{font-size:70px;color:#fff;letter-spacing:0;margin-left:16px}
+.pill{display:inline-block;background:rgba(255,255,255,.16);border-radius:999px;padding:18px 34px;font-size:44px;font-weight:600;margin-top:40px}
+.label{font-size:56px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#ffd23f;margin-bottom:24px}
+.chips{display:flex;flex-wrap:wrap;gap:28px;margin-top:60px}
+.chip{background:#fff;color:#111827;font-size:64px;font-weight:800;padding:30px 50px;border-radius:28px}
+.wa{display:flex;align-items:center;gap:30px;background:#1fa855;border-radius:40px;padding:44px 56px;font-size:72px;font-weight:900;margin-top:60px;box-shadow:0 30px 60px -20px rgba(0,0,0,.4)}
+.wa svg{width:100px;height:100px;fill:#fff;flex:none}
+.foot{position:absolute;bottom:90px;left:80px;right:80px;font-size:38px;font-weight:600;opacity:.85;display:flex;justify-content:space-between}
+svg.big{width:100%;height:auto}
+</style></head><body>
+<div class="bg"></div><div class="grid"></div>
+<div class="brand"><span>GRUPO ADUCARGA</span><span class="tag">Miami → Valencia</span></div>
+
+<!-- 1 -->
+<section class="scene" id="s1">
+  <svg class="big" viewBox="0 0 920 560" id="map">
+    <circle cx="120" cy="420" r="26" fill="#ffd23f"/><text x="120" y="500" fill="#fff" font-size="44" font-weight="800" text-anchor="middle" font-family="Archivo">MIAMI</text>
+    <circle cx="800" cy="420" r="26" fill="#ffd23f"/><text x="800" y="500" fill="#fff" font-size="44" font-weight="800" text-anchor="middle" font-family="Archivo">VALENCIA</text>
+    <path id="arc" d="M120 420 Q460 20 800 420" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="22 18" stroke-linecap="round"/>
+    <g id="pkg"><rect x="-34" y="-34" width="68" height="68" rx="8" fill="#ffd23f"/><path d="M-34 -6H34M0 -34V34" stroke="#111827" stroke-width="6"/></g>
+  </svg>
+  <h1 style="margin-top:60px">¿Compras en <span class="y">Miami</span>?</h1>
+  <p class="sub">Y lo necesitas en Valencia.</p>
+</section>
+
+<!-- 2 -->
+<section class="scene" id="s2">
+  <svg viewBox="0 0 200 200" width="360" height="360" id="box"><path d="M100 20 180 60v80l-80 40-80-40V60z" fill="#ffd23f"/><path d="M20 60l80 40 80-40M100 100v80" stroke="#111827" stroke-width="8" fill="none"/><path d="M60 40l80 40" stroke="#111827" stroke-width="8"/></svg>
+  <h2 style="margin-top:50px">Con Grupo Aducarga</h2>
+  <h1 class="y" style="margin-top:20px">tu paquete llega seguro.</h1>
+</section>
+
+<!-- 3 -->
+<section class="scene" id="s3">
+  <div class="label">✈ Aéreo</div>
+  <svg viewBox="0 0 920 220" class="big" style="margin-bottom:40px"><path d="M0 170 H920" stroke="rgba(255,255,255,.25)" stroke-width="4" stroke-dasharray="16 14"/>
+    <g id="plane"><path d="M0 0 L120 -10 L160 -40 L180 -40 L160 -8 L230 -4 Q250 0 230 4 L160 8 L180 40 L160 40 L120 10 Z" fill="#fff"/></g></svg>
+  <div class="price">5 $<small>por libra</small></div>
+  <div><span class="pill">Sale todos los viernes</span></div>
+</section>
+
+<!-- 4 -->
+<section class="scene" id="s4">
+  <div class="label">⚓ Marítimo</div>
+  <svg viewBox="0 0 920 240" class="big" style="margin-bottom:40px">
+    <g id="ship"><rect x="40" y="60" width="60" height="50" fill="#ffd23f"/><rect x="104" y="60" width="60" height="50" fill="#fff"/><rect x="168" y="60" width="60" height="50" fill="#ffd23f"/><rect x="72" y="8" width="60" height="50" fill="#fff"/><rect x="136" y="8" width="60" height="50" fill="#ffd23f"/><path d="M0 112 H300 L260 170 H30 Z" fill="#111827"/></g>
+    <path id="wave" d="" fill="none" stroke="#fff" stroke-width="6" opacity=".7"/></svg>
+  <div class="price">35 $<small>pie³</small></div>
+  <div><span class="pill">Sale cada 15 días</span></div>
+</section>
+
+<!-- 5 -->
+<section class="scene" id="s5">
+  <h2>Paga como <span class="y">prefieras</span></h2>
+  <div class="chips"><span class="chip">Dólares</span><span class="chip">Zelle</span><span class="chip">Binance</span><span class="chip">Bolívares</span></div>
+</section>
+
+<!-- 6 -->
+<section class="scene" id="s6">
+  <h2>Cotiza al instante</h2>
+  <div class="wa"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>Escríbenos por WhatsApp</div>
+  <h1 style="margin-top:110px">Aducarga</h1>
+  <p class="sub y" style="font-weight:800">Tu envío inteligente.</p>
+</section>
+
+<div class="foot"><span>@tuenviointeligente</span><span>Aéreo · Marítimo</span></div>
+
+<script>
+// Tiempos de cada escena en segundos; se ajustan desde fuera con window.CUES.
+window.CUES = window.CUES || [0,3.2,6.0,10.3,15.0,18.4,99];
+const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
+const arc=document.getElementById('arc'),L=arc.getTotalLength();
+function render(t){
+  const C=window.CUES;
+  for(let i=1;i<=6;i++){
+    const s=document.getElementById('s'+i),a=C[i-1],b=C[i];
+    const fin=ease((t-a)/.45), fout=i<6?ease((t-(b-.35))/.35):0;
+    const o=Math.max(0,Math.min(fin,1-fout));
+    s.style.opacity=o;
+    s.style.transform=`translateY(${(1-fin)*60 - fout*60}px)`;
+  }
+  // 1: paquete por el arco
+  const p1=ease((t-C[0]-.3)/(C[1]-C[0]-.6)), pt=arc.getPointAtLength(p1*L);
+  document.getElementById('pkg').setAttribute('transform',`translate(${pt.x} ${pt.y}) rotate(${p1*360})`);
+  arc.style.strokeDashoffset=-t*60;
+  // 2: caja rebota
+  const k=t-C[1]; document.getElementById('box').style.transform=`scale(${0.6+0.4*ease(k/.6)}) rotate(${Math.sin(k*3)*4}deg)`;
+  // 3: avión
+  const pl=(t-C[2])/(C[3]-C[2]); document.getElementById('plane').setAttribute('transform',`translate(${-260+pl*1300} ${170-pl*120}) rotate(-8)`);
+  // 4: barco + olas
+  const sh=(t-C[3])/(C[4]-C[3]); document.getElementById('ship').setAttribute('transform',`translate(${-300+sh*900} ${Math.sin(t*4)*6+20})`);
+  let d='M0 200';for(let x=0;x<=920;x+=20)d+=` L${x} ${200+Math.sin(x/40+t*5)*10}`;document.getElementById('wave').setAttribute('d',d);
+  // 5: chips aparecen uno a uno
+  document.querySelectorAll('#s5 .chip').forEach((c,i)=>{const e=ease((t-C[4]-.3-i*.35)/.4);c.style.opacity=e;c.style.transform=`scale(${.7+.3*e})`});
+  // 6: pulso WhatsApp
+  const w=document.querySelector('.wa');w.style.transform=`scale(${1+Math.max(0,Math.sin((t-C[5])*5))*.04})`;
+}
+window.render=render;render(0);
+</script>
+</body></html>
