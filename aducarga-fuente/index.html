@@ -389,6 +389,22 @@
           <p id="form-estado" role="status" class="mt-4 font-medium text-navy empty:hidden"></p>
         </form>
       </div>
+
+      <!-- UBICACIÓN: para señalar otro punto, cambie la búsqueda en los enlaces de Google Maps y en el src del iframe -->
+      <div id="ubicacion" class="wrap mt-14 scroll-mt-24 lg:mt-20">
+        <div class="grid overflow-hidden rounded-md border border-line bg-white lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div class="p-7 sm:p-10">
+            <svg class="icon text-brand" aria-hidden="true"><use href="#i-pin"/></svg>
+            <h3 class="mt-4 text-2xl font-bold tracking-tight text-navy">Visítenos en el aeropuerto</h3>
+            <p class="mt-3 text-lg">Aeropuerto Internacional Arturo Michelena, Valencia, Venezuela</p>
+            <div class="mt-7 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+              <a href="https://www.google.com/maps/search/?api=1&amp;query=Aeropuerto+Internacional+Arturo+Michelena+Valencia+Venezuela" target="_blank" rel="noopener" class="btn btn-navy">Abrir en Google Maps</a>
+              <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Aeropuerto+Internacional+Arturo+Michelena+Valencia+Venezuela" target="_blank" rel="noopener" class="btn border border-navy text-navy hover:bg-navy hover:text-white">Cómo llegar</a>
+            </div>
+          </div>
+          <iframe src="https://www.google.com/maps?q=Aeropuerto+Internacional+Arturo+Michelena+Valencia+Venezuela&amp;z=14&amp;hl=es&amp;output=embed" title="Mapa del Aeropuerto Internacional Arturo Michelena" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen class="h-80 w-full border-0 bg-[#D3DEEA] lg:h-full lg:min-h-88"></iframe>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -428,6 +444,7 @@
           <ul class="mt-3">
             <li><a class="inline-block py-1.5 hover:text-white hover:underline" href="tel:+50764771220">+507 6477-1220</a></li>
             <li><a class="inline-block py-1.5 hover:text-white hover:underline" href="mailto:aducargagroup@gmail.com">aducargagroup@gmail.com</a></li>
+            <li><a class="inline-block py-1.5 hover:text-white hover:underline" href="https://www.google.com/maps/search/?api=1&amp;query=Aeropuerto+Internacional+Arturo+Michelena+Valencia+Venezuela" target="_blank" rel="noopener">Aeropuerto Arturo Michelena, Valencia</a></li>
             <li><a data-whatsapp class="inline-block py-1.5 hover:text-white hover:underline" href="https://wa.me/50764771220" target="_blank" rel="noopener">WhatsApp</a></li>
           </ul>
         </div>
