@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es-CO" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- ========== SEO ========== -->
+  <title>Aducarga | Servicios FBO, aduanas y logística integral</title>
+  <meta name="description" content="Aducarga Group atiende aeronaves privadas y carga aérea con Aducarga FBO, y gestiona aduanas, transporte y almacenamiento con Aducarga Logística. Solicite su cotización.">
+  <meta name="theme-color" content="#0A2540">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:title" content="Aducarga | Servicios FBO, aduanas y logística integral">
+  <meta property="og:description" content="Atención de aeronaves y logística integral con un mismo equipo.">
+  <!-- Al publicar, complete con su dominio:
+  <link rel="canonical" href="https://www.su-dominio.com/">
+  <meta property="og:image" content="https://www.su-dominio.com/portada.jpg"> -->
+
+  <!-- ========== Tipografía ========== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
+
+  <!-- ========== Tailwind CSS v4 (CDN) ========== -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    /* Colores y tipografía de marca: se cambian solo aquí */
+    @theme {
+      --color-navy: #0A2540;
+      --color-navy-soft: #12365C;
+      --color-brand: #1E4D8C;
+      --color-accent: #E67E22;
+      --color-accent-light: #F29A4A;
+      --color-mist: #F2F5F9;
+      --color-line: #D5DEE8;
+      --color-ink: #42566B;
+      --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    @layer base {
+      section[id] { scroll-margin-top: 4.5rem; }
+      :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
+      h1, h2 { text-wrap: balance; }
+    }
+
+    @layer components {
+      .wrap { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+      .title { @apply text-3xl font-bold leading-tight tracking-tight text-navy sm:text-4xl lg:text-[2.75rem]; }
+      .btn { @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2.5 rounded-md px-6 py-3 text-center font-semibold transition-colors duration-200; }
+      .btn-accent { @apply bg-accent text-navy hover:bg-accent-light; }
+      .btn-navy { @apply bg-navy text-white hover:bg-brand; }
+      .icon { @apply size-8 shrink-0 fill-none stroke-current; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .field { @apply mt-2 block w-full rounded-md border border-[#8193A6] bg-white px-4 py-3 text-base text-navy placeholder:text-[#64778B]; }
+      .field[aria-invalid="true"] { @apply border-red-700; }
+      .error { @apply mt-1.5 text-sm font-medium text-red-700 empty:hidden; }
+      /* Paneles de servicio con la lámina corrugada de un contenedor */
+      .container-panel {
+        @apply flex flex-col p-7 transition-transform duration-300 sm:p-8 motion-safe:hover:-translate-y-1;
+        background-image: repeating-linear-gradient(90deg, rgb(0 0 0 / .07) 0 2px, transparent 2px 16px, rgb(255 255 255 / .05) 16px 18px, transparent 18px 30px);
+      }
+    }
+  </style>
+
+  <!-- ========== Animaciones (CSS normal) ========== -->
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      /* Portada: se traza la línea de rodaje y la aeronave llega a su posición */
+      .taxi-line { stroke-dasharray: 1; animation: trace 1.8s ease-out both; }
+      .jet { animation: taxi 2s cubic-bezier(.2, .7, .2, 1) both; }
+      @keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+      @keyframes taxi { from { transform: translateY(150px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+      /* Aparición suave al hacer scroll (solo si hay JavaScript) */
+      .js .reveal { opacity: 0; transition: opacity .7s ease-out; }
+      .js .reveal.is-visible { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
+  </style>
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+
+<body class="bg-white font-sans text-base leading-relaxed text-ink antialiased">
+
+  <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-navy">Saltar al contenido</a>
+
+  <!-- ========== Biblioteca de iconos (SVG) ========== -->
+  <svg class="hidden" aria-hidden="true">
+    <symbol id="i-plane" viewBox="0 0 32 32"><path d="M16 3c1.6 1.6 2 4 2 7v2l11 7v3l-11-3v5l4 3v2l-6-1.500-6 1.500v-2l4-3v-5L3 22v-3l11-7v-2c0-3 .4-5.400 2-7Z"/></symbol>
+    <symbol id="i-fuel" viewBox="0 0 32 32"><path d="M5 28V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v22M3 28h18M9 8h6v6H9zM19 16h2a2 2 0 0 1 2 2v5a2.500 2.500 0 0 0 5 0V11l-5-5M24 7v5h4"/></symbol>
+    <symbol id="i-hangar" viewBox="0 0 32 32"><path d="M3 28V14C7 8 11 6 16 6s9 2 13 8v14M2 28h28M8 28V17h16v11M8 21h16M16 17v11"/></symbol>
+    <symbol id="i-box" viewBox="0 0 32 32"><path d="m16 3 12 6v14l-12 6-12-6V9l12-6ZM4 9l12 6 12-6M16 15v14M10 6l12 6v5"/></symbol>
+    <symbol id="i-crew" viewBox="0 0 32 32"><path d="M8 10c0-3 3-5 8-6 5 1 8 3 8 6l-2 2H10l-2-2ZM11 12v2a5 5 0 0 0 10 0v-2M5 28c0-5 4-8 11-8s11 3 11 8M13 20l3 5 3-5"/></symbol>
+    <symbol id="i-permit" viewBox="0 0 32 32"><path d="M19 3H8a2 2 0 0 0-2 2v22a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V10l-7-7ZM19 3v7h7M11 15h10M11 19h10M11 23h6"/></symbol>
+    <symbol id="i-customs" viewBox="0 0 32 32"><path d="M16 3 5 7v8c0 7 5 12 11 14 6-2 11-7 11-14V7L16 3ZM11 16l4 4 7-8"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 32 32"><path d="M2 7h18v16H2zM20 12h5l5 6v5H20M5.500 24.500a3 3 0 1 0 6 0 3 3 0 0 0-6 0ZM21.500 24.500a3 3 0 1 0 6 0 3 3 0 0 0-6 0Z"/></symbol>
+    <symbol id="i-warehouse" viewBox="0 0 32 32"><path d="M3 28V11l13-7 13 7v17M2 28h28M9 28V16h14v12M9 22h14M16 22v6"/></symbol>
+    <symbol id="i-route" viewBox="0 0 32 32"><path d="M4 7a3 3 0 1 0 6 0 3 3 0 0 0-6 0ZM22 25a3 3 0 1 0 6 0 3 3 0 0 0-6 0ZM10 7h12a4.500 4.500 0 0 1 0 9H10a4.500 4.500 0 0 0 0 9h12"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 32 32"><path d="M3 16a13 13 0 1 0 26 0 13 13 0 0 0-26 0ZM3 16h26M16 3c4 4 5 8 5 13s-1 9-5 13c-4-4-5-8-5-13s1-9 5-13Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 32 32"><path d="M16 29c6-7 10-11 10-16a10 10 0 0 0-20 0c0 5 4 9 10 16ZM12.500 13a3.500 3.500 0 1 0 7 0 3.500 3.500 0 0 0-7 0Z"/></symbol>
+    <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.200l-.3-.2-3 .8.800-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8-.2-.1-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.5.100a6.700 6.700 0 0 1-3.300-2.900c-.3-.4.300-.4.700-1.300.1-.2 0-.3 0-.4l-.8-1.900c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.300c-.2.300-.9.900-.9 2.200s.9 2.500 1.100 2.700c.1.200 1.900 2.900 4.600 4 1.700.7 2.300.8 3.200.6.500-.1 1.500-.6 1.700-1.200.2-.6.200-1.100.2-1.200-.1-.1-.3-.2-.5-.3Z"/></symbol>
+  </svg>
+
+  <!-- ========== 1. HEADER FIJO ========== -->
+  <header class="fixed inset-x-0 top-0 z-50 border-b border-line bg-white">
+    <div class="wrap flex h-18 items-center justify-between gap-6">
+      <!-- LOGO: reemplace el texto por <img src="logo.svg" alt="Aducarga" class="h-9 w-auto"> -->
+      <a href="#inicio" class="text-2xl font-extrabold tracking-tight text-navy">Aducarga</a>
+
+      <nav aria-label="Principal" class="hidden items-center gap-7 text-[0.95rem] font-medium text-navy lg:flex">
+        <a class="py-2 transition-colors hover:text-brand hover:underline hover:decoration-accent hover:decoration-2 hover:underline-offset-8" href="#inicio">Inicio</a>
+        <a class="py-2 transition-colors hover:text-brand hover:underline hover:decoration-accent hover:decoration-2 hover:underline-offset-8" href="#fbo">Servicios FBO</a>
+        <a class="py-2 transition-colors hover:text-brand hover:underline hover:decoration-accent hover:decoration-2 hover:underline-offset-8" href="#logistica">Logística</a>
+        <a class="py-2 transition-colors hover:text-brand hover:underline hover:decoration-accent hover:decoration-2 hover:underline-offset-8" href="#nosotros">Nosotros</a>
+        <a class="py-2 transition-colors hover:text-brand hover:underline hover:decoration-accent hover:decoration-2 hover:underline-offset-8" href="#contacto">Contacto</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a href="#contacto" class="btn btn-accent hidden min-h-11 px-5 py-2 sm:inline-flex">Solicitar cotización</a>
+        <button id="menu-btn" type="button" aria-expanded="false" aria-controls="menu-movil" class="inline-flex size-11 cursor-pointer items-center justify-center rounded-md text-navy lg:hidden">
+          <span class="sr-only">Abrir o cerrar el menú</span>
+          <svg viewBox="0 0 24 24" class="size-7 fill-none stroke-current" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path data-icon="open" d="M4 7h16M4 12h16M4 17h16"/><path data-icon="close" class="hidden" d="M6 6l12 12M18 6 6 18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menú móvil -->
+    <nav id="menu-movil" aria-label="Menú móvil" class="hidden max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-line bg-white lg:hidden">
+      <div class="wrap flex flex-col py-3 text-lg font-medium text-navy">
+        <a class="border-b border-line py-3" href="#inicio">Inicio</a>
+        <a class="border-b border-line py-3" href="#fbo">Servicios FBO</a>
+        <a class="border-b border-line py-3" href="#logistica">Logística</a>
+        <a class="border-b border-line py-3" href="#nosotros">Nosotros</a>
+        <a class="py-3" href="#contacto">Contacto</a>
+        <a class="btn btn-accent my-3 text-base" href="#contacto">Solicitar cotización</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="contenido">
+
+    <!-- ========== 2. HERO ========== -->
+    <section id="inicio" class="relative overflow-hidden bg-navy pt-18 text-white">
+      <div class="wrap relative z-10 flex items-center pb-10 pt-14 sm:pt-20 lg:min-h-[min(46rem,calc(100svh-4.5rem))] lg:py-20">
+        <div class="lg:w-[46%] xl:w-[48%]">
+          <h1 class="text-[2.6rem] font-extrabold leading-[1.04] tracking-[-0.03em] sm:text-6xl lg:text-[3.4rem] xl:text-7xl"><span class="block text-balance">Su aeronave en plataforma.</span> <span class="block text-balance">Su carga en destino.</span></h1>
+          <p class="mt-6 max-w-xl text-lg text-[#CFDBE8]">Aducarga Group reúne en un mismo equipo la atención de aeronaves de Aducarga FBO y la gestión de aduanas, transporte y almacenamiento de Aducarga Logística.</p>
+          <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+            <a href="#fbo" class="btn btn-accent">Servicios FBO</a>
+            <a href="#logistica" class="btn border border-white/60 text-white hover:bg-white hover:text-navy">Soluciones Logísticas</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ilustración: plataforma vista desde el aire. Una línea de rodaje conecta aeronave y patio de carga.
+           Para usar una foto, reemplace el <svg> por <img class="... object-cover"> con las mismas clases. -->
+      <svg class="block h-72 w-full sm:h-96 lg:absolute lg:inset-0 lg:h-full lg:max-xl:left-28" viewBox="0 0 1440 760" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="Vista aérea de un avión privado en plataforma junto a un patio de contenedores">
+        <defs>
+          <pattern id="losa" width="120" height="120" patternUnits="userSpaceOnUse"><path d="M120 0H0V120" fill="none" stroke="#143A61" stroke-width="1.5"/></pattern>
+          <linearGradient id="desvanecer" x1="0" x2="1"><stop offset=".3" stop-color="#0A2540"/><stop offset=".62" stop-color="#0A2540" stop-opacity="0"/></linearGradient>
+          <g id="contenedor"><rect width="44" height="154" rx="2"/><path d="M4 14h36M4 28h36M4 42h36M4 56h36M4 70h36M4 84h36M4 98h36M4 112h36M4 126h36M4 140h36" stroke="#0A2540" stroke-opacity=".28" stroke-width="2"/></g>
+          <g id="jet">
+            <path d="M17-32 186 62v20L17 50ZM-17-32-186 62v20L-17 50Z"/>
+            <path d="M0 146 72 180v14L0 184-72 194v-14Z"/>
+            <rect x="23" y="74" width="20" height="58" rx="8"/><rect x="-43" y="74" width="20" height="58" rx="8"/><path d="M-26 92h52v16h-52z"/>
+            <path d="M0-192c10 14 20 40 21 78V90c0 40-9 74-15 104H-6C-12 164-21 130-21 90v-204c1-38 11-64 21-78Z"/>
+          </g>
+        </defs>
+        <rect width="1440" height="760" fill="#0E2E4F"/>
+        <rect width="1440" height="760" fill="url(#losa)"/>
+
+        <!-- Patio de contenedores -->
+        <path d="M1228 118h230v508h-230z" fill="#0A2540"/>
+        <g>
+          <use href="#contenedor" x="1240" y="130" fill="#2F6BB5"/><use href="#contenedor" x="1290" y="130" fill="#DCE5EE"/><use href="#contenedor" x="1340" y="130" fill="#1E4D8C"/><use href="#contenedor" x="1390" y="130" fill="#2F6BB5"/>
+          <use href="#contenedor" x="1240" y="295" fill="#DCE5EE"/><use href="#contenedor" x="1290" y="295" fill="#1E4D8C"/><use href="#contenedor" x="1340" y="295" fill="#E67E22"/><use href="#contenedor" x="1390" y="295" fill="#DCE5EE"/>
+          <use href="#contenedor" x="1240" y="460" fill="#1E4D8C"/><use href="#contenedor" x="1290" y="460" fill="#2F6BB5"/><use href="#contenedor" x="1340" y="460" fill="#DCE5EE"/><use href="#contenedor" x="1390" y="460" fill="#1E4D8C"/>
+        </g>
+
+        <!-- Línea de rodaje: una rama a la aeronave, otra al patio -->
+        <g fill="none" stroke="#E67E22" stroke-width="7">
+          <path class="taxi-line" pathLength="1" d="M640 780C800 700 1030 740 1030 590V110"/>
+          <path class="taxi-line" pathLength="1" d="M846 722C1000 691 1080 668 1450 668"/>
+          <path d="M1000 110h60"/>
+        </g>
+
+        <!-- Aeronave -->
+        <g transform="translate(1030 340)"><g class="jet">
+          <use href="#jet" x="16" y="20" fill="#051526" opacity=".45"/>
+          <use href="#jet" fill="#fff"/>
+          <path d="M-13-134C-8-146 8-146 13-134l-3 13c-6-4-14-4-20 0Z" fill="#0A2540"/>
+          <path d="M23 78h20M-43 78h20" stroke="#0A2540" stroke-width="5"/>
+          <path d="M150 42l36 20v20l-36-7ZM-150 42l-36 20v20l36-7Z" fill="#1E4D8C"/>
+          <path d="M0 110v74" stroke="#1E4D8C" stroke-width="5" stroke-linecap="round"/>
+          <path d="M18-26v74M-18-26v74" stroke="#C4D0DC" stroke-width="2"/>
+        </g></g>
+        <rect class="hidden lg:block" width="1440" height="760" fill="url(#desvanecer)"/>
+      </svg>
+    </section>
+
+    <!-- ========== 3. SERVICIOS FBO ========== -->
+    <section id="fbo" class="py-20 lg:py-28">
+      <div class="wrap grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+        <div class="lg:sticky lg:top-28 lg:self-start">
+          <h2 class="title">Aducarga FBO: atención completa para su aeronave</h2>
+          <p class="mt-5 text-lg">Coordinamos la operación en tierra de aviación privada, corporativa y de carga, para que la tripulación se concentre en volar.</p>
+          <a href="#contacto" data-servicio="FBO" class="btn btn-navy mt-8">Cotizar servicio FBO</a>
+        </div>
+
+        <!-- Cada <li> es un servicio: duplique o elimine según su oferta -->
+        <ul class="reveal grid border-t border-line sm:grid-cols-2 sm:gap-x-10">
+          <li class="border-b border-line py-8">
+            <svg class="icon text-brand" aria-hidden="true"><use href="#i-plane"/></svg>
+            <h3 class="mt-4 text-xl font-semibold text-navy">Handling de aeronaves</h3>
+            <p class="mt-2">Recepción, señalización, remolque y asistencia en rampa desde la llegada hasta la salida.</p>
+          </li>
+          <li class="border-b border-line py-8">
+            <svg class="icon text-brand" aria-hidden="true"><use href="#i-fuel"/></svg>
+            <h3 class="mt-4 text-xl font-semibold text-navy">Combustible</h3>
+            <p class="mt-2">Coordinación del abastecimiento según su plan de vuelo y su hora de salida.</p>
+          </li>
+          <li class="border-b border-line py-8">
+            <svg class="icon text-brand" aria-hidden="true"><use href="#i-hangar"/></svg>
+            <h3 class="mt-4 text-xl font-semibold text-navy">Hangar y estacionamiento</h3>
+            <p class="mt-2">Espacio para pernocta o estadías prolongadas, con control de acceso a la aeronave.</p>
+          </li>
+          <li class="border-b border-line py-8">
+            <svg class="icon text-brand" aria-hidden="true"><use href="#i-box"/></svg>
+            <h3 class="mt-4 text-xl font-semibold text-navy">Coordinación de carga aérea</h3>
+            <p class="mt-2">Cargue, descargue y documentación, en contacto directo con nuestro equipo de aduanas.</p>
+          </li>
+          <li class="border-b border-line py-8">
+            <svg class="icon text-brand" aria-hidden="true"><use href="#i-crew"/></svg>
+            <h3 class="mt-4 text-xl font-semibold text-navy">Tripulación y pasajeros</h3>
+            <p class="mt-2">Sala de espera, transporte terrestre, hotel y catering reservados antes de aterrizar.</p>
+          </li>
+          <li class="border-b border-line py-8">
+            <svg class="icon text-brand" aria-hidden="true"><use href="#i-permit"/></svg>
+            <h3 class="mt-4 text-xl font-semibold text-navy">Permisos y trámites de vuelo</h3>
+            <p class="mt-2">Apoyo con permisos de sobrevuelo y aterrizaje, slots, migración y aduana.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========== 4. ADUCARGA LOGÍSTICA ========== -->
+    <section id="logistica" class="bg-mist py-20 lg:py-28">
+      <div class="wrap">
+        <div class="grid items-end gap-6 lg:grid-cols-2 lg:gap-16">
+          <h2 class="title">Aducarga Logística: su carga, de origen a destino</h2>
+          <p class="max-w-xl text-lg">Un solo interlocutor para la aduana, el transporte y la bodega. Usted sabe quién responde por su carga en cada etapa.</p>
+        </div>
+
+        <ul class="reveal mt-12 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+          <li class="container-panel bg-navy text-white">
+            <svg class="icon" aria-hidden="true"><use href="#i-customs"/></svg>
+            <h3 class="mt-10 text-xl font-semibold">Agenciamiento aduanero</h3>
+            <p class="mt-2">Clasificación arancelaria, declaraciones y acompañamiento en inspecciones.</p>
+          </li>
+          <li class="container-panel bg-brand text-white">
+            <svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg>
+            <h3 class="mt-10 text-xl font-semibold">Transporte multimodal</h3>
+            <p class="mt-2">Combinamos vía aérea, marítima y terrestre según plazo, costo y tipo de carga.</p>
+          </li>
+          <li class="container-panel bg-[#D3DEEA] text-navy">
+            <svg class="icon" aria-hidden="true"><use href="#i-warehouse"/></svg>
+            <h3 class="mt-10 text-xl font-semibold">Almacenamiento</h3>
+            <p class="mt-2">Recepción, custodia e inventario de mercancía, con preparación de pedidos.</p>
+          </li>
+          <li class="container-panel bg-accent text-navy">
+            <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>
+            <h3 class="mt-10 text-xl font-semibold">Importación y exportación</h3>
+            <p class="mt-2">Asesoría en requisitos, vistos buenos, costos y términos de negociación.</p>
+          </li>
+          <li class="container-panel bg-[#D3DEEA] text-navy">
+            <svg class="icon" aria-hidden="true"><use href="#i-route"/></svg>
+            <h3 class="mt-10 text-xl font-semibold">Distribución</h3>
+            <p class="mt-2">Entregas urbanas y nacionales programadas, con prueba de entrega.</p>
+          </li>
+          <li class="container-panel bg-navy text-white">
+            <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+            <h3 class="mt-10 text-xl font-semibold">Seguimiento de cargas</h3>
+            <p class="mt-2">Avisos en cada cambio de estado, para que anticipe decisiones y entregas.</p>
+          </li>
+        </ul>
+
+        <!-- Beneficios -->
+        <h3 class="mt-16 text-2xl font-bold tracking-tight text-navy">Lo que gana su operación</h3>
+        <dl class="mt-7 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="border-t-4 border-accent pt-4"><dt class="text-lg font-semibold text-navy">Rapidez</dt><dd class="mt-1">Revisamos los documentos antes del arribo para evitar demoras en puerto o aeropuerto.</dd></div>
+          <div class="border-t-4 border-accent pt-4"><dt class="text-lg font-semibold text-navy">Cumplimiento normativo</dt><dd class="mt-1">Cada trámite se prepara conforme a la regulación aduanera vigente.</dd></div>
+          <div class="border-t-4 border-accent pt-4"><dt class="text-lg font-semibold text-navy">Cobertura</dt><dd class="mt-1">Conectamos aeropuertos, puertos y ciudades mediante nuestra red de aliados.</dd></div>
+          <div class="border-t-4 border-accent pt-4"><dt class="text-lg font-semibold text-navy">Costos claros</dt><dd class="mt-1">La cotización detalla cada concepto antes de mover la mercancía.</dd></div>
+        </dl>
+        <a href="#contacto" data-servicio="Logística" class="btn btn-navy mt-12">Cotizar servicio logístico</a>
+      </div>
+    </section>
+
+    <!-- ========== 5. POR QUÉ ELEGIRNOS ========== -->
+    <section id="por-que" class="py-20 lg:py-28">
+      <div class="wrap">
+        <h2 class="title max-w-3xl">Por qué elegir Aducarga</h2>
+        <dl class="reveal mt-10 border-t border-line">
+          <div class="grid gap-2 border-b border-line py-7 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-10"><dt class="text-xl font-semibold text-navy sm:text-2xl">Experiencia en aire y tierra</dt><dd class="max-w-2xl text-lg">Conocemos los tiempos de una plataforma aérea y los de un trámite aduanero, y planificamos con ambos en mente.</dd></div>
+          <div class="grid gap-2 border-b border-line py-7 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-10"><dt class="text-xl font-semibold text-navy sm:text-2xl">Atención personalizada</dt><dd class="max-w-2xl text-lg">Un ejecutivo asignado conoce su operación y responde por ella de principio a fin.</dd></div>
+          <div class="grid gap-2 border-b border-line py-7 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-10"><dt class="text-xl font-semibold text-navy sm:text-2xl">Tecnología para decidir a tiempo</dt><dd class="max-w-2xl text-lg">Documentos y estados de la operación en formato digital, disponibles cuando los necesita.</dd></div>
+          <div class="grid gap-2 border-b border-line py-7 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-10"><dt class="text-xl font-semibold text-navy sm:text-2xl">Red de aliados</dt><dd class="max-w-2xl text-lg">Trabajamos con transportadores, agentes y operadores seleccionados para llegar a donde su negocio lo requiere.</dd></div>
+          <div class="grid gap-2 border-b border-line py-7 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-10"><dt class="text-xl font-semibold text-navy sm:text-2xl">Seguridad en cada entrega</dt><dd class="max-w-2xl text-lg">Aplicamos controles de acceso, verificación y registro tanto en rampa como en bodega.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ========== 6. NOSOTROS ========== -->
+    <section id="nosotros" class="bg-navy py-20 text-[#CFDBE8] lg:py-28">
+      <div class="wrap grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+        <div>
+          <h2 class="title text-white">Un grupo, dos especialidades</h2>
+          <p class="mt-6 text-lg">Aducarga Group integra la atención de aeronaves y la logística de comercio exterior. Partimos de una idea simple: cuando el avión, la aduana y el camión se coordinan entre sí, el cliente gana tiempo y control.</p>
+          <p class="mt-4 text-lg">Atendemos a operadores aéreos, importadores, exportadores y empresas que necesitan mover carga con respaldo y comunicación directa.</p>
+        </div>
+
+        <!-- La línea de rodaje de la portada, ahora como estructura del grupo -->
+        <div class="reveal">
+          <p class="text-center text-2xl font-bold text-white">Aducarga Group</p>
+          <svg viewBox="0 0 400 90" preserveAspectRatio="none" class="mt-3 block h-20 w-full" fill="none" stroke="#E67E22" stroke-width="4" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M200 0v20c0 40-100 20-100 70M200 20c0 40 100 20 100 70"/></svg>
+          <div class="grid grid-cols-2 gap-3 sm:gap-6">
+            <a href="#fbo" class="rounded-md bg-white p-5 text-ink transition-colors hover:bg-[#D3DEEA] sm:p-7"><svg class="icon text-brand" aria-hidden="true"><use href="#i-plane"/></svg><span class="mt-4 block text-lg font-semibold leading-snug text-navy sm:text-xl">Aducarga FBO</span><span class="mt-2 block">Aeronaves, tripulación y carga aérea</span></a>
+            <a href="#logistica" class="rounded-md bg-white p-5 text-ink transition-colors hover:bg-[#D3DEEA] sm:p-7"><svg class="icon text-brand" aria-hidden="true"><use href="#i-truck"/></svg><span class="mt-4 block text-lg font-semibold leading-snug text-navy sm:text-xl">Aducarga Logística</span><span class="mt-2 block">Aduanas, transporte y almacenamiento</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 7. CONTACTO ========== -->
+    <section id="contacto" class="bg-mist py-20 lg:py-28">
+      <div class="wrap grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+        <div>
+          <h2 class="title">Cuéntenos qué necesita mover o atender</h2>
+          <p class="mt-5 text-lg">Indíquenos origen, destino y fechas, o la matrícula y el itinerario de su aeronave. Con esos datos preparamos su cotización.</p>
+
+          <!-- DATOS DE CONTACTO: reemplace los valores de ejemplo -->
+          <dl class="mt-9 space-y-5">
+            <div><dt class="font-semibold text-navy">Teléfono</dt><dd><a class="underline decoration-line underline-offset-4 hover:decoration-accent" href="tel:+570000000000">+57 000 000 0000</a></dd></div>
+            <div><dt class="font-semibold text-navy">Correo electrónico</dt><dd><a class="underline decoration-line underline-offset-4 hover:decoration-accent" href="mailto:correo@ejemplo.com">correo@ejemplo.com</a></dd></div>
+            <div><dt class="font-semibold text-navy">Dirección</dt><dd>[Dirección de la oficina], [Ciudad], Colombia</dd></div>
+          </dl>
+          <a data-whatsapp href="https://wa.me/570000000000" target="_blank" rel="noopener" class="btn mt-9 bg-[#0B6E4F] text-white hover:bg-[#08573E]">
+            <svg class="size-6 fill-current" aria-hidden="true"><use href="#i-whatsapp"/></svg>Escribir por WhatsApp
+          </a>
+        </div>
+
+        <form id="form-contacto" novalidate class="rounded-md border border-line bg-white p-6 sm:p-9">
+          <fieldset>
+            <legend class="font-semibold text-navy">Tipo de servicio</legend>
+            <div class="mt-2 grid grid-cols-2 gap-3">
+              <label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border border-[#8193A6] px-4 py-3 font-medium text-navy has-checked:border-brand has-checked:bg-[#E6EEF8]"><input type="radio" name="servicio" value="FBO" class="size-4 accent-brand" checked>FBO</label>
+              <label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border border-[#8193A6] px-4 py-3 font-medium text-navy has-checked:border-brand has-checked:bg-[#E6EEF8]"><input type="radio" name="servicio" value="Logística" class="size-4 accent-brand">Logística</label>
+            </div>
+          </fieldset>
+          <div class="mt-6 grid gap-6 sm:grid-cols-2">
+            <div class="sm:col-span-2"><label for="nombre" class="font-semibold text-navy">Nombre</label><input class="field" id="nombre" name="nombre" autocomplete="name" required aria-describedby="e-nombre" data-error="Escriba su nombre."><p class="error" id="e-nombre"></p></div>
+            <div><label for="email" class="font-semibold text-navy">Correo electrónico</label><input class="field" id="email" name="email" type="email" autocomplete="email" required aria-describedby="e-email" data-error="Escriba un correo válido, por ejemplo nombre@empresa.com."><p class="error" id="e-email"></p></div>
+            <div><label for="telefono" class="font-semibold text-navy">Teléfono</label><input class="field" id="telefono" name="telefono" type="tel" autocomplete="tel" required pattern="[+0-9 \(\)\-]{7,20}" aria-describedby="e-telefono" data-error="Escriba un teléfono de al menos 7 dígitos."><p class="error" id="e-telefono"></p></div>
+            <div class="sm:col-span-2"><label for="mensaje" class="font-semibold text-navy">Mensaje</label><textarea class="field" id="mensaje" name="mensaje" rows="5" required aria-describedby="e-mensaje" data-error="Describa brevemente lo que necesita."></textarea><p class="error" id="e-mensaje"></p></div>
+            <div class="sm:col-span-2">
+              <!-- Enlace la política de tratamiento de datos (Ley 1581 de 2012) cuando esté publicada -->
+              <label class="flex cursor-pointer items-start gap-3"><input type="checkbox" id="acepta" name="acepta" value="Sí" required class="mt-1 size-5 shrink-0 accent-brand" aria-describedby="e-acepta" data-error="Autorice el uso de sus datos para que podamos responderle."><span>Autorizo el tratamiento de mis datos para recibir respuesta a esta solicitud.</span></label>
+              <p class="error" id="e-acepta"></p>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-accent mt-7 w-full disabled:cursor-wait disabled:opacity-60 sm:w-auto">Solicitar cotización</button>
+          <p id="form-estado" role="status" class="mt-4 font-medium text-navy empty:hidden"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== 8. FOOTER ========== -->
+  <footer class="bg-navy pb-8 pt-16 text-[#CFDBE8]">
+    <div class="wrap">
+      <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1.300fr]">
+        <div>
+          <a href="#inicio" class="text-2xl font-extrabold tracking-tight text-white">Aducarga</a>
+          <p class="mt-3 max-w-xs">Servicios FBO, aduanas y logística integral.</p>
+          <!-- REDES SOCIALES: ponga aquí la dirección de cada perfil -->
+          <ul class="mt-6 flex gap-3">
+            <li><a href="https://www.linkedin.com/" target="_blank" rel="noopener" aria-label="LinkedIn" class="flex size-11 items-center justify-center rounded-md bg-navy-soft text-white transition-colors hover:bg-brand"><svg viewBox="0 0 24 24" class="size-5 fill-current" aria-hidden="true"><path d="M3 9h4v12H3zM5 3a2.200 2.200 0 1 1 0 4.400A2.200 2.200 0 0 1 5 3ZM9.500 9h3.800v1.700c.6-1 1.900-2 3.900-2 3.900 0 4.300 2.700 4.300 5.700V21h-4v-5.800c0-1.400 0-3.100-1.900-3.100s-2.100 1.500-2.100 3V21h-4V9Z"/></svg></a></li>
+            <li><a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram" class="flex size-11 items-center justify-center rounded-md bg-navy-soft text-white transition-colors hover:bg-brand"><svg viewBox="0 0 24 24" class="size-5 fill-none stroke-current" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.500 6.500h.01" stroke-linecap="round"/></svg></a></li>
+            <li><a href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="Facebook" class="flex size-11 items-center justify-center rounded-md bg-navy-soft text-white transition-colors hover:bg-brand"><svg viewBox="0 0 24 24" class="size-5 fill-current" aria-hidden="true"><path d="M13.500 22v-9h3l.5-3.500h-3.500V7.300c0-1 .3-1.800 1.800-1.800H17V2.300A25 25 0 0 0 14.300 2C11.600 2 9.800 3.700 9.800 6.700v2.800h-3V13h3v9h3.700Z"/></svg></a></li>
+          </ul>
+        </div>
+        <nav aria-label="Empresa">
+          <h2 class="font-semibold text-white">Empresa</h2>
+          <ul class="mt-3">
+            <li><a class="inline-block py-1.5 hover:text-white hover:underline" href="#inicio">Inicio</a></li>
+            <li><a class="inline-block py-1.5 hover:text-white hover:underline" href="#nosotros">Nosotros</a></li>
+            <li><a class="inline-block py-1.5 hover:text-white hover:underline" href="#por-que">Por qué elegirnos</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Servicios">
+          <h2 class="font-semibold text-white">Servicios</h2>
+          <ul class="mt-3">
+            <li><a class="inline-block py-1.5 hover:text-white hover:underline" href="#fbo">Aducarga FBO</a></li>
+            <li><a class="inline-block py-1.5 hover:text-white hover:underline" href="#logistica">Aducarga Logística</a></li>
+            <li><a class="inline-block py-1.5 hover:text-white hover:underline" href="#contacto">Solicitar cotización</a></li>
+          </ul>
+        </nav>
+        <div>
+          <h2 class="font-semibold text-white">Contacto</h2>
+          <ul class="mt-3">
+            <li><a class="inline-block py-1.5 hover:text-white hover:underline" href="tel:+570000000000">+57 000 000 0000</a></li>
+            <li><a class="inline-block py-1.5 hover:text-white hover:underline" href="mailto:correo@ejemplo.com">correo@ejemplo.com</a></li>
+            <li><a data-whatsapp class="inline-block py-1.5 hover:text-white hover:underline" href="https://wa.me/570000000000" target="_blank" rel="noopener">WhatsApp</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="mt-12 border-t border-white/20 pt-6 text-sm">© <span id="anio">2026</span> Aducarga Group. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <!-- ========== JAVASCRIPT ========== -->
+  <script>
+    /* CONFIGURACIÓN: complete estos dos valores antes de publicar */
+    const CONFIG = {
+      // Número de WhatsApp con indicativo de país, solo dígitos
+      whatsapp: '570000000000',
+      // Dirección que recibe el formulario (Formspree, Basin, su servidor...).
+      // Si queda vacía, el formulario abre WhatsApp con la solicitud escrita.
+      formEndpoint: ''
+    };
+
+    const $ = (sel) => document.querySelector(sel);
+    const waLink = (texto) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`;
+
+    $('#anio').textContent = new Date().getFullYear();
+    document.querySelectorAll('[data-whatsapp]').forEach((a) => {
+      a.href = waLink('Hola, quisiera información sobre los servicios de Aducarga.');
+    });
+
+    /* Menú móvil */
+    const menuBtn = $('#menu-btn'), menu = $('#menu-movil');
+    const setMenu = (abierto) => {
+      menu.classList.toggle('hidden', !abierto);
+      menuBtn.setAttribute('aria-expanded', abierto);
+      $('[data-icon="open"]').classList.toggle('hidden', abierto);
+      $('[data-icon="close"]').classList.toggle('hidden', !abierto);
+    };
+    menuBtn.addEventListener('click', () => setMenu(menu.classList.contains('hidden')));
+    menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.classList.contains('hidden')) { setMenu(false); menuBtn.focus(); }
+    });
+
+    /* Los botones "Cotizar..." dejan elegido el servicio en el formulario */
+    document.querySelectorAll('[data-servicio]').forEach((a) => a.addEventListener('click', () => {
+      $(`input[name="servicio"][value="${a.dataset.servicio}"]`).checked = true;
+    }));
+
+    /* Aparición suave al hacer scroll */
+    const visibles = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((items) => items.forEach((i) => {
+        if (i.isIntersecting) { i.target.classList.add('is-visible'); io.unobserve(i.target); }
+      }), { rootMargin: '0px 0px -10% 0px' });
+      visibles.forEach((el) => io.observe(el));
+    } else visibles.forEach((el) => el.classList.add('is-visible'));
+
+    /* Formulario: validación y envío */
+    const form = $('#form-contacto'), estado = $('#form-estado');
+    const campos = [...form.querySelectorAll('[data-error]')];
+    const validar = (campo) => {
+      const ok = campo.checkValidity() && (campo.type === 'checkbox' || campo.value.trim() !== '');
+      campo.setAttribute('aria-invalid', !ok);
+      $('#e-' + campo.id).textContent = ok ? '' : campo.dataset.error;
+      return ok;
+    };
+    campos.forEach((c) => c.addEventListener('input', () => { if (c.getAttribute('aria-invalid') === 'true') validar(c); }));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      estado.textContent = '';
+      const errores = campos.filter((c) => !validar(c));
+      if (errores.length) { errores[0].focus(); return; }
+
+      const datos = new FormData(form);
+      if (!CONFIG.formEndpoint) {
+        window.open(waLink([
+          'Solicitud de cotización',
+          `Servicio: ${datos.get('servicio')}`, `Nombre: ${datos.get('nombre')}`,
+          `Correo: ${datos.get('email')}`, `Teléfono: ${datos.get('telefono')}`, `Mensaje: ${datos.get('mensaje')}`
+        ].join('\n')), '_blank', 'noopener');
+        estado.textContent = 'Abrimos WhatsApp con su solicitud escrita. Pulse enviar allí para completarla.';
+        return;
+      }
+
+      const boton = form.querySelector('[type="submit"]');
+      boton.disabled = true;
+      try {
+        const r = await fetch(CONFIG.formEndpoint, { method: 'POST', body: datos, headers: { Accept: 'application/json' } });
+        if (!r.ok) throw new Error(r.status);
+        form.reset();
+        estado.textContent = 'Recibimos su solicitud. Le responderemos con la cotización.';
+      } catch {
+        estado.textContent = 'La solicitud no se envió. Revise su conexión e intente de nuevo, o escríbanos por WhatsApp.';
+      } finally { boton.disabled = false; }
+    });
+  </script>
+</body>
+</html>
+<!--
+  ============================================================
+  GUÍA DE PERSONALIZACIÓN
+  ============================================================
+  1. COLORES
+     Edite las variables --color-* del bloque @theme (en el <head>):
+       --color-navy    azul oscuro: títulos, portada, footer
+       --color-brand   azul medio: iconos y paneles
+       --color-accent  naranja: botones principales y líneas
+     La ilustración de la portada usa los mismos códigos dentro de su <svg>;
+     búsquelos y reemplácelos (#0A2540, #1E4D8C, #E67E22) si cambia la paleta.
+
+  2. LOGO REAL
+     Busque "LOGO:" en el header y cambie el texto del enlace por:
+       <img src="logo.svg" alt="Aducarga" class="h-9 w-auto">
+     Repita en el footer con la versión blanca. Prefiera SVG, o PNG
+     transparente de al menos 400 px de ancho. Agregue también el favicon:
+       <link rel="icon" href="favicon.png">
+
+  3. DATOS POR COMPLETAR ANTES DE PUBLICAR
+     - CONFIG.whatsapp y CONFIG.formEndpoint (al final, en el JavaScript)
+     - Teléfono, correo y dirección (sección Contacto y footer)
+     - Perfiles de redes sociales (footer)
+     - Confirme que los servicios y beneficios descritos coinciden con su
+       oferta y con sus autorizaciones vigentes.
+
+  4. IMÁGENES DE STOCK SUGERIDAS (Unsplash, Pexels, Adobe Stock)
+     - Portada:    "private jet apron aerial", "air cargo loading"
+     - FBO:        "business jet hangar", "aircraft refueling", "ground crew"
+     - Logística:  "container yard aerial", "warehouse forklift", "cargo port"
+     - Nosotros:   preferiblemente fotos reales de su equipo e instalaciones
+     Use formato WebP: 2000 px de ancho en portada y 1200 px en secciones.
+-->
