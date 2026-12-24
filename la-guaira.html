@@ -37,7 +37,7 @@
   <span class="mouse">Arrastra para mirar · WASD para moverte (Mayús: más rápido) · Rueda para acercar</span>
   <span class="touch">Un dedo para mirar · Palanca para moverte · Pellizca para acercar</span>
 </div>
-<details id="info" class="hud"><summary>Fuentes de datos</summary>El mapa no muestra los daños ni los cambios posteriores a los terremotos. Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa trazada sobre datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Alturas estimadas; grúas, contenedores, rocas, autobuses y palmeras ilustrativos</details>
+<details id="info" class="hud"><summary>Fuentes de datos</summary>El mapa no muestra los daños ni los cambios posteriores a los terremotos. Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa trazada sobre datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Alturas estimadas; grúas, contenedores, rocas, autobuses, coches, farolas, depósitos de agua y árboles ilustrativos; vegetación según Sentinel-2 · Laderas: materiales según descripciones publicadas, no casa por casa · Casa Guipuzcoana, Catedral y Castillete: volumen real, detalle según descripciones de guiaccs.com</details>
 <div id="stick" class="hud" aria-hidden="true"><div id="knob"></div></div>
 <button id="reset" class="hud" type="button" title="Tecla R">Reiniciar vista</button>
 <div id="error" class="hud">Este navegador no pudo iniciar WebGL, necesario para ver el mapa 3D.</div>
@@ -193,6 +193,13 @@ for (const [, , , , flat] of HILL_BUILDINGS) {
     }
 }
 
+// Real vegetation at a point, 0 bare … 1 dense, between 10 m satellite pixels.
+function greenery(x, z) {
+  const u = clamp(x / 10 - .5, 0, 98.99), v = clamp(z / 10 - .5, 0, 98.99), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
+  const at = (p, q) => +VEG[q * 100 + p];
+  return ((at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b) / 9;
+}
+
 /* ---------- scene ---------- */
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
@@ -203,7 +210,31 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#c9dde6');
+const SKY = (() => {                   // clear tropical sky with thin cloud, hazy at the horizon
+  const w = 1024, h = 512, data = new Uint8Array(w * h * 4), c = new THREE.Color();
+  const high = new THREE.Color('#3f7fb8'), mid = new THREE.Color('#8fbcd8'), haze = new THREE.Color('#d3e2e8'), cloud = new THREE.Color('#ffffff');
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const up = (j / h - .5) * 2;                      // -1 straight down … 1 straight up
+    c.copy(haze).lerp(mid, smooth(0, .28, up)).lerp(high, smooth(.2, .9, up));
+    if (up > .02) {
+      const a = i / w * Math.PI * 2, d = 1 / (up + .12);
+      const x = Math.cos(a) * d * 1.4 + 40, y = Math.sin(a) * d * 1.4 + 40;
+      c.lerp(cloud, smooth(.52, .78, fbm(x, y) * .7 + fbm(x * 2.7, y * 2.7) * .3) * .75 * smooth(.02, .14, up));
+    }
+    c.convertLinearToSRGB();
+    data.set([c.r * 255, c.g * 255, c.b * 255, 255], (j * w + i) * 4);
+  }
+  const t = new THREE.DataTexture(data, w, h);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.mapping = THREE.EquirectangularReflectionMapping;
+  t.magFilter = t.minFilter = THREE.LinearFilter;
+  t.wrapS = THREE.RepeatWrapping;
+  t.needsUpdate = true;
+  return t;
+})();
+scene.background = SKY;
+scene.fog = new THREE.FogExp2('#cfe0e8', .00016);
+const SMALL = matchMedia('(any-pointer: coarse)').matches;   // phones and tablets get a lighter scene
 const camera = new THREE.PerspectiveCamera(38, 1, 5, 8000);
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -211,11 +242,11 @@ controls.screenSpacePanning = false;  // right-drag or two fingers slide along t
 controls.minDistance = 14;
 controls.maxPolarAngle = Math.PI * .55;
 
-scene.add(new THREE.HemisphereLight('#dceffa', '#6d7a55', 1.7));
+scene.add(new THREE.HemisphereLight('#d3e8f8', '#7d7a60', 1.55));
 const sun = new THREE.DirectionalLight('#fff0d2', 3.4);
 sun.position.set(850, 800, -480);     // mid-morning, June: the sun is north of La Guaira
 sun.castShadow = true;
-sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.mapSize.setScalar(SMALL ? 2048 : 4096);
 Object.assign(sun.shadow.camera, { left: -760, right: 760, top: 760, bottom: -760, near: 100, far: 2400 });
 sun.shadow.normalBias = 2;
 scene.add(sun);
@@ -225,13 +256,32 @@ const map = new THREE.Group();
 map.position.set(-HALF, 0, -HALF);
 scene.add(map);
 
+// Mottled earth and worn concrete, 32 m across and seamless; multiplies the ground colours.
+const DIRT = (() => {
+  const n = 256, data = new Uint8Array(n * n * 4), wrap = (f, x, z) => {   // blends the noise into itself at the seams
+    const a = x / n, b = z / n;
+    return (f(x, z) * (1 - a) + f(x - n, z) * a) * (1 - b) + (f(x, z - n) * (1 - a) + f(x - n, z - n) * a) * b;
+  };
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const v = 150 + 95 * wrap((x, z) => fbm(x / 40 + 30, z / 40 + 30) * .6 + fbm(x / 7 + 60, z / 7 + 60) * .4, i, j) + 26 * (hash(i, j) - .5);
+    data.set([v, v, v * .985, 255].map(q => clamp(q, 0, 255)), (j * n + i) * 4);
+  }
+  const t = new THREE.DataTexture(data, n, n);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.setScalar(1 / 32);
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true;
+  return t;
+})();
+
 /* ---------- flat ground ---------- */
 {
   const shape = new THREE.Shape(COAST.map(([x, z]) => new THREE.Vector2(x, -z)));
   const geo = new THREE.ExtrudeGeometry(shape, { depth: GROUND - BASE, bevelEnabled: false });
   geo.rotateX(-Math.PI / 2).translate(0, BASE, 0);
   const ground = new THREE.Mesh(geo, [
-    new THREE.MeshStandardMaterial({ color: '#cbbd9c', roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: '#d3c8b2', roughness: 1, map: DIRT }),
     new THREE.MeshStandardMaterial({ color: '#8f8168', roughness: 1 })
   ]);
   ground.name = 'ground';
@@ -242,15 +292,15 @@ scene.add(map);
 /* ---------- mountains ---------- */
 {
   const n = GRID, pos = [], col = [], idx = [];
-  const forest = new THREE.Color('#2c5a2a'), grass = new THREE.Color('#587f38'),
-        dry = new THREE.Color('#8d8a4c'), town = new THREE.Color('#cbbd9c'), c = new THREE.Color();
+  const forest = new THREE.Color('#34502a'), grass = new THREE.Color('#5f7440'),
+        dry = new THREE.Color('#94885c'), town = new THREE.Color('#d3c8b2'), c = new THREE.Color();
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const x = i * CELL, z = j * CELL, y = HEIGHTS[j * n + i];
     pos.push(x, y, z);
     // Hollows and steep faces hold forest; ridges and gentle slopes are grassier.
     const around = (height(x - 28, z) + height(x + 28, z) + height(x, z - 28) + height(x, z + 28)) / 4;
     const steep = Math.hypot(height(x + 6, z) - height(x - 6, z), height(x, z + 6) - height(x, z - 6)) / 12;
-    const cover = .5 + (around - y) * .09 + (steep - .45) * .5 + (fbm(x / 26 + 9, z / 26 + 4) - .5) * .7;
+    const cover = (greenery(x, z) - .5) * 1.7 + .4 + (around - y) * .05 + (steep - .45) * .2 + (fbm(x / 26 + 9, z / 26 + 4) - .5) * .5;
     c.copy(grass).lerp(forest, smooth(.05, .8, cover));
     c.lerp(dry, smooth(.35, -.1, cover) * .45);
     c.multiplyScalar(.82 + .36 * fbm(x / 9, z / 9));
@@ -270,10 +320,11 @@ scene.add(map);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(pos.flatMap((v, k) => k % 3 === 0 ? [v, -pos[k + 2]] : []), 2));
   geo.setIndex(idx);
   geo.computeVertexNormals();
   const hills = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
-    vertexColors: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+    vertexColors: true, map: DIRT, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
   hills.name = 'mountains';
   hills.castShadow = hills.receiveShadow = true;
   map.add(hills);
@@ -324,7 +375,7 @@ const ripples = (() => {               // seamless normal map from a few summed 
 {
   // Colour: turquoise shallows on the open coast, deep blue offshore, dark harbour water.
   const n = 250, step = SIZE / n, data = new Uint8Array(n * n * 4);
-  const shallow = new THREE.Color('#3fb3ad'), deep = new THREE.Color('#0d4f7c'),
+  const shallow = new THREE.Color('#3a9a98'), deep = new THREE.Color('#0f4468'),
         harbour = new THREE.Color('#17566a'), foam = new THREE.Color('#dff1ee'), c = new THREE.Color();
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const x = (i + .5) * step, z = (j + .5) * step;
@@ -345,7 +396,10 @@ const ripples = (() => {               // seamless normal map from a few summed 
   const sea = new THREE.Mesh(
     new THREE.PlaneGeometry(SIZE, SIZE).rotateX(-Math.PI / 2).translate(HALF, 0, HALF),
     new THREE.MeshStandardMaterial({ map: tint, normalMap: ripples,
-      normalScale: new THREE.Vector2(.55, .55), roughness: .42 }));
+      normalScale: new THREE.Vector2(.55, .55), roughness: .3, envMapIntensity: .55 }));
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  sea.material.envMap = pmrem.fromEquirectangular(SKY).texture;
+  pmrem.dispose();
   sea.name = 'sea';
   sea.receiveShadow = true;
   map.add(sea);
@@ -465,11 +519,14 @@ function paved(positions, color, name, order = 2) {
   paved(flatten([[916, 257], [932, 257], [934, 278], [928, 287], [916, 287]], .14), '#b8402f', 'plaza-red', 3);
 }
 
-/* ---------- buildings: old town and port ---------- */
+/* ---------- buildings ---------- */
+const LANDMARKS = new Set(['Casa Guipuzcoana', 'Catedral de San Pedro Apóstol', 'Fortín Castillete de La Guaira']);
+const DETAILS = [];                    // landmark parts, built with the solid shapes further down
+const GROUND_AT = (x, z) => surface(x, z);
 {
   // Facade atlas, one bay wide. Rows from the top: 0 colonial upper, 1 colonial street,
-  // 2 modern upper, 3 modern street, 4 plain wall, 5 shed. White areas take the building's colour.
-  const W = 128, H = 128, ROWS = 6, canvas = document.createElement('canvas');
+  // 2 modern upper, 3 modern street, 4 plain wall, 5 shed, 6 block-built upper, 7 block-built street. White areas take the building's colour.
+  const W = 128, H = 128, ROWS = 8, canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H * ROWS;
   const g = canvas.getContext('2d');
   const box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -491,6 +548,19 @@ function paved(positions, color, name, order = 2) {
   for (let x = 0; x < W; x += 4) box('#d3d6d6', x, 5 * H, 1, H);
   box('#8d9496', 42, 5 * H + 48, 44, 80);
   for (let y = 54; y < 128; y += 6) box('#767d80', 42, 5 * H + y, 44, 1);
+  // hillside house: block courses inside an exposed concrete frame, small barred openings
+  for (const row of [6, 7]) {
+    for (let y = 0; y < H; y += 9) {
+      box('#d9d6d1', 0, row * H + y, W, 1);
+      for (let x = (y / 9 % 2) * 9; x < W; x += 18) box('#dedbd6', x, row * H + y, 1, 9);
+    }
+    box('#c3c0b9', 0, row * H, W, 13); box('#c3c0b9', 0, row * H, 9, H); box('#aeaba4', 0, row * H + 13, W, 2);
+  }
+  box('#8a857c', 44, 6 * H + 38, 48, 46); box('#2f3a40', 48, 6 * H + 42, 40, 38);
+  for (let x = 52; x < 88; x += 7) box('#a9a59c', x, 6 * H + 42, 2, 38);
+  box('#5d5348', 24, 7 * H + 42, 34, 86); box('#4a4138', 28, 7 * H + 46, 26, 82);
+  box('#8a857c', 74, 7 * H + 42, 38, 40); box('#2f3a40', 78, 7 * H + 46, 30, 32);
+  for (let x = 82; x < 106; x += 7) box('#a9a59c', x, 7 * H + 46, 2, 32);
   const facade = new THREE.CanvasTexture(canvas);
   facade.colorSpace = THREE.SRGBColorSpace;
   facade.wrapS = THREE.RepeatWrapping;
@@ -509,8 +579,17 @@ function paved(positions, color, name, order = 2) {
   tiles.wrapS = tiles.wrapT = THREE.RepeatWrapping;
   tiles.anisotropy = 8;
 
+  const zc = document.createElement('canvas');      // corrugated zinc, 1 m × 1 m
+  zc.width = zc.height = 64;
+  const zg = zc.getContext('2d');
+  for (let x = 0; x < 64; x++) { const v = 205 + 50 * Math.sin(x / 64 * Math.PI * 10); zg.fillStyle = `rgb(${v},${v},${v})`; zg.fillRect(x, 0, 1, 64); }
+  const ribs = new THREE.CanvasTexture(zc);
+  ribs.colorSpace = THREE.SRGBColorSpace;
+  ribs.wrapS = ribs.wrapT = THREE.RepeatWrapping;
+  ribs.anisotropy = 8;
+
   const batch = () => ({ pos: [], uv: [], col: [] });
-  const walls = batch(), tiled = batch(), flat = batch();
+  const walls = batch(), tiled = batch(), flat = batch(), zinc = batch();
   const add = (b, color, pts, uvs) => pts.forEach((p, k) => {
     b.pos.push(...p); b.uv.push(...(uvs ? uvs[k] : [0, 0])); b.col.push(color.r, color.g, color.b);
   });
@@ -522,11 +601,13 @@ function paved(positions, color, name, order = 2) {
     const top = 1 - (row + pad) / ROWS, bot = 1 - (row + 1 - pad) / ROWS;
     fan(walls, color, [[q[0], y0, q[1]], [p[0], y0, p[1]], [p[0], y1, p[1]], [q[0], y1, q[1]]],
       [[bays, bot], [0, bot], [0, top], [bays, top]]);
+    // Walls darken a little towards the ground.
+    if (row % 2 && row !== 5 || row === 4) for (const k of [0, 1, 3]) for (let i = 0; i < 3; i++) walls.col[walls.col.length - 18 + k * 3 + i] *= .8;
   };
   // One roof slope; tile courses run along its first edge (a → b).
-  const slope = (color, pts) => {
+  const slope = (color, pts, into = tiled) => {
     const [a, b] = pts, l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, ux = (b[0] - a[0]) / l, uz = (b[2] - a[2]) / l;
-    fan(tiled, color, pts, pts.map(p => {
+    fan(into, color, pts, pts.map(p => {
       const dx = p[0] - a[0], dz = p[2] - a[2], u = dx * ux + dz * uz;
       return [u, Math.hypot(dx - u * ux, dz - u * uz, p[1] - a[1])];
     }));
@@ -549,38 +630,53 @@ function paved(positions, color, name, order = 2) {
 
   const pick = (list, r) => list[Math.floor(r * list.length)];
   const palette = list => list.map(c => new THREE.Color(c));
-  const COLONIAL = palette(['#f6eedd', '#f2dfae', '#f0c767', '#eba768', '#e08468', '#d9738a', '#7fb7d1', '#5fa9b0', '#8fc19a', '#c9a6cf', '#f6eedd']);
+  const COLONIAL = palette(['#efe6d4', '#eadbb4', '#e2bf74', '#dba878', '#cf8a72', '#c98390', '#93b3c2', '#7ba6a8', '#9cb99c', '#e7d9c3', '#efe6d4', '#f1ece0']);
   const MODERN = palette(['#ddd8cc', '#cfc6b6', '#c4b8a4', '#d9c7ad', '#b9b5ad']);
   const CLAY = palette(['#b9593a', '#a94f34', '#c2653f', '#b05c43']);
   const SLAB = palette(['#a9a59c', '#b7b1a5', '#98948c', '#bdb6a6']);
+  const PAINTED = palette(['#d8cdb8', '#cdb98f', '#c99a7a', '#a9bcc0', '#a8b89c', '#d2a9a0', '#dcd8cf', '#8fb0b4']);
+  const BLOCK = palette(['#a5a19a', '#989590', '#b0aba2', '#b4775c', '#a96d55']);
+  const ZINC = palette(['#a9adab', '#959b9b', '#b6b2a8', '#8d7160', '#7f8d94', '#9c8876']);
+  const TANKS = [];
   const SHEET = new THREE.Color('#d5d8d6');
   const PATIO = new THREE.Color('#a8957a');
 
+  const HILLSIDE = BUILDINGS.length + PORT_BUILDINGS.length + SEA_BUILDINGS.length;
   [...BUILDINGS, ...PORT_BUILDINGS, ...SEA_BUILDINGS, ...HILL_BUILDINGS].forEach(([name, kind, floors, depth, flatXZ, sheet], n) => {
-    const tile = kind === 1, shed = kind === 2, plain = kind === 3;
+    if (LANDMARKS.has(name)) return;                 // modelled one by one below
+    // Hillside homes are block-built, with a concrete slab or zinc sheets on top.
+    const home = n >= HILLSIDE && kind === 1, metal = home && hash(n, 21) < .5;
+    const tile = kind === 1 && !home, shed = kind === 2, plain = kind === 3;
     const ring = [];
     for (let k = 0; k < flatXZ.length; k += 2) ring.push([flatXZ[k], flatXZ[k + 1]]);
     const N = ring.length, next = k => ring[(k + 1) % N], len = k => Math.hypot(next(k)[0] - ring[k][0], next(k)[1] - ring[k][1]);
     const ground = ring.map(p => surface(...p)), low = Math.min(...ground), high = Math.max(...ground);
     const mean = ground.reduce((a, b) => a + b) / N;
     const area = Math.abs(THREE.ShapeUtils.area(ring.map(p => new THREE.Vector2(...p))));
-    const storey = shed ? (area > 1000 ? 9 : 5) : tile ? 3.8 : 3.1;
+    const storey = shed ? (area > 1000 ? 9 : 5) : home ? 2.8 : tile ? 3.8 : 3.1;
     const eave = Math.max((mean + high) / 2 + floors * storey, high + 2.6);
-    const top = tile || shed ? eave : eave + .5;             // flat roofs sit on a plain band
-    const paint = plain ? new THREE.Color(sheet) : shed ? SHEET : /Casa|Catedral/.test(name) ? COLONIAL[0] : pick(tile ? COLONIAL : MODERN, hash(n, 3)), roof = plain ? paint : pick(tile ? CLAY : SLAB, hash(n, 7));
+    const top = tile || shed || metal ? eave : eave + (home ? .25 : .5);             // flat roofs sit on a plain band
+    const paint = plain ? new THREE.Color(sheet) : shed ? SHEET : home ? pick(hash(n, 33) < .52 ? PAINTED : BLOCK, hash(n, 3)) : pick(tile ? COLONIAL : MODERN, hash(n, 3));
+    // No two roofs have weathered alike.
+    const roof = plain ? paint : pick(tile ? CLAY : metal ? ZINC : SLAB, hash(n, 7)).clone().multiplyScalar(.8 + .3 * hash(n, 8));
 
     for (let k = 0; k < N; k++) {
       const p = ring[k], q = next(k), l = len(k), bays = plain ? 0 : Math.round(l / (shed ? 12 : 3.2));
       for (let f = 0; f < floors; f++) {
         const y1 = eave - f * storey, y0 = y1 - storey, street = f === floors - 1;
-        wall(paint, p, q, y0, y1, !bays ? 4 : shed ? 5 : (tile ? 0 : 2) + (street ? 1 : 0), bays || 1);
+        wall(paint, p, q, y0, y1, !bays ? 4 : shed ? 5 : (home ? 6 : tile ? 0 : 2) + (street ? 1 : 0), bays || 1);
       }
       const foot = eave - floors * storey;
       if (foot > low - .5) wall(paint, p, q, low - .5, foot, 4, 1);
       if (top > eave) wall(paint, p, q, eave, top, 4, 1);
     }
 
-    if (kind === 0 || plain) return cap(flat, roof, ring, top);
+    if (home && area > 28 && hash(n, 41) < .45) {     // rooftop water tank
+      const cx = ring.reduce((a, p) => a + p[0], 0) / N, cz = ring.reduce((a, p) => a + p[1], 0) / N;
+      if (!metal && inside(ring, cx, cz)) TANKS.push([cx, top, cz, hash(n, 42)]);
+    }
+    if (kind === 0 || plain || home && !metal) return cap(flat, roof, ring, top);
+    if (metal && N !== 4) return cap(zinc, roof, ring, top);
     const lift = (p, y) => [p[0], y, p[1]];
     const span = N === 4 ? Math.min(len(0) + len(2), len(1) + len(3)) / 2 : 0;
     if (tile && N === 4 && span > 16) {
@@ -596,12 +692,12 @@ function paved(positions, color, name, order = 2) {
     } else if (N === 4) {
       // Gabled roof with its ridge along the longer side.
       const o = len(0) + len(2) >= len(1) + len(3) ? 0 : 1, [a, b, c, d] = [0, 1, 2, 3].map(k => ring[(k + o) % 4]);
-      const y = eave + (shed ? span * .1 : Math.min(span / 2 * .5, 4.5)), mid = (p, q) => [(p[0] + q[0]) / 2, y, (p[1] + q[1]) / 2];
+      const y = eave + (shed ? span * .1 : Math.min(span / 2 * (metal ? .2 : .5), 4.5)), mid = (p, q) => [(p[0] + q[0]) / 2, y, (p[1] + q[1]) / 2];
       const r0 = mid(d, a), r1 = mid(b, c);
-      const side = shed ? pts => fan(flat, new THREE.Color(sheet), pts) : pts => slope(roof, pts);
+      const side = shed ? pts => fan(flat, new THREE.Color(sheet), pts) : pts => slope(roof, pts, metal ? zinc : tiled);
       side([lift(b, eave), lift(a, eave), r0, r1]);
       side([lift(d, eave), lift(c, eave), r1, r0]);
-      const blank = [0, 1.5 / ROWS];
+      const blank = [0, 1 - 4.5 / ROWS];
       add(walls, paint, [lift(c, eave), lift(b, eave), r1], [blank, blank, blank]);
       add(walls, paint, [lift(a, eave), lift(d, eave), r0], [blank, blank, blank]);
     } else {
@@ -615,14 +711,137 @@ function paved(positions, color, name, order = 2) {
     }
   });
 
-  for (const [b, name, options] of [[walls, 'building-walls', { map: facade }], [tiled, 'tile-roofs', { map: tiles }], [flat, 'flat-roofs', {}]]) {
+  const tanks = new THREE.InstancedMesh(new THREE.CylinderGeometry(.6, .65, 1.3, 10).translate(0, .65, 0), new THREE.MeshStandardMaterial({ roughness: .7 }), TANKS.length);
+  TANKS.forEach(([x, y, z, h], k) => {
+    tanks.setMatrixAt(k, new THREE.Matrix4().makeTranslation(x, y, z));
+    tanks.setColorAt(k, new THREE.Color(h < .6 ? '#2f5f94' : h < .85 ? '#23272a' : '#c9c6bd'));
+  });
+  tanks.name = 'water-tanks';
+  tanks.castShadow = true;
+  map.add(tanks);
+
+  /* Landmarks. Sizes come from the real outlines; the layout follows published descriptions. */
+  // A frame on a facade: `s` metres inwards, `t` metres along it. `turn` makes a box's width run along `t`.
+  const frame = (ox, oz, ux, uz, vx, vz) => ({ at: (s, t) => [ox + ux * s + vx * t, oz + uz * s + vz * t], turn: Math.atan2(-vz, vx) });
+  const STUCCO = new THREE.Color('#efe7d6'), clay = CLAY[1];
+  const shell = (ring, y0, y1, color = STUCCO) => ring.forEach((p, k) => wall(color, p, ring[(k + 1) % ring.length], y0, y1, 4, 1));
+  const up = (p, y) => [p[0], y, p[1]];
+  const base = ring => { const h = ring.map(p => surface(...p)); return [Math.min(...h) - .5, Math.max(...h)]; };
+
+  { // Casa Guipuzcoana, 18th century: three storeys around a full-height court.
+    const f = frame(371.7, 672.4, .9, .433, .433, -.901), L = 56.1, D = 27.8, y0 = GROUND_AT(383, 648);
+    const ring = [f.at(0, 0), f.at(0, L), f.at(D, L), f.at(D, 0)], low = base(ring)[0], eave = y0 + 12.4, w = 8.4;
+    shell(ring, low, eave);
+    const ridge = inset(ring, w / 2), court = inset(ring, w);
+    for (let k = 0; k < 4; k++) {
+      const m = (k + 1) % 4, y = eave + 2;
+      slope(clay, [up(ring[m], eave), up(ring[k], eave), up(ridge[k], y), up(ridge[m], y)]);
+      slope(clay, [up(court[k], eave), up(court[m], eave), up(ridge[m], y), up(ridge[k], y)]);
+      wall(STUCCO, court[m], court[k], y0, eave, 4, 1);
+    }
+    cap(flat, PATIO, court, y0 + .1);
+    DETAILS.push(({ block, drum }) => {
+      const put = (color, w, h, d, s, t, y) => { const [x, z] = f.at(s, t); block('landmarks', color, w, h, d, x, y, z, f.turn); };
+      const WOOD = '#4d3220', TRIM = '#cbbfa6';
+      const opening = (s, t, y, w, h, out) => { put(TRIM, w + .6, h + .4, .24, s, t, y - .1); put(WOOD, w, h, .3, s + out * .08, t, y); };
+      for (const [s, out] of [[0, -1], [D, 1]]) {
+        for (let k = 0; k < 11; k++) {
+          const t = 3 + k * 5.01, mid = k === 5;
+          opening(s, t, y0 + .1, mid ? 3 : 1.5, mid ? 3.8 : 2.8, out);
+          opening(s, t, y0 + 5, 1.4, 2.8, out);
+          opening(s, t, y0 + 9.6, 1.1, 1.5, out);
+        }
+        put(TRIM, L + .3, .35, .5, s, L / 2, y0 + 4.5); put(TRIM, L + .3, .4, .7, s, L / 2, eave - .35);
+      }
+      for (const [t, w] of [[4.6, 9], [L / 2, 16], [L - 4.6, 9]]) {   // three timber balconies
+        put(WOOD, w, .25, 1.5, -.8, t, y0 + 4.7); put(WOOD, w, .12, .12, -1.5, t, y0 + 5.9); put('#8f4a34', w + .5, .2, 1.9, -.9, t, y0 + 8.6);
+        for (let q = -w / 2; q <= w / 2 + .01; q += w / Math.round(w / .5)) put(WOOD, .07, 1, .07, -1.5, t + q, y0 + 4.95);
+        for (let q = -w / 2 + .1; q <= w / 2; q += (w - .2) / Math.round(w / 3)) put(WOOD, .16, 3.7, .16, -1.5, t + q, y0 + 4.9);
+      }
+      for (const s of [w + 1.6, D - w - 1.6]) for (let k = 0; k < 4; k++) {        // eight supports around the court
+        const [x, z] = f.at(s, w + 5 + k * (L - 2 * w - 10) / 3);
+        drum('landmarks', TRIM, .35, 12.2, x, y0, z, .3, 10);
+      }
+      for (const s of [w + .9, D - w - .9]) for (const y of [4.4, 8.8]) put(WOOD, L - 2 * w, .25, 1.8, s, L / 2, y0 + y);
+    });
+  }
+
+  { // Catedral de San Pedro Apóstol, from 1847: three naves under one gable, a hipped chancel, the front facing east.
+    const f = frame(800.5, 393.9, -.972, .235, .241, .971), W = 21.2, NAVE = 34, L = 46.6;
+    const nave = [f.at(0, 0), f.at(0, W), f.at(NAVE, W), f.at(NAVE, 0)], chancel = [f.at(NAVE, 2.6), f.at(NAVE, W - 2.6), f.at(L, W - 2.6), f.at(L, 2.6)];
+    const y0 = GROUND_AT(803, 405), low = Math.min(base(nave)[0], base(chancel)[0]), eave = y0 + 7.8, peak = eave + 5.2;
+    shell(nave, low, eave); shell(chancel, low, y0 + 7);
+    const r0 = up(f.at(0, W / 2), peak), r1 = up(f.at(NAVE, W / 2), peak), blank = [0, 1 - 4.5 / ROWS];
+    slope(clay, [up(f.at(NAVE, 0), eave), up(f.at(0, 0), eave), r0, r1]);
+    slope(clay, [up(f.at(0, W), eave), up(f.at(NAVE, W), eave), r1, r0]);
+    add(walls, STUCCO, [up(f.at(NAVE, 0), eave), up(f.at(NAVE, W), eave), r1].reverse(), [blank, blank, blank]);
+    const h0 = up(f.at(NAVE, W / 2), y0 + 11), h1 = up(f.at(L - 6, W / 2), y0 + 11), [a, b, c, d] = chancel.map(p => up(p, y0 + 7));
+    slope(clay, [d, a, h0, h1]); slope(clay, [b, c, h1, h0]); slope(clay, [c, d, h1]);
+    DETAILS.push(({ block, drum, solid }) => {
+      const put = (color, w, h, d, s, t, y) => { const [x, z] = f.at(s, t); block('landmarks', color, w, h, d, x, y, z, f.turn); };
+      const pole = (color, r, h, s, t, y, top = r, sides = 12) => { const [x, z] = f.at(s, t); drum('landmarks', color, r, h, x, y, z, top, sides); };
+      const WALL = '#efe7d6', TRIM = '#d2c6ad', WOOD = '#4d3220', mid = W / 2;
+      put(WALL, W + .4, 8.4, .8, 0, mid, y0); put(WALL, 13, 6, .8, 0, mid, y0 + 8.4);
+      put(TRIM, W + 1, .55, 1.6, -.1, mid, y0 + 8.2); put(TRIM, 13.8, .5, 1.5, -.1, mid, y0 + 14.2);
+      put('#bdb29b', W + 3, .3, 2.6, -1.2, mid, y0 - .1);
+      for (const [t, w, h] of [[3.7, 2, 4], [mid, 2.8, 5.2], [W - 3.7, 2, 4]]) { put(TRIM, w + .8, h + .5, .3, -.45, t, y0 + .2); put(WOOD, w, h, .4, -.48, t, y0 + .2); }
+      for (const t of [.9, 6.4, 7.8, W - 7.8, W - 6.4, W - .9]) {     // fluted Ionic columns
+        put(TRIM, 1.1, .6, 1.1, -.8, t, y0 + .2); pole(WALL, .4, 6.6, -.8, t, y0 + .8, .34, 10); put(TRIM, 1.1, .45, .9, -.8, t, y0 + 7.4);
+      }
+      for (const t of [mid - 5.8, mid - 3, mid + 3, mid + 5.8]) put(TRIM, .7, 5.4, .3, -.45, t, y0 + 8.8);
+      const [ox, oz] = f.at(-.45, mid);                                // round window
+      solid('landmarks', new THREE.CylinderGeometry(1.5, 1.5, .3, 28).rotateX(Math.PI / 2), TRIM, ox, y0 + 11.4, oz, f.turn);
+      solid('landmarks', new THREE.CylinderGeometry(1.15, 1.15, .4, 28).rotateX(Math.PI / 2), '#33454f', ox, y0 + 11.4, oz, f.turn);
+      for (let s = 5; s < NAVE - 1; s += 5.5) for (const [t, o] of [[0, -1], [W, 1]]) {
+        if (o > 0 && s < 13) continue;
+        const [x, z] = f.at(s, t + o * .02); block('landmarks', TRIM, .3, 3, 1.7, x, y0 + 3.2, z, f.turn); block('landmarks', '#33454f', .36, 2.6, 1.3, x, y0 + 3.4, z, f.turn);
+      }
+      // Bell tower. It exists, but its design was not found: a plain square one, over the bulge in the outline.
+      const [ts, tt] = [8, W + .2];
+      put(WALL, 5.2, 14.5, 5.2, ts, tt, y0 - 1); put(TRIM, 5.8, .4, 5.8, ts, tt, y0 + 13.4);
+      put(WALL, 4.6, 4.2, 4.6, ts, tt, y0 + 13.8); put('#33302b', 1.6, 2.6, 4.7, ts, tt, y0 + 14.4); put('#33302b', 4.7, 2.6, 1.6, ts, tt, y0 + 14.4);
+      put(TRIM, 5.2, .35, 5.2, ts, tt, y0 + 18);
+      { const [x, z] = f.at(ts, tt); solid('landmarks', new THREE.ConeGeometry(3.5, 2.4, 4).rotateY(Math.PI / 4), '#a9553a', x, y0 + 19.5, z, f.turn); }
+      for (const t of [2.6, 7.6, W - 7.6, W - 2.6]) {                  // the four evangelists in the forecourt
+        put(TRIM, .9, 1.5, .9, -3, t, y0 - .3); pole('#e9e4d8', .38, 1.5, -3, t, y0 + 1.2, .24, 10);
+        const [x, z] = f.at(-3, t); solid('landmarks', new THREE.SphereGeometry(.2, 8, 6), '#e9e4d8', x, y0 + 2.85, z);
+      }
+    });
+  }
+
+  { // Fort of El Príncipe / El Vigía, now the Castillete: bastioned platform, crescent tower, corner sentry boxes.
+    const src = HILL_BUILDINGS.find(b => b[0] === 'Fortín Castillete de La Guaira')[4], ring = [];
+    for (let k = 0; k < src.length; k += 2) ring.push([src[k], src[k + 1]]);
+    const STONE = new THREE.Color('#a8997c'), PALE = new THREE.Color('#bcae92'), [low, high] = base(ring), deck = high + 2.2;
+    const inner = inset(ring, .9);
+    ring.forEach((p, k) => {
+      const m = (k + 1) % ring.length, q = ring[m];
+      wall(STONE, p, q, low, deck + 1.1, 4, 1);
+      wall(STONE, inner[m], inner[k], deck, deck + 1.1, 4, 1);
+      fan(flat, PALE, [up(q, deck + 1.1), up(p, deck + 1.1), up(inner[k], deck + 1.1), up(inner[m], deck + 1.1)]);
+    });
+    cap(flat, PALE, inner, deck);
+    DETAILS.push(({ block, drum, solid }) => {
+      for (const k of [0, 1, 6, 7]) {                                  // garitas on the salient corners
+        const [x, z] = ring[k];
+        drum('landmarks', '#b5a689', .95, 2.7, x, deck + .3, z, .95, 10); solid('landmarks', new THREE.SphereGeometry(1, 10, 6, 0, 7, 0, Math.PI / 2), '#a8997c', x, deck + 3, z);
+        drum('landmarks', '#a8997c', .3, 1.6, x, deck - 1.3, z, .95, 10);
+      }
+      const half = new THREE.Shape(); half.absarc(0, 0, 7.5, 0, Math.PI, false); half.absarc(0, 0, 4, Math.PI, 0, true);
+      solid('landmarks', new THREE.ExtrudeGeometry(half, { depth: 4.2, bevelEnabled: false, curveSegments: 20 }).rotateX(-Math.PI / 2), '#b5a689', 621, deck, 642, .25);
+      block('landmarks', '#b5a689', 4.5, 6.5, 4.5, 621, deck, 641, .25); block('landmarks', '#a8997c', 5, .5, 5, 621, deck + 6.5, 641, .25);
+    });
+  }
+
+  for (const [b, name, options] of [[walls, 'building-walls', { map: facade }], [tiled, 'tile-roofs', { map: tiles }], [flat, 'flat-roofs', {}],
+      [zinc, 'zinc-roofs', { map: ribs, roughness: .6 }]]) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
     geo.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
     geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
-      ...options, vertexColors: true, roughness: .95, side: b === walls ? THREE.FrontSide : THREE.DoubleSide, shadowSide: THREE.FrontSide }));
+      roughness: .95, ...options, vertexColors: true, side: b === walls ? THREE.FrontSide : THREE.DoubleSide, shadowSide: THREE.FrontSide }));
     m.name = name;
     m.castShadow = m.receiveShadow = true;
     map.add(m);
@@ -828,6 +1047,49 @@ function paved(positions, color, name, order = 2) {
     block('port-objects', '#eef0ee', 2.5, .4, 11, x, y + 2.5, z, turn);
   });
 
+  for (const build of DETAILS) build({ block, drum, solid });
+
+  // Illustrative street lamps and traffic on the avenue.
+  {
+    const cars = [];
+    AVENUE.forEach((flatLine, side) => {
+      const line = [];
+      for (let k = 0; k < flatLine.length; k += 2) line.push([flatLine[k], flatLine[k + 1]]);
+      let n = 0;
+      along(line, 32, (x, z, nx, nz) => {
+        const o = 5.1, turn = Math.atan2(nx, nz), y = surface(x, z);
+        if (n++ % 1 === 0 && !AVENUE.some((l, k) => k !== side && l.some((_, i) => i % 2 === 0 && Math.hypot(l[i] - x - nx * o, l[i + 1] - z - nz * o) < 5.5))) {
+          block('street-lamps', '#6e7477', .16, 8, .16, x + nx * o, y, z + nz * o, turn);
+          block('street-lamps', '#6e7477', .12, .12, 2.4, x + nx * (o - 1.1), y + 7.9, z + nz * (o - 1.1), turn);
+          block('street-lamps', '#e8e6dc', .3, .12, .8, x + nx * (o - 2.1), y + 7.8, z + nz * (o - 2.1), turn);
+        }
+      });
+      along(line, 15, (x, z, nx, nz) => {
+        const h = hash(x, z);
+        if (h > .42) return;
+        const lane = hash(z, x) < .5 ? -2.1 : 2.1;
+        cars.push([x + nx * lane, z + nz * lane, Math.atan2(nx, nz) + (side ? Math.PI : 0), h / .42]);
+      });
+    });
+    const pos = [], col = [];
+    for (const [w, h, d, x, y, c] of [[4.2, .65, 1.75, 0, .65, 1], [2.4, .5, 1.55, -.25, 1.2, .1], [1.9, .1, 1.45, -.25, 1.48, 1], [3.5, .4, 1.8, 0, .22, .06]]) {
+      const g = new THREE.BoxGeometry(w, h, d).toNonIndexed().translate(x, y, 0).attributes.position;
+      pos.push(...g.array); for (let k = 0; k < g.count * 3; k++) col.push(c);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    geo.computeVertexNormals();
+    const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .4 }), cars.length);
+    cars.forEach(([x, z, turn, h], k) => {
+      mesh.setMatrixAt(k, new THREE.Matrix4().makeRotationY(turn).setPosition(x, surface(x, z) + .27, z));
+      mesh.setColorAt(k, new THREE.Color(['#e9eaea', '#d0d3d4', '#7d8386', '#2b2f32', '#8d2a22', '#2f4f74', '#e9eaea'][Math.floor(h * 6.99)]));
+    });
+    mesh.name = 'traffic';
+    mesh.castShadow = true;
+    map.add(mesh);
+  }
+
   // Illustrative palms on the lawns, clear of paths and paving.
   {
     const spots = [];
@@ -877,7 +1139,7 @@ const focus = controls.target;
 // Roof heights on a 2 m grid, so the camera passes over houses and cargo, not through them.
 const ROOF_N = SIZE / 2, ROOFS = new Float32Array(ROOF_N * ROOF_N);
 {
-  const geo = ['tile-roofs', 'flat-roofs', 'port-objects'].map(n => map.getObjectByName(n).geometry.attributes.position);
+  const geo = ['tile-roofs', 'flat-roofs', 'zinc-roofs', 'port-objects', 'landmarks'].map(n => map.getObjectByName(n).geometry.attributes.position);
   for (const p of geo) for (let k = 0; k < p.count; k += 3) {
     const xs = [0, 1, 2].map(i => p.getX(k + i)), zs = [0, 1, 2].map(i => p.getZ(k + i));
     const y = Math.max(p.getY(k), p.getY(k + 1), p.getY(k + 2));
@@ -889,6 +1151,54 @@ const ROOF_N = SIZE / 2, ROOFS = new Float32Array(ROOF_N * ROOF_N);
             (inside(tri, x, z) || edgeDistance(tri, x, z) < 1)) ROOFS[at] = y;
       }
   }
+}
+// Trees and scrub, as dense as the vegetation the satellite sees. Each tree's place is illustrative.
+{
+  const taken = new Uint8Array(ROOF_N * ROOF_N), put = (x, z) => { taken[clamp(Math.floor(z / 2), 0, ROOF_N - 1) * ROOF_N + clamp(Math.floor(x / 2), 0, ROOF_N - 1)] = 1; };
+  for (const n of ['streets', 'avenue', 'pavements', 'port-roads', 'terminal-lanes', 'terminal-yard', 'plaza']) {
+    const p = map.getObjectByName(n).geometry.attributes.position;
+    for (let k = 0; k < p.count; k++) put(p.getX(k), p.getZ(k));
+  }
+  const free = (x, z, r) => {
+    for (let j = Math.floor((z - r) / 2); j <= (z + r) / 2; j++) for (let i = Math.floor((x - r) / 2); i <= (x + r) / 2; i++)
+      if (i < 0 || j < 0 || i >= ROOF_N || j >= ROOF_N || ROOFS[j * ROOF_N + i] || taken[j * ROOF_N + i]) return false;
+    return true;
+  };
+  const trees = [], step = SMALL ? 9.5 : 7;
+  for (let z = step / 2; z < SIZE; z += step) for (let x = step / 2; x < SIZE; x += step) {
+    const a = x + (hash(x, z + 1) - .5) * step, b = z + (hash(x + 3, z) - .5) * step, green = greenery(a, b), y = surface(a, b);
+    if (inside(PARK, a, b) || inside(PORT, a, b) || inside(TERMINAL, a, b) || !inside(COAST, a, b) || edgeDistance(COAST, a, b) < 6) continue;
+    if (hash(a, b) > smooth(.22, .75, green)) continue;
+    const size = (y > GROUND + 2 ? 1.9 + 2.6 * hash(b, a) : 1.7 + 1.4 * hash(b, a)) * (.65 + .5 * green);
+    if (free(a, b, size * .8 + .6)) trees.push([a, y, b, size, green]);
+  }
+  const crown = new THREE.IcosahedronGeometry(1, 1), p = crown.attributes.position;
+  for (let k = 0; k < p.count; k++) {               // lumpy crown; equal corners move together
+    const s = .82 + .34 * hash(Math.round(p.getX(k) * 50), Math.round(p.getY(k) * 50) + Math.round(p.getZ(k) * 50) * 7);
+    p.setXYZ(k, p.getX(k) * s, p.getY(k) * s * .8, p.getZ(k) * s);
+  }
+  // Soft rounded shading, darker underneath.
+  const shade = [], v = new THREE.Vector3();
+  for (let k = 0; k < p.count; k++) {
+    v.fromBufferAttribute(p, k).normalize();
+    crown.attributes.normal.setXYZ(k, v.x, v.y, v.z);
+    const s = .5 + .5 * smooth(-.7, .7, v.y) + (hash(Math.round(p.getX(k) * 50), Math.round(p.getZ(k) * 50)) - .5) * .3;
+    shade.push(s, s, s);
+  }
+  crown.setAttribute('color', new THREE.Float32BufferAttribute(shade, 3));
+  const mesh = new THREE.InstancedMesh(crown, new THREE.MeshStandardMaterial({ roughness: 1, vertexColors: true }), trees.length), o = new THREE.Object3D(), c = new THREE.Color();
+  const lush = new THREE.Color('#3f5f2d'), scrub = new THREE.Color('#7c7f4a');
+  trees.forEach(([x, y, z, size, green], k) => {
+    o.position.set(x, y + size * .55, z); o.rotation.y = hash(x, k) * 6.3; o.scale.set(size, size * (.85 + .4 * hash(k, 5)), size); o.updateMatrix();
+    mesh.setMatrixAt(k, o.matrix);
+    mesh.setColorAt(k, c.copy(scrub).lerp(lush, smooth(.3, .8, green + (hash(k, 9) - .5) * .5)).multiplyScalar(.75 + .5 * hash(k, 10)));
+    const top = y + size * 1.5, r = size * .8;      // the camera passes over trees too
+    for (let j = Math.floor((z - r) / 2); j <= (z + r) / 2; j++) for (let i = Math.floor((x - r) / 2); i <= (x + r) / 2; i++)
+      if (i >= 0 && j >= 0 && i < ROOF_N && j < ROOF_N) ROOFS[j * ROOF_N + i] = Math.max(ROOFS[j * ROOF_N + i], top);
+  });
+  mesh.name = 'hill-trees';
+  mesh.castShadow = mesh.receiveShadow = true;
+  map.add(mesh);
 }
 function terrainFloor(x, z) {         // world coordinates; checks around the camera too
   x += HALF; z += HALF;
@@ -985,6 +1295,7 @@ function resetView() {
   controls.update();
   const fit = Math.max(1, 1.5 / camera.aspect);
   focus.set(20, 0, -70);
+  scene.fog.density = .00014 / fit;     // narrow screens start further back; keep the haze even
   camera.position.set(-540, 750, -1270).multiplyScalar(fit).add(focus);
   controls.maxDistance = camera.position.distanceTo(focus) * 1.15;
   controls.update();
@@ -1613,10 +1924,8 @@ const BUILDINGS = [
 ["",1,1,1.4,[586.4,516.6,588.4,519.2,584.8,521.9,586.2,523.7,583.8,525.4,580.5,521.0]],
 ["",1,1,0,[870.5,512.0,873.9,510.9,876.0,517.1,872.6,518.2]],
 ["",1,2,0,[857.8,462.1,864.9,459.1,866.5,462.8,859.4,465.8]],
-["",1,1,0,[802.6,397.0,805.9,396.2,807.9,403.0,804.2,403.8]],
 ["",1,1,0,[393.9,694.8,397.4,696.4,394.1,703.4,390.6,701.8]],
 ["",1,2,0,[635.1,457.6,631.0,461.3,627.2,457.2,631.4,453.6]],
-["",1,1,0,[804.2,404.6,808.1,403.7,809.8,409.7,805.7,410.7]],
 ["",1,2,1.2,[786.4,529.3,787.8,534.9,782.1,536.8,780.9,533.9,783.4,533.4,782.8,530.4]],
 ["",1,2,0,[595.7,419.8,595.1,426.7,591.2,426.0,591.7,419.5]],
 ["",1,2,0,[849.1,575.4,848.9,579.8,842.1,579.5,842.3,575.2]],
@@ -1711,7 +2020,6 @@ const BUILDINGS = [
 ["",1,1,0,[456.9,648.9,463.3,643.8,464.7,645.4,458.2,650.6]],
 ["",1,2,0,[696.3,588.6,691.1,592.2,689.5,590.0,694.6,586.3]],
 ["",1,1,0,[439.8,653.9,444.3,656.4,442.6,659.4,438.1,656.9]],
-["",1,1,0,[805.8,411.4,810.0,410.4,810.9,413.6,806.6,414.6]],
 ["",1,2,0,[656.6,530.1,660.2,529.3,661.2,533.8,657.6,534.6]],
 ["",1,1,0,[584.0,512.8,587.8,509.8,590.0,512.6,586.2,515.6]],
 ["",1,1,0,[660.4,528.6,663.9,527.4,665.5,531.7,661.9,533.0]],
@@ -3061,6 +3369,9 @@ const SEA_BUILDINGS = [
 ["",0,1,0,[751.8,169.2,746.3,170.4,745.7,167.9,751.2,166.7]],
 ["",0,1,0,[767.2,183.9,763.7,182.7,764.6,180.0,768.1,181.2]]
 ];
+
+// Vegetation from Sentinel-2 (NDVI, 24 January 2024): one digit 0-9 per 10 m pixel, rows from the north.
+const VEG = '0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000121000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011210000110000000000000000000000000000000000000000000000000000000000000000000000000000000100000000222223210000012320100000000000000000000000000000000000000000000000000000000000000000000000000011111152101322211221111010000000000000000000000000000000000000000000000000000000000000000000000000012133213100121122575320000100000000000000000000000000000000000000000000000000000000000000000000000002312210001111001378644211010000000000000000000000000000000000000000000000000000000000000000000000000231110000211211135433533310000000000000000000000000000000000000000000000000000000000000000000000000013100000231200121100111231000000000000000000000000000000000000000000022100000000000000000000000000000100000133210002200000000100000000000000000000000000000000000000000000000000000000000000000000100000010000001100000133100000000011110000000000000000000000000000000000000000000000000000000000000000000001000000000000023420000000001221000000000000000000000000000000000000000000000000000000000000000000132121100000012203543100000000031000000000000000000000000000000000000000000000000010000000000000011235534320000001210365200000000002110000000000000000000000000000000000000000000000002100003200000000000001122000010000024202100010004511000000000000000000000000000000000000000000000000000000200000000000000220000112110100000540021000452000000000000000000000000000000000000000000000000000000000000000010000022100000211010100031002000011110000000000000000000000111000000000000000000000000000000000000000110000010000011001110000000000011000000000000000000000020000000000000000000100000000000000000000000110042000000000000000000000000001101100000000000000000000000000000000000000010000000000100000000000012015310000000000001000000000000000000000000000000000000000000000000000000000000000000100000000000001321330000101000010222100000000000000000000000000000000000000000000000000000000000000000000001300000132111000133000014223323100000000000000000000000000000000000000000000000000000000000000010000321300101000142003400001344432200000000000000000000000000000000000000000000000000000000000000000000153262000110024200132000014774100000000000000000000000000000000000000000000000000000000000000000000033213300001311000016730000148842000000000000000000000000000000000000000000000000000000000000000000037310132000142000012796102101378610000000000000000000000000000000000000000000000000000000001000000028961323012112000000048601320013441000000000001000000000000000000000000000000000000000000000200010012573134102101000000001230100000004200000000000000000000000000000000000000000000000000000000110002101010002410000000110010035000100000001220013300123500000000000000001000000000000000000000000000001210000003422201001244110103300000000000001102782232660000001000000000000000000100000000000000010000110010003630002531342202000210000000000000001279114465000000000000000000000000000000000000000011000142243002520000473132012110261000000000001000125502678700000000000000000000000000000000000000002100023134112750000023101001101368200000000000000000200024540000000000000000000000000000000000000000210033000100173000000110000011269830032000000000001110000023000000000000000000000000000000000000000010005401000035100000011000000224752111100000000000011000002301000000000000000000000000000000000000000000443100004100000000023100011241110000000000000000000000100000000000000000000000000000000000000000200123311000200000000001341000034100000000110000000000000202000000000000000000000000000000000000000330100110003630000000000002100014631000000011000200000000120000000000000000000000000000000000000000131011000004974430000020100000000363110000000000110000000441001000000000000000000000000000000000000011111200001596452000034131211321015510100001000010000000144231000000000000000000000000000000000000000000210000126834300024533243155100362000011100142000000012313400000000000000000000000000000000000000110020000001386620012330012001101146331000000001000000023330220000000000000000000000001000000000000100002100000036772004310011000013522642000000000000120000110010000000000000000000000000000000000000000012100000113358317601212200000320131000100000000034000000001100000000000000000000000000000000000000012400000001003756830354541031011000121010120000001100000000100000000000000000000000000000000000000003430000000000488972256675401100121014435333000000000000000100000000000000000000000010000000000000015663000000000078996566666642000015100366653200000000000000000100000000000000000000000000000000000003554200000000028888778766665443112430157898541000000000000001310000000000000000000000000000000000000000100000000002778788866777742666895113379856400010000000000001000000000000000000000000000000000000000002101000000147878866556566136798410029995740001000000000000100000000000000000000000000000000000000000100000000335887775222224722368750002799642000000000000100100000000000000000000000000000000000000000001010000276788777400002443102447311169531100000100000130022000000000000000000000000000000000000000000000001477778777740001232320001483127800000000041001222336700000000000000000000000000000000000000100100000366676787763001224122000127301571000000001001146688870000000000000000000000000000000000000110000001226767787776420255426321100211168300000000000011566887000000000000000000000000000000000010131000000134876888757652158755635430000006620000000000003132253200000000000000000000000000000000001024210000016888878876853126668873477510002520012000000001201000020000000000000000000000000000000000000211100003788887788985203646988446884101650000110000001220000122000000000000000000000000000000000000000010014677889889898530355787755687620241000032000000012001434400000000000000000000000000000000000000002346766678888999875013687666667411341020005500032000102333120000000000000000000000000000000000000001356877877878889988500378656677842242001000650024200201540001100000000000000000000000000000000000122456677788888988986520037876666674027200000054000000140123101200000000000000000000000000000000000026566667878888897786210002687666677534941000018300000021000141140000000000000000000000000000000000002667776888898888644301200277656557730471100013630000002100004345000100000000000000000000000000000143257888888899778884343650027766665651035000001342000000000003576500000000000000000000000000000000045645679889899878888767774114866666676101630000014100000000003789970000000000000000000000000000001245775567988888887787888787423787545656730154100000100000001000255795000000000000000000000230000012455566657788788888777799876532588764455694013210000101100000000000158500000000000000000665588310144666666666767889989887778885455258887565799500575010014200023000000023450000000000120001389975777886777777677665678999998877887427625888888899720069842111520001210000004421000000011366325679985217999888887777777656888999999788654863588998788930006998302354000000000002573000234326786279798523530499998988888777875678899998986554475238788777763411698720317710000001101698731131246999856558510263017999999788877877776788998888533356412788887776682169740011761014202620059995322236768997434663257202999999999988788777789889876652136631277777777667303786000032221110233004667787678551687653237755432389999999999889988888898886436125762347777755666730268700000036400002411523649889833034795102588437412899998789999999987889998745413686233356654454673123440000001553520210241142889874310138830128965753369999968999999988788999988731575322236532452276332232000010033562042000111268987774131474245665688689999997888999998777898888962276331026763024149635566301000101486311133033134899766765333369741046789868999889898898987888777774226766312154403449965767630100000147544248855777159964541235578996224536866999999999888889999888765123788655102073147995575641000000001114765775689804974365222699999733321772699988888999987899877886423488777500227413699437763111101200001379973268983573334652279999873010497149998799889999888988765543337777730023742149832584230013321121004996249745589433366433798996334699711699999999999999888882223322587773101383003784325433002310167321899868963547995147776698599723655532159999999999999999997211321246755410037200259730453000230135741299998998774489736867888979950263244448999899899999999987411253125653530003752245983179400000036035459998799887448873787788899995568878878999989988999999998542125203766661000686754444426971000038605612479989888745886589878899999998999988899998999899899999865312420377774111298467521353389600015645632238999989883677679998899999999889998778999999999877789997521232146774212159934674158648994015645777667999999998';
 
 </script>
 
