@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>La Guaira — mapa 3D</title>
+<title>La Guaira antes de los terremotos de 2026 — mapa 3D</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;background:#c9dde6}
   canvas{display:block;touch-action:none}
   .hud{position:fixed;color:#17323c;font:13px/1.45 system-ui,sans-serif;pointer-events:none}
-  #help{left:14px;top:14px;max-width:calc(100vw - 100px);font-size:12px}
+  #help{left:12px;top:12px;max-width:min(520px,calc(100vw - 110px));padding:8px 11px;border-radius:6px;background:#e6f0f4d9;font-size:12px}
+  #help h1{margin:0;font-size:16px;line-height:1.25}
+  #help p{margin:1px 0 5px;font-size:12.5px}
   #help .touch{display:none}
   #info{left:12px;bottom:12px;max-width:min(560px,calc(100vw - 190px));padding:5px 9px;border-radius:6px;background:#e6f0f4d9;font-size:10.5px;pointer-events:auto}
   #info summary{cursor:pointer}
@@ -17,6 +19,7 @@
   #reset:focus-visible,#info summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
   #stick{display:none;left:20px;bottom:64px;width:116px;height:116px;border-radius:50%;background:#17323c47;border:2px solid #ffffffb0;box-sizing:border-box;pointer-events:auto;touch-action:none}
   #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fffffff0;box-shadow:0 1px 5px #17323c66}
+  #info[open]~#stick{visibility:hidden}
   @media (any-pointer:coarse){#stick{display:block}}
   @media (hover:none) and (pointer:coarse){#help .mouse{display:none}#help .touch{display:inline}}
   #north{right:18px;top:16px;width:40px;height:40px}
@@ -29,10 +32,12 @@
   <text y="-11" text-anchor="middle" font-size="9" font-weight="700" fill="#17323c">N</text></g>
 </svg>
 <div id="help" class="hud">
+  <h1>La Guaira</h1>
+  <p>Antes de los terremotos del 24 de junio de 2026</p>
   <span class="mouse">Arrastra para mirar · WASD para moverte (Mayús: más rápido) · Rueda para acercar</span>
   <span class="touch">Un dedo para mirar · Palanca para moverte · Pellizca para acercar</span>
 </div>
-<details id="info" class="hud"><summary>Fuentes de datos</summary>Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa trazada sobre datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Alturas estimadas; grúas, contenedores, rocas, autobuses y palmeras ilustrativos</details>
+<details id="info" class="hud"><summary>Fuentes de datos</summary>El mapa no muestra los daños ni los cambios posteriores a los terremotos. Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa trazada sobre datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Alturas estimadas; grúas, contenedores, rocas, autobuses y palmeras ilustrativos</details>
 <div id="stick" class="hud" aria-hidden="true"><div id="knob"></div></div>
 <button id="reset" class="hud" type="button" title="Tecla R">Reiniciar vista</button>
 <div id="error" class="hud">Este navegador no pudo iniciar WebGL, necesario para ver el mapa 3D.</div>
@@ -41,6 +46,7 @@
 <script type="module">
 /* ---------------------------------------------------------------------------
    LA GUAIRA — 1 km × 1 km: terrain, old town, Avenida Soublette, port and seafront.  1 unit = 1 metre, no vertical exaggeration.
+   Shows the city before the earthquakes of 24 June 2026.
    World axes:  +X = east,  -Z = north,  +Y = up.  Sea level is y = 0.
    Origin = map centre, 10.6004° N, 66.9337° W.  Map spans -500…+500 on X and Z.
    Data below uses "map metres": x from the west edge, z from the north edge.
