@@ -5,10 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>La Guaira — mapa 3D</title>
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#c9dde6}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;background:#c9dde6}
   canvas{display:block;touch-action:none}
   .hud{position:fixed;color:#17323c;font:13px/1.45 system-ui,sans-serif;pointer-events:none}
-  #info{left:12px;bottom:10px;max-width:min(560px,calc(100vw - 40px));padding:5px 9px;border-radius:4px;background:#e6f0f4d9;font-size:10.5px}
+  #help{left:14px;top:14px;max-width:calc(100vw - 100px);font-size:12px}
+  #help .touch{display:none}
+  #info{left:12px;bottom:12px;max-width:min(560px,calc(100vw - 190px));padding:5px 9px;border-radius:6px;background:#e6f0f4d9;font-size:10.5px;pointer-events:auto}
+  #info summary{cursor:pointer}
+  #reset{right:14px;bottom:12px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#17323c;color:#fff;font-weight:600;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+  #reset:hover{background:#24505f}
+  #reset:focus-visible,#info summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  #stick{display:none;left:20px;bottom:64px;width:116px;height:116px;border-radius:50%;background:#17323c47;border:2px solid #ffffffb0;box-sizing:border-box;pointer-events:auto;touch-action:none}
+  #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fffffff0;box-shadow:0 1px 5px #17323c66}
+  @media (any-pointer:coarse){#stick{display:block}}
+  @media (hover:none) and (pointer:coarse){#help .mouse{display:none}#help .touch{display:inline}}
   #north{right:18px;top:16px;width:40px;height:40px}
   #error{inset:0;display:none;place-content:center;text-align:center;font-size:16px;padding:24px}
 </style>
@@ -18,7 +28,13 @@
   <g id="needle"><path d="M0-9 6 12 0 8-6 12Z" fill="#17323c"/>
   <text y="-11" text-anchor="middle" font-size="9" font-weight="700" fill="#17323c">N</text></g>
 </svg>
-<div id="info" class="hud">Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa trazada sobre datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Alturas estimadas</div>
+<div id="help" class="hud">
+  <span class="mouse">Arrastra para mirar · WASD para moverte (Mayús: más rápido) · Rueda para acercar</span>
+  <span class="touch">Un dedo para mirar · Palanca para moverte · Pellizca para acercar</span>
+</div>
+<details id="info" class="hud"><summary>Fuentes de datos</summary>Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa trazada sobre datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Alturas estimadas</details>
+<div id="stick" class="hud" aria-hidden="true"><div id="knob"></div></div>
+<button id="reset" class="hud" type="button" title="Tecla R">Reiniciar vista</button>
 <div id="error" class="hud">Este navegador no pudo iniciar WebGL, necesario para ver el mapa 3D.</div>
 
 <!-- Runs after the embedded Three.js at the end of this file (modules are deferred). -->
@@ -159,9 +175,9 @@ scene.background = new THREE.Color('#c9dde6');
 const camera = new THREE.PerspectiveCamera(38, 1, 5, 8000);
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.minDistance = 40;
-controls.maxDistance = 3500;
-controls.maxPolarAngle = Math.PI * .485;
+controls.screenSpacePanning = false;  // right-drag or two fingers slide along the ground
+controls.minDistance = 14;
+controls.maxPolarAngle = Math.PI * .55;
 
 scene.add(new THREE.HemisphereLight('#dceffa', '#6d7a55', 1.7));
 const sun = new THREE.DirectionalLight('#fff0d2', 3.4);
@@ -526,23 +542,151 @@ const ripples = (() => {               // seamless normal map from a few summed 
 renderer.shadowMap.autoUpdate = false;               // nothing moves but the water
 renderer.shadowMap.needsUpdate = true;
 
-/* ---------- view ---------- */
+/* ---------- controls ---------- */
+// The camera orbits a focus point on the ground. Dragging turns around it, zooming
+// approaches it, and WASD, the arrow keys or the touch stick move it.
+const EYE = 1.8;                      // closest the camera gets to the ground
+const focus = controls.target;
+
+// Roof heights on a 2 m grid, so the camera passes over houses and not through them.
+const ROOF_N = SIZE / 2, ROOFS = new Float32Array(ROOF_N * ROOF_N);
+{
+  const geo = ['tile-roofs', 'flat-roofs'].map(n => map.getObjectByName(n).geometry.attributes.position);
+  for (const p of geo) for (let k = 0; k < p.count; k += 3) {
+    const xs = [0, 1, 2].map(i => p.getX(k + i)), zs = [0, 1, 2].map(i => p.getZ(k + i));
+    const y = Math.max(p.getY(k), p.getY(k + 1), p.getY(k + 2));
+    const tri = xs.map((x, i) => [x, zs[i]]);
+    for (let j = Math.floor(Math.min(...zs) / 2); j <= Math.max(...zs) / 2; j++)
+      for (let i = Math.floor(Math.min(...xs) / 2); i <= Math.max(...xs) / 2; i++) {
+        const x = i * 2 + 1, z = j * 2 + 1, at = j * ROOF_N + i;
+        if (i >= 0 && j >= 0 && i < ROOF_N && j < ROOF_N && y > ROOFS[at] &&
+            (inside(tri, x, z) || edgeDistance(tri, x, z) < 1)) ROOFS[at] = y;
+      }
+  }
+}
+function terrainFloor(x, z) {         // world coordinates; checks around the camera too
+  x += HALF; z += HALF;
+  return Math.max(surface(x, z), surface(x - 2, z), surface(x + 2, z), surface(x, z - 2), surface(x, z + 2)) + EYE;
+}
+function roofFloor(x, z) {
+  const i = Math.floor((x + HALF) / 2), j = Math.floor((z + HALF) / 2);
+  return i < 0 || j < 0 || i >= ROOF_N || j >= ROOF_N ? 0 : ROOFS[j * ROOF_N + i] + EYE;
+}
+const focusHeight = () =>             // just above the ground up close, sea level from afar
+  (surface(focus.x + HALF, focus.z + HALF) + 5) * (1 - smooth(300, 1000, camera.position.distanceTo(focus)));
+
+// Both points shift together, so the viewing angle never jumps.
+function slide(x, y, z) {
+  focus.x += x; focus.y += y; focus.z += z;
+  camera.position.x += x; camera.position.y += y; camera.position.z += z;
+}
+function keepOnMap(dt) {
+  const cam = camera.position;
+  slide(clamp(focus.x, -HALF, HALF) - focus.x, 0, clamp(focus.z, -HALF, HALF) - focus.z);
+  slide(0, (focusHeight() - focus.y) * (1 - Math.exp(-6 * dt)), 0);
+
+  // Low down the camera must be over the map; only high up may it back off to see all of it.
+  const room = Math.max(0, cam.y - 60) * 1.8;
+  const dx = cam.x - focus.x, dz = cam.z - focus.z, reach = Math.hypot(dx, dz), most = 700 + room;
+  if (reach > most) { cam.x = focus.x + dx * most / reach; cam.z = focus.z + dz * most / reach; }
+  const edge = HALF - 1 + room;
+  slide(clamp(cam.x, -edge, edge) - cam.x, 0, clamp(cam.z, -edge, edge) - cam.z);
+
+  const roof = roofFloor(cam.x, cam.z);
+  if (cam.y < roof) cam.y += (roof - cam.y) * (1 - Math.exp(-14 * dt));
+  cam.y = Math.max(cam.y, terrainFloor(cam.x, cam.z));
+  camera.lookAt(focus);
+
+  const near = clamp((cam.y - terrainFloor(cam.x, cam.z) + EYE) * .3, .4, 5);
+  if (Math.abs(near - camera.near) > .05) { camera.near = near; camera.updateProjectionMatrix(); }
+}
+
+/* movement: keyboard and touch stick */
+const KEYS = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1],
+               KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+const held = new Set(), stick = { x: 0, y: 0 };
+let fast = false, touched = false;
+addEventListener('keydown', e => {
+  fast = e.shiftKey;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (KEYS[e.code]) { held.add(e.code); touched = true; e.preventDefault(); }
+  else if (e.code === 'KeyR' && !e.repeat) resetView();
+});
+addEventListener('keyup', e => { fast = e.shiftKey; held.delete(e.code); });
+
+const stickEl = document.getElementById('stick'), knob = document.getElementById('knob');
+let finger = null;
+function pushStick(e) {
+  const box = stickEl.getBoundingClientRect(), max = box.width / 2 - 14;
+  let x = e.clientX - box.left - box.width / 2, y = e.clientY - box.top - box.height / 2;
+  const k = Math.min(1, max / (Math.hypot(x, y) || 1));
+  x *= k; y *= k;
+  knob.style.transform = `translate(${x}px,${y}px)`;
+  stick.x = x / max; stick.y = -y / max;
+}
+function releaseStick() { finger = null; stick.x = stick.y = 0; knob.style.transform = ''; }
+stickEl.addEventListener('pointerdown', e => {
+  if (finger !== null) return;
+  finger = e.pointerId; touched = true;
+  stickEl.setPointerCapture(finger);
+  pushStick(e);
+});
+stickEl.addEventListener('pointermove', e => { if (e.pointerId === finger) pushStick(e); });
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+  stickEl.addEventListener(type, e => { if (e.pointerId === finger) releaseStick(); });
+const letGo = () => { held.clear(); fast = false; releaseStick(); };
+addEventListener('blur', letGo);
+document.addEventListener('visibilitychange', letGo);
+
+const pace = new THREE.Vector2();     // current speed, eased so starts and stops are soft
+function move(dt) {
+  let x = stick.x, y = stick.y;
+  for (const code of held) { x += KEYS[code][0]; y += KEYS[code][1]; }
+  const l = Math.max(1, Math.hypot(x, y)), distance = camera.position.distanceTo(focus);
+  const speed = clamp(distance * .7, 14, 600) * (fast ? 2.5 : 1), ease = 1 - Math.exp(-10 * dt);
+  pace.x += (x / l * speed - pace.x) * ease;
+  pace.y += (y / l * speed - pace.y) * ease;
+  if (pace.lengthSq() < .0001) return;
+  const a = controls.getAzimuthalAngle(), sin = Math.sin(a), cos = Math.cos(a);
+  slide((pace.x * cos - pace.y * sin) * dt, 0, (-pace.x * sin - pace.y * cos) * dt);
+}
+
+/* reset */
+function resetView() {
+  letGo();
+  pace.set(0, 0);
+  controls.enableDamping = false;     // drops any leftover spin
+  controls.update();
+  const fit = Math.max(1, 1.5 / camera.aspect);
+  focus.set(20, 0, -70);
+  camera.position.set(-540, 750, -1270).multiplyScalar(fit).add(focus);
+  controls.maxDistance = camera.position.distanceTo(focus) * 1.15;
+  controls.update();
+  controls.enableDamping = true;
+  touched = false;
+}
+document.getElementById('reset').addEventListener('click', resetView);
+controls.addEventListener('start', () => { touched = true; });
+
 function resize() {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  if (!touched) resetView();          // keep the whole map framed until someone moves
 }
 addEventListener('resize', resize);
 resize();
-controls.target.set(20, -20, -70);
-camera.position.set(-540, 770, -1270).multiplyScalar(Math.max(1, 1.5 / camera.aspect)).add(controls.target);
-controls.maxDistance = Math.max(3500, camera.position.length() * 1.3);
 
 const needle = document.getElementById('needle');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
+let last = 0;
 renderer.setAnimationLoop(ms => {
+  const dt = Math.min(.1, Math.max(0, (ms - last) / 1000));
+  last = ms;
   if (!still.matches) ripples.offset.set(ms * 6e-6, ms * 1.5e-5);
+  move(dt);
   controls.update();
+  keepOnMap(dt);
   needle.setAttribute('transform', `rotate(${THREE.MathUtils.radToDeg(controls.getAzimuthalAngle())})`);
   renderer.render(scene, camera);
 });
