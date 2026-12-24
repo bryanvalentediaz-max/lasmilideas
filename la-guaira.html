@@ -32,7 +32,7 @@
   <span class="mouse">Arrastra para mirar · WASD para moverte (Mayús: más rápido) · Rueda para acercar</span>
   <span class="touch">Un dedo para mirar · Palanca para moverte · Pellizca para acercar</span>
 </div>
-<details id="info" class="hud"><summary>Fuentes de datos</summary>Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa trazada sobre datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Alturas estimadas</details>
+<details id="info" class="hud"><summary>Fuentes de datos</summary>Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa trazada sobre datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Alturas estimadas; grúas, contenedores y rocas ilustrativos</details>
 <div id="stick" class="hud" aria-hidden="true"><div id="knob"></div></div>
 <button id="reset" class="hud" type="button" title="Tecla R">Reiniciar vista</button>
 <div id="error" class="hud">Este navegador no pudo iniciar WebGL, necesario para ver el mapa 3D.</div>
@@ -40,7 +40,7 @@
 <!-- Runs after the embedded Three.js at the end of this file (modules are deferred). -->
 <script type="module">
 /* ---------------------------------------------------------------------------
-   LA GUAIRA — 1 km × 1 km: terrain, old town streets and buildings.  1 unit = 1 metre, no vertical exaggeration.
+   LA GUAIRA — 1 km × 1 km: terrain, old town, Avenida Soublette and port.  1 unit = 1 metre, no vertical exaggeration.
    World axes:  +X = east,  -Z = north,  +Y = up.  Sea level is y = 0.
    Origin = map centre, 10.6004° N, 66.9337° W.  Map spans -500…+500 on X and Z.
    Data below uses "map metres": x from the west edge, z from the north edge.
@@ -130,16 +130,25 @@ function height(x, z) {
   const e = elevation(x, z), k = 1 - (1 - clamp((e - 14) / 41, 0, 1)) ** 2;
   if (k === 0) return GROUND;
   const gullies = (fbm(x / 34, z / 60) - .5) * 9 * smooth(30, 80, e);   // fine relief only
-  return Math.max(GROUND, GROUND + (e - GROUND) * k + gullies);
+  const h = Math.max(GROUND, GROUND + (e - GROUND) * k + gullies);
+  // The avenue keeps a level bed where it runs along the foot of the hills.
+  return h < 40 ? GROUND + (h - GROUND) * smooth(8, 20, avenueDistance(x, z)) : h;
+}
+function segmentDistance(ax, az, bx, bz, x, z) {
+  const dx = bx - ax, dz = bz - az;
+  const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
+  return Math.hypot(x - ax - t * dx, z - az - t * dz);
 }
 function edgeDistance(ring, x, z) {   // distance to the outline of a polygon
   let best = Infinity;
-  for (let n = 0; n < ring.length; n++) {
-    const [ax, az] = ring[n], [bx, bz] = ring[(n + 1) % ring.length];
-    const dx = bx - ax, dz = bz - az;
-    const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
-    best = Math.min(best, Math.hypot(x - ax - t * dx, z - az - t * dz));
-  }
+  for (let n = 0; n < ring.length; n++)
+    best = Math.min(best, segmentDistance(...ring[n], ...ring[(n + 1) % ring.length], x, z));
+  return best;
+}
+function avenueDistance(x, z) {
+  let best = Infinity;
+  for (const l of AVENUE) for (let k = 0; k + 3 < l.length; k += 2)
+    best = Math.min(best, segmentDistance(l[k], l[k + 1], l[k + 2], l[k + 3], x, z));
   return best;
 }
 
@@ -334,47 +343,54 @@ const ripples = (() => {               // seamless normal map from a few summed 
   }
 }
 
-/* ---------- old town: streets ---------- */
-{
-  const pos = [];
-  const put = (x, z, lift) => pos.push(x, surface(x, z) + lift, z);
-  const quad = (a, b, c, d, lift) => [a, b, c, a, c, d].forEach(p => put(p[0], p[1], lift));
-
-  for (const [width, line] of STREETS) {
-    // Resample the centre line every ~2 m, then lay a strip across it that follows the ground.
-    const pts = [];
-    for (let k = 0; k + 3 < line.length; k += 2) {
-      const [ax, az, bx, bz] = line.slice(k, k + 4), n = Math.ceil(Math.hypot(bx - ax, bz - az) / 2);
-      for (let q = 0; q < n; q++) pts.push([ax + (bx - ax) * q / n, az + (bz - az) * q / n]);
-    }
-    pts.push(line.slice(-2));
-    const across = Math.ceil(width), rows = pts.map(([x, z], k) => {
-      const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)];
-      const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
-      return Array.from({ length: across + 1 }, (_, q) => {
-        const o = (.5 - q / across) * width;
-        return [x + nx * o, z + nz * o];
-      });
+/* ---------- roads ---------- */
+// Lays a strip along a centre line, following the ground. `shift` moves it sideways,
+// `dash` = [painted, gap] in metres breaks it up, `cap` rounds the ends.
+function layStrip(pos, line, width, lift, { shift = 0, dash = null, cap = true } = {}) {
+  const put = (x, z) => { x = clamp(x, 0, SIZE); z = clamp(z, 0, SIZE); pos.push(x, surface(x, z) + lift, z); };
+  const pts = [];                                    // centre line resampled every ~2 m
+  for (let k = 0; k + 3 < line.length; k += 2) {
+    const [ax, az, bx, bz] = line.slice(k, k + 4), n = Math.ceil(Math.hypot(bx - ax, bz - az) / 2);
+    for (let q = 0; q < n; q++) pts.push([ax + (bx - ax) * q / n, az + (bz - az) * q / n]);
+  }
+  pts.push(line.slice(-2));
+  const across = Math.ceil(width), rows = pts.map(([x, z], k) => {
+    const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)];
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
+    return Array.from({ length: across + 1 }, (_, q) => {
+      const o = shift + (.5 - q / across) * width;
+      return [x + nx * o, z + nz * o];
     });
-    for (let k = 0; k + 1 < rows.length; k++) for (let q = 0; q < across; q++)
-      quad(rows[k][q], rows[k + 1][q], rows[k + 1][q + 1], rows[k][q + 1], .22);
-    // Rounded ends close the corners where streets meet.
-    for (const [x, z] of [pts[0], pts[pts.length - 1]]) for (let q = 0; q < 12; q++) {
-      const a = q / 6 * Math.PI, b = (q + 1) / 6 * Math.PI, w = width / 2;
-      put(x, z, .22); put(x + Math.cos(b) * w, z + Math.sin(b) * w, .22); put(x + Math.cos(a) * w, z + Math.sin(a) * w, .22);
+  });
+  let run = 0;
+  for (let k = 0; k + 1 < rows.length; k++) {
+    run += Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]);
+    if (dash && run % (dash[0] + dash[1]) > dash[0]) continue;
+    for (let q = 0; q < across; q++) {
+      const a = rows[k][q], b = rows[k + 1][q], c = rows[k + 1][q + 1], d = rows[k][q + 1];
+      for (const p of [a, b, c, a, c, d]) put(...p);
     }
   }
-  const strip = (positions, color, name) => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    g.computeVertexNormals();
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
-      color, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
-    m.name = name;
-    m.receiveShadow = true;
-    map.add(m);
-  };
-  strip(pos, '#77736c', 'streets');
+  if (cap) for (const [x, z] of [pts[0], pts[pts.length - 1]]) for (let q = 0; q < 12; q++) {
+    const a = q / 6 * Math.PI, b = (q + 1) / 6 * Math.PI, w = width / 2;
+    put(x, z); put(x + Math.cos(b) * w, z + Math.sin(b) * w); put(x + Math.cos(a) * w, z + Math.sin(a) * w);
+  }
+}
+// `order` settles which surface shows where several lie on top of each other.
+function paved(positions, color, name, order = 2) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
+    color, roughness: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -order, polygonOffsetUnits: -2 * order }));
+  m.name = name;
+  m.receiveShadow = true;
+  map.add(m);
+}
+{
+  const pos = [];
+  for (const [width, line] of STREETS) layStrip(pos, line, width, .22);
+  paved(pos, '#77736c', 'streets');
 
   // Plaza José María Vargas
   const [a, b, c, d] = PLAZA, paving = [], n = 24;
@@ -383,14 +399,35 @@ const ripples = (() => {               // seamless normal map from a few summed 
     const q = [at(i / n, j / n), at((i + 1) / n, j / n), at((i + 1) / n, (j + 1) / n), at(i / n, (j + 1) / n)];
     [0, 1, 2, 0, 2, 3].forEach(k => paving.push(q[k][0], surface(...q[k]) + .16, q[k][1]));
   }
-  strip(paving, '#b98d72', 'plaza');
+  paved(paving, '#b98d72', 'plaza');
+
+  // Avenida Carlos Soublette: two one-way carriageways, two lanes each.
+  const LANES = 8.4, asphalt = [], paint = [], walks = [], roads = [];
+  for (const line of AVENUE) {
+    layStrip(walks, line, LANES + 1.2, .14);
+    layStrip(asphalt, line, LANES, .26);
+    layStrip(paint, line, .16, .3, { dash: [4, 6], cap: false });
+    for (const side of [-1, 1]) layStrip(paint, line, .14, .3, { shift: side * (LANES / 2 - .35), cap: false });
+  }
+  for (const line of AVENUE_LINKS) layStrip(asphalt, line, 5, .26);
+  for (const [width, line] of PORT_ROADS) layStrip(roads, line, width, .22);
+  for (const [width, line] of PAVEMENTS) layStrip(walks, line, width, .18);
+  paved(walks, '#c3bfb4', 'pavements', 3);
+  paved(roads, '#8a8883', 'port-roads', 3);
+  paved(asphalt, '#4d4f52', 'avenue', 4);
+  paved(paint, '#f1efe6', 'road-markings', 6);
+
+  // Concrete apron of the port.
+  const apron = [], ring = PORT.map(p => new THREE.Vector2(...p));
+  for (const f of THREE.ShapeUtils.triangulateShape(ring, [])) for (const k of f) apron.push(PORT[k][0], GROUND + .06, PORT[k][1]);
+  paved(apron, '#aeaca5', 'port-ground', 1);
 }
 
-/* ---------- old town: buildings ---------- */
+/* ---------- buildings: old town and port ---------- */
 {
   // Facade atlas, one bay wide. Rows from the top: 0 colonial upper, 1 colonial street,
-  // 2 modern upper, 3 modern street, 4 plain wall. White areas take the building's colour.
-  const W = 128, H = 128, ROWS = 5, canvas = document.createElement('canvas');
+  // 2 modern upper, 3 modern street, 4 plain wall, 5 shed. White areas take the building's colour.
+  const W = 128, H = 128, ROWS = 6, canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H * ROWS;
   const g = canvas.getContext('2d');
   const box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -408,6 +445,10 @@ const ripples = (() => {               // seamless normal map from a few summed 
   box('#e4e4e0', 26, 2 * H + 34, 76, 52); box('#48606b', 30, 2 * H + 38, 32, 44); box('#54707c', 66, 2 * H + 38, 32, 44);
   box('#6b6f70', 16, 3 * H + 38, 34, 90); box('#4f5557', 20, 3 * H + 42, 26, 86);
   box('#e4e4e0', 68, 3 * H + 40, 44, 42); box('#48606b', 72, 3 * H + 44, 36, 34);
+  // ribbed metal wall with a roller door
+  for (let x = 0; x < W; x += 4) box('#d3d6d6', x, 5 * H, 1, H);
+  box('#8d9496', 42, 5 * H + 48, 44, 80);
+  for (let y = 54; y < 128; y += 6) box('#767d80', 42, 5 * H + y, 44, 1);
   const facade = new THREE.CanvasTexture(canvas);
   facade.colorSpace = THREE.SRGBColorSpace;
   facade.wrapS = THREE.RepeatWrapping;
@@ -435,7 +476,8 @@ const ripples = (() => {               // seamless normal map from a few summed 
     add(b, color, [pts[0], pts[k], pts[k + 1]], uvs && [uvs[0], uvs[k], uvs[k + 1]]); };
   // Wall from p to q (outlines run clockwise seen from above, so this faces outwards).
   const wall = (color, p, q, y0, y1, row, bays) => {
-    const top = 1 - (row + .02) / ROWS, bot = 1 - (row + .98) / ROWS;
+    const pad = row === 4 ? .4 : .02;                  // plain walls sample only the middle of their row
+    const top = 1 - (row + pad) / ROWS, bot = 1 - (row + 1 - pad) / ROWS;
     fan(walls, color, [[q[0], y0, q[1]], [p[0], y0, p[1]], [p[0], y1, p[1]], [q[0], y1, q[1]]],
       [[bays, bot], [0, bot], [0, top], [bays, top]]);
   };
@@ -469,34 +511,37 @@ const ripples = (() => {               // seamless normal map from a few summed 
   const MODERN = palette(['#ddd8cc', '#cfc6b6', '#c4b8a4', '#d9c7ad', '#b9b5ad']);
   const CLAY = palette(['#b9593a', '#a94f34', '#c2653f', '#b05c43']);
   const SLAB = palette(['#a9a59c', '#b7b1a5', '#98948c', '#bdb6a6']);
+  const SHEET = new THREE.Color('#d5d8d6');
   const PATIO = new THREE.Color('#a8957a');
 
-  BUILDINGS.forEach(([name, tile, floors, depth, flatXZ], n) => {
+  [...BUILDINGS, ...PORT_BUILDINGS].forEach(([name, kind, floors, depth, flatXZ, sheet], n) => {
+    const tile = kind === 1, shed = kind === 2;
     const ring = [];
     for (let k = 0; k < flatXZ.length; k += 2) ring.push([flatXZ[k], flatXZ[k + 1]]);
     const N = ring.length, next = k => ring[(k + 1) % N], len = k => Math.hypot(next(k)[0] - ring[k][0], next(k)[1] - ring[k][1]);
     const ground = ring.map(p => surface(...p)), low = Math.min(...ground), high = Math.max(...ground);
     const mean = ground.reduce((a, b) => a + b) / N;
-    const storey = tile ? 3.8 : 3.1;
+    const area = Math.abs(THREE.ShapeUtils.area(ring.map(p => new THREE.Vector2(...p))));
+    const storey = shed ? (area > 1000 ? 9 : 5) : tile ? 3.8 : 3.1;
     const eave = Math.max((mean + high) / 2 + floors * storey, high + 2.6);
-    const top = tile ? eave : eave + .5;             // flat roofs get a low parapet
-    const paint = /Casa|Catedral/.test(name) ? COLONIAL[0] : pick(tile ? COLONIAL : MODERN, hash(n, 3)), roof = pick(tile ? CLAY : SLAB, hash(n, 7));
+    const top = tile || shed ? eave : eave + .5;             // flat roofs sit on a plain band
+    const paint = shed ? SHEET : /Casa|Catedral/.test(name) ? COLONIAL[0] : pick(tile ? COLONIAL : MODERN, hash(n, 3)), roof = pick(tile ? CLAY : SLAB, hash(n, 7));
 
     for (let k = 0; k < N; k++) {
-      const p = ring[k], q = next(k), l = len(k), bays = Math.round(l / 3.2);
+      const p = ring[k], q = next(k), l = len(k), bays = Math.round(l / (shed ? 12 : 3.2));
       for (let f = 0; f < floors; f++) {
         const y1 = eave - f * storey, y0 = y1 - storey, street = f === floors - 1;
-        wall(paint, p, q, y0, y1, bays ? (tile ? 0 : 2) + (street ? 1 : 0) : 4, bays || 1);
+        wall(paint, p, q, y0, y1, !bays ? 4 : shed ? 5 : (tile ? 0 : 2) + (street ? 1 : 0), bays || 1);
       }
       const foot = eave - floors * storey;
       if (foot > low - .5) wall(paint, p, q, low - .5, foot, 4, 1);
       if (top > eave) wall(paint, p, q, eave, top, 4, 1);
     }
 
-    if (!tile) return cap(flat, roof, ring, eave);
+    if (kind === 0) return cap(flat, roof, ring, top);
     const lift = (p, y) => [p[0], y, p[1]];
     const span = N === 4 ? Math.min(len(0) + len(2), len(1) + len(3)) / 2 : 0;
-    if (N === 4 && span > 16) {
+    if (tile && N === 4 && span > 16) {
       // Large colonial house: four wings around an open patio.
       const w = Math.min(span * .3, 9), ridge = inset(ring, w / 2), court = inset(ring, w), y = eave + w * .22;
       for (let k = 0; k < 4; k++) {
@@ -509,11 +554,12 @@ const ripples = (() => {               // seamless normal map from a few summed 
     } else if (N === 4) {
       // Gabled roof with its ridge along the longer side.
       const o = len(0) + len(2) >= len(1) + len(3) ? 0 : 1, [a, b, c, d] = [0, 1, 2, 3].map(k => ring[(k + o) % 4]);
-      const y = eave + Math.min(span / 2 * .5, 4.5), mid = (p, q) => [(p[0] + q[0]) / 2, y, (p[1] + q[1]) / 2];
+      const y = eave + (shed ? span * .1 : Math.min(span / 2 * .5, 4.5)), mid = (p, q) => [(p[0] + q[0]) / 2, y, (p[1] + q[1]) / 2];
       const r0 = mid(d, a), r1 = mid(b, c);
-      slope(roof, [lift(b, eave), lift(a, eave), r0, r1]);
-      slope(roof, [lift(d, eave), lift(c, eave), r1, r0]);
-      const plain = [0, .1 / ROWS];
+      const side = shed ? pts => fan(flat, new THREE.Color(sheet), pts) : pts => slope(roof, pts);
+      side([lift(b, eave), lift(a, eave), r0, r1]);
+      side([lift(d, eave), lift(c, eave), r1, r0]);
+      const plain = [0, 1.5 / ROWS];
       add(walls, paint, [lift(c, eave), lift(b, eave), r1], [plain, plain, plain]);
       add(walls, paint, [lift(a, eave), lift(d, eave), r0], [plain, plain, plain]);
     } else {
@@ -533,7 +579,122 @@ const ripples = (() => {               // seamless normal map from a few summed 
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
     geo.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
     geo.computeVertexNormals();
-    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ ...options, vertexColors: true, roughness: .95, side: THREE.DoubleSide }));
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+      ...options, vertexColors: true, roughness: .95, side: b === walls ? THREE.FrontSide : THREE.DoubleSide, shadowSide: THREE.FrontSide }));
+    m.name = name;
+    m.castShadow = m.receiveShadow = true;
+    map.add(m);
+  }
+}
+
+/* ---------- port: quay walls, breakwater, cranes, cargo ---------- */
+{
+  // Boxes and other solids, merged into one mesh per name.
+  const solids = {};
+  const solid = (name, geo, color, x, y, z, turn = 0) => {
+    const g = geo.index ? geo.toNonIndexed() : geo, c = new THREE.Color(color), n = g.attributes.position.count;
+    g.rotateY(turn).translate(x, y, z);
+    const part = solids[name] ??= { pos: [], col: [] };
+    part.pos.push(...g.attributes.position.array);
+    for (let k = 0; k < n; k++) part.col.push(c.r, c.g, c.b);
+  };
+  const block = (name, color, w, h, d, x, y, z, turn) => solid(name, new THREE.BoxGeometry(w, h, d), color, x, y + h / 2, z, turn);
+  // Visits a point every `step` metres along a line of [x, z] points.
+  const along = (line, step, visit) => {
+    for (let k = 0; k + 1 < line.length; k++) {
+      const [ax, az] = line[k], [bx, bz] = line[k + 1], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / step));
+      for (let q = 0; q < n; q++) { const t = (q + .5) / n; visit(ax + (bx - ax) * t, az + (bz - az) * t, (bz - az) / l, -(bx - ax) / l, l / n); }
+    }
+  };
+
+  // Quays, walked with the water on the left of (nx, nz).
+  const QUAYS = [[[0, 640], [205, 624], [228, 595], [272, 503], [4, 503]],
+                 [[4, 427], [325, 427], [335, 410], [340, 380], [358, 340], [372, 315], [383, 292], [150, 292], [0, 286]]];
+  for (const quay of QUAYS) {
+    along(quay, 12, (x, z, nx, nz, l) => block('port-objects', '#d6d3ca', l + .3, .35, .9, x - nx * .45, GROUND, z - nz * .45, Math.atan2(nx, nz)));
+    along(quay, 12, (x, z, nx, nz) => block('port-objects', '#24282b', .8, 2.2, .5, x + nx * .25, .5, z + nz * .25, Math.atan2(nx, nz)));
+    along(quay, 24, (x, z, nx, nz) => solid('port-objects', new THREE.CylinderGeometry(.35, .28, .7, 8), '#33383b', x - nx * 1.6, GROUND + .4, z - nz * 1.6));
+  }
+  // Port boundary wall.
+  for (const w of PORT_WALLS) {
+    const line = [];
+    for (let k = 0; k < w.length; k += 2) line.push([w[k], w[k + 1]]);
+    along(line, 6, (x, z, nx, nz, l) => block('port-objects', '#cfc8b8', l + .2, 2.4, .3, x, GROUND, z, Math.atan2(nx, nz)));
+  }
+
+  // Rock armour on the sea side of the mole.
+  const rocks = [];
+  along(COAST.slice(0, 7), 2.6, (x, z) => {
+    for (let k = 0; k < 3; k++) {
+      const a = hash(x, k), b = hash(z, k + 5), size = 1.3 + 1.3 * hash(x + z, k);
+      rocks.push([x + (a - .5) * 2, 2.4 - k * 1.3 + b * .6, z - .4 - k * 2 - b, size, a * 6]);
+    }
+  });
+  const armour = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: '#8b877e', roughness: 1, flatShading: true }), rocks.length);
+  const o = new THREE.Object3D();
+  rocks.forEach(([x, y, z, size, turn], k) => {
+    o.position.set(clamp(x, size, SIZE), y, z); o.rotation.set(turn, turn * 2, 0); o.scale.set(size * 1.2, size * .8, size); o.updateMatrix();
+    armour.setMatrixAt(k, o.matrix);
+  });
+  armour.name = 'rock-armour';
+  armour.castShadow = armour.receiveShadow = true;
+  map.add(armour);
+
+  // Illustrative cargo and equipment: positions are not surveyed.
+  const PAINT = ['#a63d2f', '#2f5f8a', '#c98a2b', '#3f7a55', '#8c9296', '#7a3b52'];
+  const tilt = .078;                                 // the south quay runs 4.5° off east-west
+  [[24, 676, 2], [68, 679, 3], [136, 674, 3]].forEach(([cx, cz, columns], b) => {
+    for (let i = 0; i < columns; i++) for (let j = 0; j < 7; j++) {
+      const high = Math.floor(hash(b * 9 + i, j + 60) * 4), u = (i - (columns - 1) / 2) * 13, v = (j - 3) * 2.7;
+      for (let k = 0; k < high; k++)
+        block('port-objects', PAINT[Math.floor(hash(i + b * 5 + k * 3, j + 20) * PAINT.length)], 12.2, 2.55, 2.44,
+          cx + u * Math.cos(tilt) + v * Math.sin(tilt), GROUND + .1 + k * 2.6, cz - u * Math.sin(tilt) + v * Math.cos(tilt), tilt);
+    }
+  });
+  const crane = (x, z, turn) => {                    // mobile harbour crane, boom towards `turn`
+    const at = (f, s) => [x + Math.sin(turn) * f + Math.cos(turn) * s, z + Math.cos(turn) * f - Math.sin(turn) * s];
+    const part = (color, w, h, d, f, s, y) => { const p = at(f, s); block('cranes', color, w, h, d, p[0], y, p[1], turn); };
+    part('#3a3f42', 5, 1.6, 11, 0, 0, GROUND + .4);
+    for (const f of [-5, 5]) part('#3a3f42', 11, .6, 1, f, 0, GROUND);
+    part('#d9a21b', 4.6, 3.4, 8, -1.5, 0, GROUND + 2.2);
+    part('#d9a21b', 1.8, 20, 1.8, 1, 0, GROUND + 5);
+    part('#dfe6e8', 1.6, 2, 1.8, 2.4, 0, GROUND + 15);
+    const boom = new THREE.BoxGeometry(1.1, 1.3, 34).translate(0, 0, 17).rotateX(-.75), foot = at(2, 0);
+    solid('cranes', boom, '#d9a21b', foot[0], GROUND + 13, foot[1], turn);
+    const tip = at(2 + Math.cos(.75) * 34, 0);
+    block('cranes', '#2b2f31', .15, 24, .15, tip[0], GROUND + 12, tip[1]);
+    block('cranes', '#b03a2e', 1.2, 1.6, 1.2, tip[0], GROUND + 10.6, tip[1]);
+  };
+  crane(100, 648, Math.PI + .08);
+  crane(372, 345, -1.9);
+
+  // A small ship lies at the mole, where one was moored in the 2024 satellite image.
+  const hull = (w, l) => new THREE.Shape([[-l / 2, -w / 2], [l * .3, -w / 2], [l / 2, 0], [l * .3, w / 2], [-l / 2, w / 2]].map(p => new THREE.Vector2(...p)));
+  const layer = (w, l, h, color, y, x = 0) => solid('port-objects',
+    new THREE.ExtrudeGeometry(hull(w, l), { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2), color, 27 + x, y, 295.5);
+  layer(9.6, 46, 1, '#8e2f27', -.4);
+  layer(10, 47, 3.6, '#24435c', .6);
+  layer(9.4, 45.5, .3, '#b9b3a4', 4.2);
+  block('port-objects', '#f2f1ec', 11, 5.4, 7.6, 12, 4.4, 295.5);
+  block('port-objects', '#f2f1ec', 6, 2.6, 8.6, 13, 9.8, 295.5);
+  block('port-objects', '#38505c', 6.1, 1, 8.2, 13, 10.8, 295.5);
+  block('port-objects', '#c8862c', 2.4, 3, 2.4, 9, 12.4, 295.5);
+  block('port-objects', '#8d6a4a', 18, 1.2, 6.4, 29, 4.4, 295.5);
+
+  // Pasarela: the real footbridge over the avenue.
+  block('footbridge', '#b8b4a9', 2.6, .5, 32, 35, GROUND + 5.6, 813);
+  for (const side of [-1.25, 1.25]) block('footbridge', '#5b7f8c', .1, 1.1, 32, 35 + side, GROUND + 6.1, 813);
+  for (const z of [798.5, 827.5]) {
+    block('footbridge', '#a5a196', 1, 6, 1, 35, GROUND - .2, z);
+    for (let k = 0; k < 14; k++) block('footbridge', '#b8b4a9', .95, .4 * (k + 1), 2.2, 21 + k * .93, GROUND, z);
+  }
+
+  for (const [name, part] of Object.entries(solids)) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(part.pos, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(part.col, 3));
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 }));
     m.name = name;
     m.castShadow = m.receiveShadow = true;
     map.add(m);
@@ -548,10 +709,10 @@ renderer.shadowMap.needsUpdate = true;
 const EYE = 1.8;                      // closest the camera gets to the ground
 const focus = controls.target;
 
-// Roof heights on a 2 m grid, so the camera passes over houses and not through them.
+// Roof heights on a 2 m grid, so the camera passes over houses and cargo, not through them.
 const ROOF_N = SIZE / 2, ROOFS = new Float32Array(ROOF_N * ROOF_N);
 {
-  const geo = ['tile-roofs', 'flat-roofs'].map(n => map.getObjectByName(n).geometry.attributes.position);
+  const geo = ['tile-roofs', 'flat-roofs', 'port-objects'].map(n => map.getObjectByName(n).geometry.attributes.position);
   for (const p of geo) for (let k = 0; k < p.count; k += 3) {
     const xs = [0, 1, 2].map(i => p.getX(k + i)), zs = [0, 1, 2].map(i => p.getZ(k + i));
     const y = Math.max(p.getY(k), p.getY(k + 1), p.getY(k + 2));
@@ -692,7 +853,7 @@ renderer.setAnimationLoop(ms => {
 });
 </script>
 
-<!-- Old town data, in map metres. Building outlines and street lines: Overture Maps 2026-12-16 (ODbL). -->
+<!-- Old town, avenue and port data, in map metres. Building outlines and street lines: Overture Maps 2026-12-16 (ODbL). -->
 <script>
 const TOWN = [[350,735],[440,705],[500,640],[540,600],[590,585],[640,575],[700,600],[755,612],[800,605],[850,580],[895,570],[905,535],[925,530],[915,445],[905,440],[868,385],[868,325],[851,319],[743,298],[709,282],[705,286],[699,286],[695,282],[695,276],[674,270],[653,267],[612,269],[590,275],[568,283],[549,293],[521,311],[497,332],[468,380],[449,439],[431,485],[391,574],[371,640],[350,689],[332,718]];
 const PLAZA = [[469.5,394.2],[459.7,429.8],[500.1,436.6],[508.8,417.8]];
@@ -1473,6 +1634,136 @@ const BUILDINGS = [
 ["",1,2,0,[451.0,622.8,453.3,617.4,455.0,618.2,452.7,623.6]],
 ["",0,2,0,[822.1,351.7,822.4,348.8,825.9,349.3,825.6,352.1]]
 ];
+
+// Avenida Soublette centre lines, its slip roads and pavement, then the port.
+const AVENUE = [
+[1000.0,321.8,956.7,316.0,935.3,312.9,921.3,310.6,909.9,308.4,901.0,306.4,887.4,302.1,868.9,295.5,845.6,286.8,763.5,254.8,755.7,251.8,748.9,249.4,743.1,247.5,738.4,246.3,730.6,244.7,716.6,241.6,711.4,240.6,706.2,239.8,700.8,239.2,695.3,238.8,689.3,238.6,675.7,238.6,668.3,238.8,661.3,239.3,655.0,239.8,649.2,240.5,638.7,242.3,627.8,244.4,622.3,245.5,616.4,246.9,610.3,248.5,603.8,250.5,597.1,252.7,589.1,255.6,580.0,259.3,569.8,263.6,558.3,268.7,547.8,273.7,538.3,278.9,529.7,284.1,522.1,289.3,514.8,294.6,507.8,300.0,501.1,305.5,494.7,311.1,488.7,317.1,483.1,323.5,477.9,330.2,473.1,337.4,468.7,344.5,464.7,351.4,461.1,358.1,457.9,364.7,453.2,376.1,446.9,392.3,438.9,413.2,429.5,439.0,419.3,464.6,408.6,490.0,397.2,515.3,385.1,540.3,375.0,562.7,366.8,582.5,360.5,599.6,356.1,614.1,351.7,627.2,347.3,639.0,342.9,649.5,338.5,658.6,334.0,667.4,329.5,675.9,324.9,684.1,320.3,692.0,314.6,700.5,307.7,709.7,299.8,719.6,290.6,730.2,281.1,739.4,271.0,747.2,260.5,753.7,249.5,758.8,237.5,763.5,224.6,767.9,210.6,772.0,195.7,775.6,175.8,779.7,151.1,784.2,121.4,789.2,86.8,794.5,58.7,798.7,37.1,801.8,19.7,804.0,0.0,805.8],
+[0.0,820.7,46.1,816.8,72.7,813.9,95.2,810.9,118.6,807.3,143.1,803.0,166.2,798.4,187.7,793.6,207.9,788.4,226.5,783.0,242.8,777.4,256.6,771.8,267.9,766.1,276.8,760.3,285.2,754.3,293.1,748.1,300.4,741.7,307.3,735.1,314.1,727.6,320.7,719.4,327.2,710.4,333.6,700.5,339.6,690.1,345.3,679.0,350.6,667.3,355.6,655.1,360.7,641.8,365.7,627.4,370.8,612.1,375.8,595.7,382.1,577.9,389.7,558.5,398.4,537.7,416.9,495.8,424.1,478.9,429.9,464.8,434.3,453.5,438.8,441.3,443.4,428.1,448.2,414.0,453.0,399.0,458.5,384.7,464.7,371.0,471.6,357.9,479.1,345.5,486.4,334.8,493.4,325.8,500.1,318.6,506.6,313.1,513.2,307.9,520.0,302.8,526.9,297.9,533.9,293.2,540.5,289.0,546.6,285.3,552.3,282.2,557.4,279.5,568.1,274.5,573.6,272.3,579.1,270.1,584.7,268.1,590.3,266.3,596.0,264.7,601.7,263.2,607.4,262.0,613.2,261.0,619.0,260.3,630.5,259.5,635.9,259.2,645.9,258.9,653.1,258.9,657.0,259.1,669.7,260.9,674.6,262.0,680.3,263.4,686.7,265.2,694.0,267.3,700.8,269.6,707.2,272.0,713.2,274.6,724.0,279.8,738.3,287.1,742.9,289.2,747.7,290.9,752.5,292.3,765.8,295.0,791.9,300.0,861.0,312.8,876.1,315.2,896.5,318.3,1000.0,332.6]
+];
+const AVENUE_LINKS = [
+[765.1,294.9,769.8,293.5,772.4,292.5,774.3,291.6,776.2,290.5,778.0,289.3,779.6,288.0,781.1,286.5,782.4,285.0,783.4,283.4,784.2,281.6,784.7,279.6,784.9,277.5,784.5,273.1,784.2,271.3,783.5,268.3,782.7,266.8,781.6,265.3,779.5,263.2,775.2,259.3],
+[704.9,270.6,702.1,278.4],
+[729.1,244.5,721.5,249.5,717.7,252.2,715.1,254.2,713.0,256.2,711.4,258.2,709.9,260.2,708.5,262.4,707.1,265.2,704.9,270.6],
+[744.0,247.3,736.6,250.3,731.8,252.6,730.5,253.5,729.3,254.4,728.2,255.6,726.4,258.2,725.7,259.6,724.7,262.8,724.5,264.5,724.4,266.4,724.4,268.3,725.0,272.3,726.0,276.8,727.1,281.2]
+];
+const PORT_ROADS = [
+[6,[124.2,230.7,124.4,271.5,0.0,270.6]],
+[6,[0.0,791.3,4.6,791.3,112.9,770.5,188.6,744.8,206.7,729.9,235.6,683.1,304.5,550.1,361.2,464.4,419.8,360.8,435.2,356.9,457.1,299.5,447.4,269.6,443.4,266.1]],
+[6,[42.8,465.0,361.2,464.4]],
+[6,[564.7,265.8,545.7,250.3,528.6,242.7,447.9,247.1,443.4,266.1]],
+[6,[443.4,266.1,417.1,245.6,391.2,236.4,367.3,230.2,0.0,230.9]],
+[6,[112.9,770.5,112.8,751.6,126.9,750.3,146.8,743.8,161.4,732.0,172.1,715.0,175.6,695.8]],
+[6,[0.0,644.3,222.1,628.4]]
+];
+const PAVEMENTS = [
+[2.6,[0.0,799.6,20.9,799.2,47.4,797.7,169.0,777.8,217.6,767.8,233.9,762.9,261.7,748.6,289.4,726.9,311.0,702.6,328.6,675.5,336.4,655.8,345.7,627.1,358.2,579.9,367.1,556.5,374.4,544.7,410.4,476.5,413.7,458.5,428.1,421.2]],
+[2.6,[0.0,834.8,26.0,834.1,25.3,829.5]]
+];
+const PORT_WALLS = [
+[657.2,233.7,651.4,231.3,639.8,201.8,638.4,198.1],
+[639.8,201.8,612.7,228.5,577.3,225.5,578.1,216.9,609.9,205.0]
+];
+const PORT = [[570.0,208.0],[480.0,220.0],[365.0,212.0],[270.0,225.0],[150.0,218.0],[80.0,222.0],[0.0,212.0],[0.0,286.0],[150.0,292.0],[383.0,292.0],[372.0,315.0],[358.0,340.0],[340.0,380.0],[335.0,410.0],[325.0,427.0],[4.0,427.0],[4.0,441.0],[32.0,445.0],[30.0,488.0],[4.0,490.0],[4.0,503.0],[272.0,503.0],[228.0,595.0],[205.0,624.0],[0.0,640.0],[0.0,800.8],[34.4,797.6],[172.3,776.2],[231.4,761.7],[273.9,742.0],[309.3,700.9],[327.4,669.9],[344.8,633.9],[362.4,576.1],[410.6,475.7],[448.7,372.4],[461.7,345.4],[481.2,316.3],[507.9,293.0],[539.1,271.7],[584.9,251.5],[612.4,242.4],[635.4,237.7],[657.0,234.2],[638.0,198.0],[638.0,182.4],[625.0,190.0]];
+// Same format as BUILDINGS; kind 2 is a metal shed, with its roof colour last.
+const PORT_BUILDINGS = [
+["",2,1,0,[349.6,554.2,256.0,728.1,225.2,711.7,318.7,537.8],"#e6e9ea"],
+["",2,1,0,[43.5,439.1,120.0,439.7,120.0,459.2,43.3,458.6],"#8b8f90"],
+["",2,1,0,[298.9,460.5,120.0,459.2,120.0,439.7,299.0,441.1],"#a8382c"],
+["",2,1,0,[301.1,487.2,43.0,485.2,42.9,469.0,301.4,468.8],"#6d7174"],
+["",0,1,0,[520.8,252.3,520.8,271.2,489.3,271.2,489.4,249.4,497.7,249.4,497.7,252.3]],
+["",2,1,0,[427.3,376.0,438.1,379.2,431.7,400.3,420.9,397.1],"#b9bdbb"],
+["",2,1,0,[585.4,239.3,586.6,229.2,606.5,231.5,605.4,241.6],"#b9bdbb"],
+["",0,1,0,[461.3,340.9,453.0,359.1,445.0,355.5,453.4,337.3]],
+["",0,1,0,[342.6,603.8,349.1,605.5,343.1,628.8,336.5,627.2]],
+["",0,1,0,[425.8,335.4,439.5,342.9,434.9,351.1,421.2,343.6]],
+["",0,1,0,[547.4,248.3,552.4,225.8,557.9,227.0,552.9,249.4]],
+["",0,1,0,[292.7,720.5,281.8,731.9,276.8,727.2,287.7,715.8]],
+["",0,1,0,[62.5,703.4,63.3,710.6,57.3,711.2,57.6,713.4,51.6,714.0,50.7,704.5]],
+["",0,1,0,[420.3,306.8,422.6,307.1,422.8,305.4,431.1,306.5,429.8,315.6,419.3,314.2]],
+["",0,1,0,[294.9,704.5,301.3,710.7,293.8,718.2,287.5,711.9]],
+["",0,1,0,[367.7,526.2,373.4,529.0,366.9,541.8,361.3,539.0]],
+["",0,1,0,[328.3,640.4,336.6,643.2,333.3,652.8,325.0,650.0]],
+["",0,1,0,[332.3,628.2,340.1,630.3,337.2,640.7,329.4,638.6]],
+["",0,1,0,[333.2,519.7,338.9,523.3,332.4,533.7,326.7,530.1]],
+["",0,1,0,[304.9,680.8,310.5,684.8,303.6,694.2,298.1,690.1]],
+["",0,1,0,[412.3,407.4,418.4,409.3,414.8,420.2,408.8,418.3]],
+["",0,1,0,[389.2,483.0,392.7,484.1,387.1,501.3,383.5,500.2]],
+["",0,1,0,[363.3,488.4,369.3,479.7,374.5,483.3,368.5,491.9]],
+["",0,1,0,[404.9,429.9,408.1,419.4,413.2,420.9,410.0,431.5]],
+["",0,1,0,[396.0,472.9,401.7,474.0,399.8,483.9,394.1,482.9]],
+["",0,1,0,[347.2,592.5,352.6,594.2,349.6,604.0,344.2,602.3]],
+["",0,1,0,[350.9,581.3,356.3,582.9,353.3,592.6,347.9,590.9]],
+["",0,1,0,[400.3,300.9,404.3,303.1,398.6,313.4,394.6,311.2]],
+["",0,1,0,[354.8,568.9,359.6,570.4,356.3,580.6,351.5,579.1]],
+["",0,1,0,[398.2,459.0,402.9,459.6,401.3,470.7,396.6,470.0]],
+["",0,1,0,[568.0,238.6,567.1,237.0,571.0,234.8,570.1,233.2,572.2,232.0,571.6,230.8,577.5,227.7,579.9,232.2]],
+["",0,1,0,[522.9,252.1,522.9,246.3,529.2,246.3,529.2,247.6,532.2,247.6,532.2,252.0]],
+["",0,1,0,[311.8,655.8,315.5,657.4,310.9,668.0,307.2,666.5]],
+["",0,1,0,[375.8,508.4,379.5,510.1,374.7,520.4,371.1,518.8]],
+["",0,1,0,[404.2,417.9,408.0,419.0,404.7,430.0,400.9,428.9]],
+["",0,1,0,[317.1,658.2,320.6,659.7,316.0,670.5,312.5,669.0]],
+["",0,1,0,[359.4,557.2,363.3,558.6,359.5,568.5,355.7,567.1]],
+["",0,1,0,[351.1,503.0,354.4,505.2,348.2,514.2,344.9,511.9]],
+["",0,1,0,[399.3,437.4,406.5,439.4,405.1,444.7,397.9,442.8]],
+["",0,1,0,[418.6,280.7,418.3,287.0,412.1,286.7,412.3,280.4]],
+["",0,1,0,[380.1,448.2,383.0,450.1,376.6,459.3,373.7,457.3]],
+["",0,1,0,[347.4,499.9,350.0,501.8,343.0,511.3,340.5,509.4]],
+["",0,1,0,[359.3,485.3,366.0,476.1,368.6,477.9,361.9,487.1]],
+["",0,1,0,[407.8,406.2,411.0,407.2,408.0,417.4,404.8,416.5]],
+["",0,1,0,[401.6,450.3,406.5,451.5,405.1,457.7,400.1,456.5]],
+["",0,1,0,[420.3,299.4,427.9,301.0,427.0,305.1,419.4,303.4]],
+["",0,1,0,[369.1,542.3,371.5,543.4,366.3,554.2,363.9,553.0]],
+["",0,1,0,[374.4,531.9,377.2,533.3,372.7,542.2,369.9,540.9]],
+["",0,1,0,[380.2,521.7,382.8,523.0,377.8,532.2,375.3,530.9]],
+["",0,1,0,[323.7,527.9,329.8,518.4,332.0,519.8,326.0,529.3]],
+["",0,1,0,[386.2,510.6,388.9,511.9,384.5,520.9,381.8,519.7]],
+["",0,1,0,[386.8,502.2,391.6,504.3,389.2,509.4,384.5,507.3]],
+["",0,1,0,[332.6,534.2,339.1,524.1,341.0,525.4,334.5,535.5]],
+["",0,1,0,[410.8,294.8,416.6,298.4,414.4,301.9,408.6,298.3]],
+["",0,1,0,[425.4,281.8,424.9,287.0,419.7,286.5,420.3,281.3]],
+["",0,1,0,[406.7,432.6,411.2,433.9,409.7,439.2,405.2,438.0]],
+["",0,1,0,[348.8,514.4,355.1,505.8,357.0,507.2,350.8,515.8]],
+["",0,1,0,[301.6,694.3,305.6,698.0,302.4,701.3,298.4,697.6]],
+["",0,1,0,[500.3,223.7,500.3,221.7,507.4,222.4,507.4,221.6,513.2,221.7,513.2,223.8]],
+["",0,1,0,[466.7,326.8,464.8,331.3,460.3,329.4,462.2,324.9]],
+["",0,1,0,[401.0,431.3,405.4,432.5,404.1,437.5,399.7,436.3]],
+["",0,1,0,[368.1,518.0,376.4,522.4,375.2,524.6,367.0,520.1]],
+["",0,1,0,[424.0,404.1,423.2,409.5,419.4,409.0,420.1,403.5]],
+["",0,1,0,[523.5,256.8,523.4,253.0,528.3,252.8,528.4,256.6]],
+["",0,1,0,[431.9,283.0,431.7,286.7,427.4,286.5,427.6,282.7]],
+["",0,1,0,[370.1,512.1,372.6,513.2,370.3,518.4,367.8,517.2]],
+["",0,1,0,[257.3,600.1,253.5,599.2,249.4,616.3,238.1,613.6,243.6,590.3,258.8,593.9]],
+["",2,1,0,[288.5,515.6,293.8,504.2,310.2,511.8,304.9,523.1],"#b9bdbb"],
+["",0,1,0,[11.8,744.7,24.5,744.2,24.6,746.3,36.1,745.9,36.3,752.6,27.1,752.9,27.1,754.0,12.2,754.6]],
+["",0,1,0,[293.3,531.5,288.8,543.3,276.1,538.5,280.7,526.7]],
+["",0,1,0,[621.0,204.5,618.3,191.3,631.1,188.7,632.7,196.5,626.4,197.8,627.5,203.2]],
+["",0,1,0,[34.0,759.2,34.5,769.1,23.2,769.7,22.7,759.8]],
+["",0,1,0,[49.9,775.6,49.6,768.2,60.7,767.8,61.0,775.2]],
+["",0,1,0,[395.1,295.2,400.0,283.7,406.0,286.2,401.1,297.7]],
+["",0,1,0,[31.9,706.6,32.2,712.5,19.7,713.0,19.5,707.1]],
+["",0,1,0,[212.9,761.1,224.0,757.0,226.0,762.1,214.9,766.2]],
+["",0,1,0,[267.7,739.1,264.8,734.9,274.4,728.2,277.3,732.3]],
+["",0,1,0,[469.6,327.5,465.8,325.5,472.0,313.6,475.8,315.5]],
+["",0,1,0,[165.0,234.9,173.0,234.6,173.3,241.8,165.2,242.1]],
+["",0,1,0,[41.5,758.8,41.8,769.3,36.5,769.5,36.2,759.0]],
+["",0,1,0,[469.2,264.4,469.3,275.8,464.6,275.9,464.5,264.5]],
+["",0,1,0,[479.7,311.3,476.8,304.0,482.7,301.7,485.6,309.0]],
+["",0,1,0,[512.0,236.9,512.1,231.0,520.3,231.1,520.2,237.1]],
+["",0,1,0,[481.3,230.2,481.2,226.3,493.1,226.1,493.2,230.0]],
+["",0,1,0,[276.2,727.2,273.8,724.7,282.0,716.7,284.4,719.1]],
+["",0,1,0,[550.2,231.1,549.4,236.8,542.8,235.8,543.6,230.1]],
+["",0,1,0,[468.4,313.8,457.7,309.2,459.0,306.3,469.6,310.9]],
+["",0,1,0,[476.8,304.0,474.8,298.8,480.7,296.5,482.7,301.7]],
+["",0,1,0,[187.3,266.2,195.2,265.9,195.3,270.3,187.4,270.5]],
+["",0,1,0,[3.1,263.2,3.0,260.2,14.2,259.9,14.3,262.9]],
+["",0,1,0,[484.4,305.9,482.7,301.7,489.1,299.1,490.8,303.4]],
+["",0,1,0,[258.5,736.3,265.9,727.1,267.9,728.7,260.5,737.9]],
+["",0,1,0,[475.3,315.2,470.6,313.7,471.9,309.6,476.6,311.1]],
+["",0,1,0,[456.2,250.2,456.1,247.1,462.5,246.9,462.5,250.0]],
+["",0,1,0,[418.6,434.7,414.3,433.5,415.4,429.3,419.8,430.5]],
+["",0,1,0,[422.8,295.6,422.5,291.3,426.7,291.1,427.0,295.4]]
+];
+
 </script>
 
 <!-- Three.js r188 + OrbitControls (MIT, https://threejs.org), embedded so the file works offline. -->
