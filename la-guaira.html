@@ -422,7 +422,7 @@ function strips(segments) {
   } };
 }
 const AVENUE_STRIPS = strips(AVENUE.flatMap(l => { const out = []; for (let k = 0; k + 3 < l.length; k += 2) out.push(l.slice(k, k + 4)); return out; }));
-const avenueDistance = (x, z) => AVENUE_STRIPS.distance(x, z);
+const avenueDistance = (x, z) => AVENUE_STRIPS.distance(x, z, 120);   // farther than that makes no difference
 const COAST_STRIPS = strips(COAST.map((p, k) => [...p, ...COAST[(k + 1) % COAST.length]]));
 const coastDistance = (x, z, most) => COAST_STRIPS.distance(x, z, most);
 function onLand(x, z) {
@@ -2040,6 +2040,7 @@ await progress();
   }
 }
 renderer.shadowMap.autoUpdate = false;               // redrawn only when the view has moved on
+let shadowDue = true;
 const SHADE = { x: 0, z: 0, half: 0 };
 function followShadows() {
   const away = camera.position.distanceTo(focus), half = clamp(away * .95, 420, 3600), ahead = Math.min(half * .45, away * .5);
@@ -2056,7 +2057,7 @@ function aimSun() {
   sun.target.position.set(SHADE.x, 0, SHADE.z);
   sun.position.copy((current || MOODS[0]).dir).multiplyScalar(4400).add(sun.target.position);
   sun.target.updateMatrixWorld();
-  renderer.shadowMap.needsUpdate = true;
+  shadowDue = true;
 }
 
 /* ---------- day, sunset and night ---------- */
@@ -2313,6 +2314,7 @@ let crownLeaf, crownNear, crownFar;
   }
   const lush = new THREE.Color('#3f5f2d'), scrub = new THREE.Color('#74794a');
   for (const { x: mx, z: mz, list } of blocks.values()) {
+    list.sort((p, q) => hash(p[0], p[2]) - hash(q[0], q[2]));          // in no order, so that drawing only the first few thins the wood evenly
     const mesh = plant('hill-trees', crownFar, list, ([x, y, z, size, g], k) => {
       o.position.set(x, y + size * .5, z); o.rotation.y = hash(x, k) * 6.3; o.scale.set(size, size * (.85 + .4 * hash(k, 5)), size);
       c.copy(scrub).lerp(lush, smooth(.2, .65, g + (hash(k, 9) - .5) * .4)).multiplyScalar(.72 + .5 * hash(z, 10));
@@ -2324,7 +2326,7 @@ let crownLeaf, crownNear, crownFar;
 const NEAR_WOODS = SMALL ? 200 : 320;
 function detailWoods() {
   const p = camera.position;
-  for (const [mesh, x, z, y] of WOODS) { const d = Math.hypot(p.x - x, p.y - y, p.z - z); mesh.geometry = d < NEAR_WOODS * .45 ? crownLeaf : d < NEAR_WOODS ? crownNear : crownFar; }
+  for (const [mesh, x, z, y] of WOODS) { const d = Math.hypot(p.x - x, p.y - y, p.z - z); mesh.geometry = d < NEAR_WOODS * .45 ? crownLeaf : d < NEAR_WOODS ? crownNear : crownFar; mesh.count = Math.ceil(mesh.instanceMatrix.count * (d < 700 ? 1 : [1, .7, .5, .4, .3][level])); }
 }
 await progress();
 /* ---------- the wider coast: ground, sea, buildings and planting ---------- */
@@ -2344,7 +2346,7 @@ const WAYS = Array.from({ length: NX * NZ }, () => []), PATCHES = Array.from({ l
 const PAVE = 1 / .56;                  // the mottled earth texture darkens by this much on average; laid surfaces keep their own colour
 const TOWNISH = ['#a5a19a', '#b7b1a5', '#98948c', '#a9adab', '#8d7160', '#bdb6a6'], CLAYISH = ['#b9593a', '#a94f34', '#c2653f', '#b05c43'];
 // Paints the ground of a rectangle [x0, z0, x1, z1] at `s` pixels per metre: used for the distant sheets and the sharp tiles nearby.
-function paintGround(g, base, x0, z0, x1, z1, s, tiles) {
+function* paintGround(g, base, x0, z0, x1, z1, s, tiles) {   // pauses between strokes, so that drawing never blocks the page
   const fine = s > 1, put = f => { for (let k = 0; k < f.length; k += 2) k ? g.lineTo(f[k], f[k + 1]) : g.moveTo(f[k], f[k + 1]); };
   const path = (f, from = 0) => { g.beginPath(); for (let k = from; k < f.length; k += 2) k > from ? g.lineTo(f[k], f[k + 1]) : g.moveTo(f[k], f[k + 1]); };
   const seen = pick => { const out = new Set(); for (const t of tiles) for (const q of pick[t]) out.add(q); return [...out]; };
@@ -2354,9 +2356,12 @@ function paintGround(g, base, x0, z0, x1, z1, s, tiles) {
   g.setTransform(s, 0, 0, s, -x0 * s, -z0 * s);
   g.lineJoin = g.lineCap = 'round';
   // Trodden ground around the houses.
-  g.beginPath();
-  for (const t of tiles) eachHouse(t, (kind, floors, inset, f) => { put(f); g.closePath(); });
-  for (const w of [26, 16, 8]) { g.lineWidth = w; g.strokeStyle = 'rgba(178,167,146,.3)'; g.stroke(); }
+  for (const t of tiles) {             // one path per tile: a single one for the whole coast takes seconds to stroke
+    if (!HOUSES[t]) continue;
+    g.beginPath(); eachHouse(t, (kind, floors, inset, f) => { put(f); g.closePath(); });
+    for (const w of [26, 16, 8]) { g.lineWidth = w; g.strokeStyle = 'rgba(178,167,146,.3)'; g.stroke(); if (fine) yield; }
+    yield;
+  }
   const FILL = { beach: '#e6d6ad', grass: '#8a9c62', golf: '#6f9450', yard: '#a09c8f', cemetery: '#a9aa92', bare: '#b39c78', plaza: '#cbbfa8', apron: '#bab6aa', parking: '#86857f', rock: '#8f8b82', pitch0: '#3f8a4a', pitch1: '#2f6f9a', pitch2: '#b0603f', field: '#7f9a52', pool: '#3fb0cc' };
   const ORDER = ['yard', 'bare', 'golf', 'grass', 'cemetery', 'beach', 'rock', 'apron', 'plaza', 'parking', 'field', 'pitch0', 'pitch1', 'pitch2', 'pool'];
   const patches = seen(PATCHES).sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]));
@@ -2378,10 +2383,12 @@ function paintGround(g, base, x0, z0, x1, z1, s, tiles) {
     if (kind === 'parking' && fine) { g.save(); g.clip(); g.lineWidth = .3; g.strokeStyle = 'rgba(240,240,232,.5)'; for (let x = Math.ceil(x0 / 2.8) * 2.8; x < x1; x += 2.8) { g.beginPath(); g.moveTo(x, z0); g.lineTo(x, z1); g.stroke(); } g.restore(); }
     if (kind === 'apron' && fine) { g.save(); g.clip(); g.lineWidth = .5; g.strokeStyle = 'rgba(120,116,106,.5)'; for (let q = -8000; q < -3000; q += 15) { g.beginPath(); g.moveTo(q, z0); g.lineTo(q, z1); g.stroke(); } for (let q = Math.ceil(z0 / 15) * 15; q < z1; q += 15) { g.beginPath(); g.moveTo(x0, q); g.lineTo(x1, q); g.stroke(); } g.restore(); }
   }
+  yield;
   for (const f of STRIP.rivers) { path(f); g.lineWidth = 11; g.strokeStyle = '#a7a294'; g.stroke(); g.lineWidth = 6; g.strokeStyle = '#7e7c6d'; g.stroke(); }
   const ways = seen(WAYS).sort((a, b) => a[0] - b[0]), least = .9 / s;
   g.lineCap = 'round';
   if (s > .5) for (const r of ways) if (r[0] > 1) { path(r, 3); g.lineWidth = r[1] + (r[0] > 2 ? 4 : 2.6); g.strokeStyle = '#b7b2a6'; g.stroke(); }   // pavements
+  yield;
   const TAR = ['#a89f8e', '#7b7770', '#6c6a65', '#5b5b59', '#4d4f52'];
   for (const r of ways) { path(r, 3); g.lineWidth = Math.max(least, r[1]); g.strokeStyle = TAR[r[0]]; g.stroke(); }
   if (fine) for (const r of ways) if (r[0] > 1) {                     // lane markings
@@ -2389,6 +2396,7 @@ function paintGround(g, base, x0, z0, x1, z1, s, tiles) {
     g.strokeStyle = r[2] ? '#efede4' : '#dcb64a'; if (r[2] || r[0] === 2) g.setLineDash([3, 5]);
     g.stroke(); g.setLineDash([]);
   }
+  yield;
   g.lineCap = 'butt';
   // Airfield.
   for (const f of STRIP.taxi) { path(f); g.lineWidth = 24; g.strokeStyle = '#6a6a67'; g.stroke(); }
@@ -2407,9 +2415,10 @@ function paintGround(g, base, x0, z0, x1, z1, s, tiles) {
     }
   }
   // Roof tops, so far-off neighbourhoods read as built even before their houses load.
-  for (const t of tiles) eachHouse(t, (kind, floors, inset, f, n) => {
-    path(f); g.closePath(); g.fillStyle = kind === 1 ? CLAYISH[n % 4] : kind === 2 ? '#c9ccca' : TOWNISH[n % 6]; g.fill();
-  });
+  for (const t of tiles) {
+    eachHouse(t, (kind, floors, inset, f, n) => { path(f); g.closePath(); g.fillStyle = kind === 1 ? CLAYISH[n % 4] : kind === 2 ? '#c9ccca' : TOWNISH[n % 6]; g.fill(); });
+    yield;
+  }
 }
 // The satellite's greens and browns, one pixel per 16 m, in the same palette as the old map's hills.
 const BASE_GROUND = (() => {
@@ -2453,13 +2462,16 @@ const canvasTexture = canvas => {
   t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = SMALL ? 4 : 8;
   return t;
 };
-const SHEET = 14 * TILE, sheets = [0, 1, 2].map(k => {   // the whole coast at 4 m (phones: 8 m) per pixel
+let pause = performance.now();
+const breathe = async () => { if (performance.now() - pause > 40) { await new Promise(done => setTimeout(done)); pause = performance.now(); } };   // while loading: hands control back to the browser now and then
+const SHEET = 14 * TILE, sheets = [];
+for (const k of [0, 1, 2]) {           // the whole coast at 4 m (phones: 8 m) per pixel
   const s = SMALL ? .125 : .25, cv = document.createElement('canvas'), x0 = BX0 + k * SHEET, list = [];
   cv.width = SHEET * s; cv.height = NZ * TILE * s;
   for (let j = 0; j < NZ; j++) for (let i = k * 14; i < k * 14 + 14; i++) list.push(j * NX + i);
-  paintGround(cv.getContext('2d'), BASE_GROUND, x0, BZ0, x0 + SHEET, BZ1, s, list);
-  return landMaterial(canvasTexture(cv));
-});
+  for (const _ of paintGround(cv.getContext('2d', { willReadFrequently: true }), BASE_GROUND, x0, BZ0, x0 + SHEET, BZ1, s, list)) await breathe();
+  sheets.push(landMaterial(canvasTexture(cv)));
+}
 await progress();
 
 /* ground meshes */
@@ -2653,7 +2665,7 @@ function houseTop(kind, floors, f) {
   const storey = kind === 2 ? 6 : kind === 4 ? 2.8 : kind === 1 ? 3.3 : floors > 4 ? 3 : 3.1;
   return [Math.max((sum * 2 / f.length + high) / 2 + floors * storey, high + 2.6), low, storey];
 }
-function houseMesh(t) {
+function houseMesh(t, plain = false) { // plain: for the distance, one face per wall and simpler roofs
   let V = 4096, pos = new Float32Array(V * 3), nor = new Int8Array(V * 4), st = new Uint16Array(V * 2), paint = new Uint8Array(V * 4), v = 0, idx = [];
   const mx = BX0 + (t % NX + .5) * TILE, mz = BZ0 + (Math.floor(t / NX) + .5) * TILE;
   const grow = need => {
@@ -2706,6 +2718,7 @@ function houseMesh(t) {
       if (l < .05) continue;
       const nx = (f[b + 1] - f[a + 1]) / l * turn, nz = -(f[b] - f[a]) / l * turn, bays = Math.round(l / wide), p = turn > 0 ? a : b, q = turn > 0 ? b : a;
       const one = (y0, y1, rows, layer, dim) => wall(f[p], f[p + 1], f[q], f[q + 1], y0, y1, nx, nz, bays || .02, bays ? rows : .5, c, bays ? layer : LAYER.plain, dim);
+      if (plain) { wall(f[p], f[p + 1], f[q], f[q + 1], Math.min(foot, low - 1), eave, nx, nz, bays || .02, bays ? floors : .5, c, bays ? up : LAYER.plain); continue; }
       if (kind === 2 || glass) one(foot, eave, glass ? floors : 1, up, .9);
       else { one(foot, foot + storey, 1, street, .82); if (floors > 1) one(foot + storey, eave, floors - 1, up); }
       if (foot > low - .4) wall(f[p], f[p + 1], f[q], f[q + 1], low - 3, foot, nx, nz, .5, .5, c, LAYER.plain, .72);
@@ -2722,7 +2735,7 @@ function houseMesh(t) {
         const s = v; for (const e of [p, q, r]) vert(e[0], e[1], e[2], nx, 0, nz, .5, .5, c, LAYER.plain);
         turn > 0 ? idx.push(s, s + 2, s + 1) : idx.push(s, s + 1, s + 2);
       }
-    } else if (kind === 1 && inset > .3) {
+    } else if (kind === 1 && inset > .3 && !plain) {
       const inner = [], d = inset * turn;
       for (let k = 0; k < n; k++) {                                   // the outline moved inwards by `inset`
         const a = (k + n - 1) % n * 2, b = k * 2, e = (k + 1) % n * 2, l1 = Math.hypot(f[b] - f[a], f[b + 1] - f[a + 1]) || 1, l2 = Math.hypot(f[e] - f[b], f[e + 1] - f[b + 1]) || 1;
@@ -2762,8 +2775,8 @@ function standing(t) {                 // { roofs: heights above the sea, roads:
       let hit = false, near = 9;
       for (let k = 0, m = f.length - 2; k < f.length; m = k, k += 2) {
         if (f[k + 1] > z !== f[m + 1] > z && x < (f[m] - f[k]) * (z - f[k + 1]) / (f[m + 1] - f[k + 1]) + f[k]) hit = !hit;
-        near = Math.min(near, segmentDistance(f[k], f[k + 1], f[m], f[m + 1], x, z));
       }
+      if (!hit) for (let k = 0, m = f.length - 2; k < f.length && near >= 1; m = k, k += 2) near = segmentDistance(f[k], f[k + 1], f[m], f[m + 1], x, z);
       if (hit || near < 1) roofs[j * n + i] = Math.max(roofs[j * n + i], top);
     }
   };
@@ -2794,6 +2807,7 @@ function roofTop(x, z) {               // highest roof over a point, 0 if none
   return standing(t).roofs[Math.floor((z - BZ0) % TILE / 2) * (TILE / 2) + Math.floor((x - BX0) % TILE / 2)];
 }
 const OLD_WAYS = strips([...STREETS, ...EAST_STREETS, ...PORT_ROADS].flatMap(([, f]) => { const out = []; for (let k = 0; k + 3 < f.length; k += 2) out.push(f.slice(k, k + 4)); return out; }));
+for (let t = 0; t < NX * NZ; t++) if (WAYS[t].some(r => r[0] > 2) || PATCHES[t].some(p => p[0] === 'beach')) { standing(t); await breathe(); }   // needed below, worked out a little at a time
 function openGround(x, z, r) {         // no house, road or water within r
   if (x > -r && x < X1 + r && z > Z0 - r && z < Z1 + r) {
     if (OLD_WAYS.distance(x, z, r + 5) < r + 3.4 || avenueDistance(x, z) < r + 4.8 || !isLand(x, z) || coastDistance(x, z, r + 2) < r) return false;
@@ -3388,14 +3402,46 @@ await progress();
 }
 
 /* ---------- loading by distance ---------- */
-const FARTHEST = SMALL ? 4200 : 60000, CLOSE = SMALL ? 850 : 1250, SHARP = SMALL ? 700 : 1050, CLUMPS = SMALL ? 0 : 4200;
+let idle = false;
+// How much is drawn. If the device cannot keep up, the page steps down this list by itself.
+//               sharpness, reach of the scenery, shadow map, ms between shadow redraws, reach of house shadows
+const LEVELS = [[1.75, 1, 4096, 250, 2600], [1.4, .7, 2048, 450, 1500], [1.1, .5, 2048, 800, 900], [.9, .34, 1024, 1500, 500], [.7, .24, 1024, 3000, 300]];
+let level = SMALL ? 1 : 0, FARTHEST, CLOSE, SHARP, CLUMPS, FULL, shadowAt = 0;
+function setLevel(n) {
+  level = Math.min(n, LEVELS.length - 1);
+  const [sharp, far, map] = LEVELS[level];
+  FARTHEST = SMALL ? 4600 * far : 9500 * far; CLOSE = (SMALL ? 1100 : 1250) * far; SHARP = (SMALL ? 900 : 1050) * far; CLUMPS = SMALL ? 0 : 4200 * far; FULL = (SMALL ? 1100 : 1700) * far;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, sharp));
+  if (sun.shadow.mapSize.x !== map) { sun.shadow.mapSize.setScalar(map); sun.shadow.map?.dispose(); sun.shadow.map = null; }
+  shadowDue = true; idle = false;
+}
+const took = [];
+let rest = 12;
+function watchPace(ms) {               // ms since the last frame
+  if (document.hidden || ms > 4000) { took.length = 0; rest = 6; return; }
+  if (rest > 0) { rest--; return; }
+  took.push(ms);
+  if (took.length < 24 && took.reduce((a, b) => a + b, 0) < 2500) return;
+  const mid = took.sort((a, b) => a - b)[took.length >> 1];
+  took.length = 0;
+  if (mid > 40 && level < LEVELS.length - 1) { setLevel(level + (mid > 110 ? 2 : 1)); rest = 12; }
+}
+function shadows() {                   // redrawing them costs as much as a whole picture, so not on every frame
+  const now = performance.now();
+  if (!shadowDue || now - shadowAt < LEVELS[level][3]) return;
+  const reachOf = LEVELS[level][4];
+  for (const q of TILES) if (q.houses) q.houses.castShadow = reach(q) < reachOf;
+  shadowDue = false; shadowAt = now; renderer.shadowMap.needsUpdate = true;
+}
+let task = null;                       // a drawing in progress, continued a little on each frame
+const finish = steps => { for (const _ of steps); };
 const OLD_TOWN = () => map.children.filter(m => m.core || /^(crowd|parked-cars|sign-poles|water-tanks|pigeons|birds|field-light|scoreboard|rock-armour|plaza-trees|palms|street-lamps|kiosks|people)$/.test(m.name) && !m.region);
 let oldDetails = null, oldShown = true, lookAt = new THREE.Vector3(1e9, 0, 0);
 const HI = [];                         // sharp ground textures in use, newest last
 function reach(tile) { const p = camera.position; return Math.hypot(Math.max(0, Math.abs(p.x + HALF - tile.x) - TILE / 2), Math.max(0, Math.abs(p.z + HALF - tile.z) - TILE / 2), Math.max(0, p.y - tile.y)); }
-function sharpen(tile, size) {
+function* sharpen(tile, size) {
   const cv = document.createElement('canvas'), x0 = tile.x - TILE / 2, z0 = tile.z - TILE / 2; cv.width = cv.height = size;
-  paintGround(cv.getContext('2d'), BASE_GROUND, x0, z0, x0 + TILE, z0 + TILE, size / TILE, [tile.t]);
+  yield* paintGround(cv.getContext('2d'), BASE_GROUND, x0, z0, x0 + TILE, z0 + TILE, size / TILE, [tile.t]);
   const tx = canvasTexture(cv), i = tile.t % NX;
   tx.repeat.set(SHEET / TILE, NZ); tx.offset.set(-(i % 14), -Math.floor(tile.t / NX));
   dull(tile);
@@ -3408,44 +3454,52 @@ function dull(tile) {
 }
 const drop = list => { for (const m of list ?? []) { map.remove(m); if (m.isInstancedMesh) m.dispose(); const k = GREENS.indexOf(m); if (k >= 0) GREENS.splice(k, 1); } };
 let closeupAt = null;
-function closeup(x, z) {
+function* closeup(x, z) {
   const { size, span } = CLOSEUP, x0 = clamp(x - span / 2, BX0, BX1 - span), z0 = clamp(z - span / 2, BZ0, BZ1 - span), list = new Set();
   if (!CLOSEUP.map.value) { const cv = document.createElement('canvas'); cv.width = cv.height = size; CLOSEUP.map.value = canvasTexture(cv); }
   for (const a of [0, span - 1]) for (const b of [0, span - 1]) list.add(tileAt(x0 + a, z0 + b));
-  paintGround(CLOSEUP.map.value.image.getContext('2d'), BASE_GROUND, x0, z0, x0 + span, z0 + span, size / span, [...list].filter(t => t >= 0));
-  CLOSEUP.map.value.needsUpdate = true; CLOSEUP.at.value.set(x0, z0, 1 / span, 1); closeupAt = [x, z];
+  closeupAt = [x, z];
+  yield* paintGround(CLOSEUP.map.value.image.getContext('2d'), BASE_GROUND, x0, z0, x0 + span, z0 + span, size / span, [...list].filter(t => t >= 0));
+  CLOSEUP.map.value.needsUpdate = true; CLOSEUP.at.value.set(x0, z0, 1 / span, 1);
 }
 function nextJob() {                   // the most useful piece of loading left to do, or nothing
   let best = null, least = Infinity;
-  const offer = (d, job) => { if (d < least) { least = d; best = job; } };
+  const offer = (d, job, slow) => { if (d < least) { least = d; best = slow ? Object.assign(() => finish(job()), { steps: job }) : job; } };
   const p = camera.position, away = p.distanceTo(focus), t = Math.min(1, 95 / away), cx = p.x + (focus.x - p.x) * t + HALF, cz = p.z + (focus.z - p.z) * t + HALF;
-  if (p.y - surface(clamp(p.x + HALF, BX0, BX1), clamp(p.z + HALF, BZ0, BZ1)) < 170 && (!inCore(cx, cz) || !inCore(cx - 120, cz - 90) || !inCore(cx + 120, cz + 90)) && !(closeupAt && Math.hypot(cx - closeupAt[0], cz - closeupAt[1]) < 55)) offer(15, () => closeup(cx, cz));
+  if (p.y - surface(clamp(p.x + HALF, BX0, BX1), clamp(p.z + HALF, BZ0, BZ1)) < 170 && (!inCore(cx, cz) || !inCore(cx - 120, cz - 90) || !inCore(cx + 120, cz + 90)) && !(closeupAt && Math.hypot(cx - closeupAt[0], cz - closeupAt[1]) < 55)) offer(15, () => closeup(cx, cz), true);
   for (const q of TILES) {
     const d = reach(q), want = q.beside || d < 2300 ? 1 : d < 5200 || q.coastal ? 2 : 4;
-    if (HOUSES[q.t] && !q.houses && d < FARTHEST) offer(d * .8, () => { q.houses = houseMesh(q.t); map.add(q.houses); renderer.shadowMap.needsUpdate = true; });
+    const full = d < FULL || q.full && d < FULL * 1.25;
+    if (HOUSES[q.t] && (q.houses ? full !== q.full : true) && d < FARTHEST) offer(q.houses ? d + 200 : d * .8, () => {
+      if (q.houses) { map.remove(q.houses); q.houses.geometry.dispose(); }
+      q.houses = houseMesh(q.t, !full); q.full = full; q.houses.castShadow = d < LEVELS[level][4]; map.add(q.houses); shadowDue = true;
+    });
     if (q.houses && d > FARTHEST * 1.25) { map.remove(q.houses); q.houses.geometry.dispose(); q.houses = null; }
     if (want !== q.step) offer(d + 100, () => { q.mesh.geometry = q.levels[want] ??= landMesh(q.t, want); q.step = want; });
     const size = d < SHARP ? !SMALL && d < 120 ? 2048 : 1024 : 0;
-    if (size > (q.size ?? 0)) offer(d * .9 + 20, () => sharpen(q, size));
+    if (size > (q.size ?? 0)) offer(d * .9 + 20, () => sharpen(q, size), true);
     if (!size && q.sharp && d > SHARP * 1.35) dull(q);
     const woods = d < CLOSE ? 2 : d < CLUMPS ? 1 : 0;
-    if (woods === 2 && q.woods !== 2 || woods === 1 && !q.woods) offer(d + 40 + (woods === 1 ? 900 : 0), () => { const list = woods === 2 ? treesOf(q, SMALL ? 17 : 12.5, SMALL ? 4.2 : 3.4) : treesOf(q, 27, 7); drop(q.trees); q.trees = list; q.woods = woods; for (const m of list) { map.add(m); if (woods === 2 && m.spot) GREENS.push(m); } renderer.shadowMap.needsUpdate = true; });
+    if (woods === 2 && q.woods !== 2 || woods === 1 && !q.woods) offer(d + 40 + (woods === 1 ? 900 : 0), () => { const list = woods === 2 ? treesOf(q, SMALL ? 17 : 12.5, SMALL ? 4.2 : 3.4) : treesOf(q, 27, 7); drop(q.trees); q.trees = list; q.woods = woods; for (const m of list) { map.add(m); if (woods === 2 && m.spot) GREENS.push(m); } shadowDue = true; });
     else if (q.woods && (!woods && d > Math.max(CLUMPS, CLOSE) * 1.2 || woods === 1 && q.woods === 2 && d > CLOSE * 1.3)) { drop(q.trees); q.trees = null; q.woods = 0; }
-    if (d < CLOSE && !q.small) offer(d + 60, () => { q.small = detailsOf(q); for (const m of q.small) { m.region = true; map.add(m); } renderer.shadowMap.needsUpdate = true; });
+    if (d < CLOSE && !q.small) offer(d + 60, () => { q.small = detailsOf(q); for (const m of q.small) { m.region = true; map.add(m); } shadowDue = true; });
     else if (q.small && d > CLOSE * 1.3) { drop(q.small); q.small = null; }
   }
   return best;
 }
-let idle = false;
 function region() {                    // every frame
   const p = camera.position, away = p.distanceTo(focus);
   scene.fog.density = fogBase * clamp(3000 / Math.max(away, p.y * 1.6), .1, 1);
   for (const k of ['envMap', 'envMapIntensity', 'roughness']) wideSea.material[k] = sea.material[k];
   wideSea.material.color.setScalar(1 - .5 * LAMPS.value);
-  if (lookAt.distanceTo(p) > 25 || !idle) {
+  if (lookAt.distanceTo(p) > 25 || !idle || task) {
     lookAt.copy(p);
-    const until = performance.now() + (ready ? 7 : 0);
-    do { const job = nextJob(); idle = !job; if (!job) break; job(); } while (performance.now() < until);
+    const until = performance.now() + (ready ? 5 : 0);
+    do {
+      if (task) { if (task.next().done) task = null; continue; }
+      const job = nextJob(); idle = !job; if (!job) break;
+      if (job.steps) task = job.steps(); else job();
+    } while (performance.now() < until);
   }
   for (const m of GREENS) { const d = Math.hypot(Math.max(0, Math.abs(p.x - m.spot[0]) - 160), p.y - m.spot[1], Math.max(0, Math.abs(p.z - m.spot[2]) - 160)); m.geometry = d < (SMALL ? 45 : 95) ? crownLeaf : d < (SMALL ? 90 : 190) ? crownNear : crownFar; }
   // The old town's smallest things are left out from far away.
@@ -3453,6 +3507,7 @@ function region() {                    // every frame
   const gap = Math.hypot(Math.max(0, -HALF - p.x, p.x - X1 + HALF), p.y * .8, Math.max(0, Z0 - HALF - p.z, p.z - Z1 + HALF)), show = gap < 2600;
   if (show !== oldShown) { oldShown = show; for (const m of oldDetails) m.visible = show; }
 }
+setLevel(level);
 applyMood(MOODS[mood], MOODS[mood], 1);
 /* ---------- street signs and landmark names ---------- */
 // Drawn facing the camera, never smaller than a readable size, and faded out with distance.
@@ -3877,8 +3932,10 @@ addEventListener('resize', resize);
 resize();
 
 let last = 0;
+await renderer.compileAsync(scene, camera).catch(() => {});   // shaders are built aside instead of freezing the first picture
 for (let k = 0, job; k < (SMALL ? 40 : 90) && (keepOnMap(0), job = nextJob()); k++) { job(); if (k % 6 === 5) await new Promise(done => setTimeout(done)); }   // the first view is complete before it shows
 renderer.setAnimationLoop(ms => {
+  watchPace(ms - last);
   const dt = Math.min(.1, Math.max(0, (ms - last) / 1000));
   last = ms;
   if (!still.matches) {
@@ -3896,6 +3953,7 @@ renderer.setAnimationLoop(ms => {
   nearSigns();
   region();
   followShadows();
+  shadows();
   detailWoods();
   showLabels();
   renderer.render(scene, camera);
