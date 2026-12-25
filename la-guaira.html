@@ -20,6 +20,7 @@
   #stick{display:none;left:20px;bottom:64px;width:116px;height:116px;border-radius:50%;background:#17323c47;border:2px solid #ffffffb0;box-sizing:border-box;pointer-events:auto;touch-action:none}
   #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fffffff0;box-shadow:0 1px 5px #17323c66}
   #info[open]~#stick{visibility:hidden}
+  #info[open]{max-height:42vh;overflow-y:auto}
   @media (any-pointer:coarse){#stick{display:block}}
   @media (hover:none) and (pointer:coarse){#help .mouse{display:none}#help .touch{display:inline}}
   #north{right:18px;top:16px;width:40px;height:40px}
@@ -37,7 +38,7 @@
   <span class="mouse">Arrastra para mirar · WASD para moverte (Mayús: más rápido) · Rueda para acercar</span>
   <span class="touch">Un dedo para mirar · Palanca para moverte · Pellizca para acercar</span>
 </div>
-<details id="info" class="hud"><summary>Fuentes de datos</summary>El mapa no muestra los daños ni los cambios posteriores a los terremotos. Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa trazada sobre datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Alturas estimadas; grúas, contenedores, rocas, autobuses, coches, farolas, depósitos de agua y árboles ilustrativos; vegetación según Sentinel-2 · Laderas: materiales según descripciones publicadas, no casa por casa · Casa Guipuzcoana, Catedral y Castillete: contorno real, detalle según descripciones de guiaccs.com e IAM Venezuela · Contenedores situados según Sentinel-2; las grúas pórtico del puerto quedan 1 km al oeste, fuera del mapa</details>
+<details id="info" class="hud"><summary>Fuentes de datos</summary>El mapa no muestra los daños ni los cambios posteriores a los terremotos. Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa trazada sobre datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Alturas estimadas; grúas, contenedores, rocas, autobuses, coches, farolas y depósitos de agua ilustrativos · Densidad de la vegetación según Sentinel-2; posición y especie de cada árbol, ilustrativas · Laderas: materiales según descripciones publicadas, no casa por casa · Casa Guipuzcoana, Catedral y Castillete: contorno real, detalle según descripciones de guiaccs.com e IAM Venezuela · Contenedores situados según Sentinel-2; las grúas pórtico del puerto quedan 1 km al oeste, fuera del mapa</details>
 <div id="stick" class="hud" aria-hidden="true"><div id="knob"></div></div>
 <button id="reset" class="hud" type="button" title="Tecla R">Reiniciar vista</button>
 <div id="error" class="hud">Este navegador no pudo iniciar WebGL, necesario para ver el mapa 3D.</div>
@@ -1117,38 +1118,13 @@ const GROUND_AT = (x, z) => surface(x, z);
     map.add(mesh);
   }
 
-  // Illustrative palms on the lawns, clear of paths and paving.
-  {
-    const spots = [];
-    for (let k = 0; k < 900 && spots.length < 46; k++) {
-      const x = 655 + 340 * hash(k, 301), z = 140 + 175 * hash(k, 302);
-      const clear = inside(PARK, x, z) && edgeDistance(PARK, x, z) > 3 && Math.hypot(x - HEMICICLO[0], z - HEMICICLO[1]) > 24 &&
-        !(x > 862 && x < 950 && z > 230 && z < 292) && spots.every(p => Math.hypot(p[0] - x, p[1] - z) > 11) &&
-        !FOUNTAINS.some(f => inside(f, x, z) || edgeDistance(f, x, z) < 4) &&
-        !SEA_BUILDINGS.some(b => { const f = []; for (let i = 0; i < b[4].length; i += 2) f.push([b[4][i], b[4][i + 1]]); return inside(f, x, z) || edgeDistance(f, x, z) < 3; }) &&
-        [[10, RED_WALK], ...SEA_PATHS].every(([w, l]) => { for (let i = 0; i + 3 < l.length; i += 2) if (segmentDistance(l[i], l[i + 1], l[i + 2], l[i + 3], x, z) < w / 2 + 1.5) return false; return true; });
-      if (clear) spots.push([x, z]);
-    }
-    spots.forEach(([x, z], k) => {
-      const h = 6.5 + 4 * hash(k, 77);
-      drum('trees', '#8a7658', .26, h, x, GROUND, z, .16, 7);
-      for (let f = 0; f < 9; f++) {
-        const a = f / 9 * Math.PI * 2 + k, leaf = new THREE.BufferGeometry();
-        const at = (d, w, y) => [Math.cos(a) * d - Math.sin(a) * w, y, Math.sin(a) * d + Math.cos(a) * w];
-        const [p, l, t, q, e] = [at(0, 0, 0), at(1.7, .5, .35), at(1.7, 0, .7), at(1.7, -.5, .35), at(3.4, 0, -.9)];
-        leaf.setAttribute('position', new THREE.Float32BufferAttribute([p, t, l, l, t, e, p, q, t, q, e, t].flat(), 3));
-        solid('trees', leaf, hash(f, k) > .5 ? '#4f7a35' : '#3f6a2e', x, GROUND + h - .1, z);
-      }
-    });
-  }
-
   for (const [name, part] of Object.entries(solids)) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(part.pos, 3));
     geo.setAttribute('color', new THREE.Float32BufferAttribute(part.col, 3));
     geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
-      vertexColors: true, roughness: .85, side: name === 'trees' ? THREE.DoubleSide : THREE.FrontSide }));
+      vertexColors: true, roughness: .85 }));
     m.name = name;
     m.castShadow = m.receiveShadow = true;
     map.add(m);
@@ -1179,53 +1155,156 @@ const ROOF_N = SIZE / 2, ROOFS = new Float32Array(ROOF_N * ROOF_N);
       }
   }
 }
-// Trees and scrub, as dense as the vegetation the satellite sees. Each tree's place is illustrative.
+// Planting, all instanced: palms by the shore, leafy trees in the plazas, forest on the mountains.
+// Density follows the satellite's vegetation; each tree's exact place is illustrative. A tree is
+// planted only where its whole crown clears every building and road.
+const WOODS = [];                      // mountain blocks, drawn with a simpler crown when far away
+let crownNear, crownFar;
 {
-  const taken = new Uint8Array(ROOF_N * ROOF_N), put = (x, z) => { taken[clamp(Math.floor(z / 2), 0, ROOF_N - 1) * ROOF_N + clamp(Math.floor(x / 2), 0, ROOF_N - 1)] = 1; };
-  for (const n of ['streets', 'avenue', 'pavements', 'port-roads', 'terminal-lanes', 'terminal-yard', 'plaza']) {
-    const p = map.getObjectByName(n).geometry.attributes.position;
-    for (let k = 0; k < p.count; k++) put(p.getX(k), p.getZ(k));
-  }
-  const free = (x, z, r) => {
+  const cell = v => clamp(Math.floor(v / 2), 0, ROOF_N - 1);
+  const cover = names => {                           // 2 m cells touched by these surfaces
+    const grid = new Uint8Array(ROOF_N * ROOF_N);
+    for (const n of names) {
+      const p = map.getObjectByName(n).geometry.attributes.position;
+      for (let k = 0; k < p.count; k += 3) {
+        const t = [0, 1, 2].map(q => [p.getX(k + q), p.getZ(k + q)]), xs = t.map(q => q[0]), zs = t.map(q => q[1]);
+        const i0 = cell(Math.min(...xs)), i1 = cell(Math.max(...xs)), j0 = cell(Math.min(...zs)), j1 = cell(Math.max(...zs));
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++)
+          if ((i1 - i0 < 2 && j1 - j0 < 2) || inside(t, i * 2 + 1, j * 2 + 1) || edgeDistance(t, i * 2 + 1, j * 2 + 1) < 1.5) grid[j * ROOF_N + i] = 1;
+      }
+    }
+    return grid;
+  };
+  const roads = cover(['streets', 'avenue', 'pavements', 'port-roads', 'terminal-lanes', 'terminal-yard']);
+  const paving = cover(['park-paths', 'red-walk', 'statue-plaza', 'fountain-water']);
+  const built = ROOFS.slice();                       // before any tree is added to it
+  const free = (grid, x, z, r) => {
     for (let j = Math.floor((z - r) / 2); j <= (z + r) / 2; j++) for (let i = Math.floor((x - r) / 2); i <= (x + r) / 2; i++)
-      if (i < 0 || j < 0 || i >= ROOF_N || j >= ROOF_N || ROOFS[j * ROOF_N + i] || taken[j * ROOF_N + i]) return false;
+      if (i < 0 || j < 0 || i >= ROOF_N || j >= ROOF_N || grid[j * ROOF_N + i]) return false;
     return true;
   };
-  const trees = [], step = SMALL ? 9.5 : 7;
-  for (let z = step / 2; z < SIZE; z += step) for (let x = step / 2; x < SIZE; x += step) {
-    const a = x + (hash(x, z + 1) - .5) * step, b = z + (hash(x + 3, z) - .5) * step, green = greenery(a, b), y = surface(a, b);
-    if (inside(PARK, a, b) || inside(PORT, a, b) || inside(TERMINAL, a, b) || !inside(COAST, a, b) || edgeDistance(COAST, a, b) < 6) continue;
-    if (hash(a, b) > smooth(.22, .75, green)) continue;
-    const size = (y > GROUND + 2 ? 1.9 + 2.6 * hash(b, a) : 1.7 + 1.4 * hash(b, a)) * (.65 + .5 * green);
-    if (free(a, b, size * .8 + .6)) trees.push([a, y, b, size, green]);
-  }
-  const crown = new THREE.IcosahedronGeometry(1, 1), p = crown.attributes.position;
-  for (let k = 0; k < p.count; k++) {               // lumpy crown; equal corners move together
-    const s = .82 + .34 * hash(Math.round(p.getX(k) * 50), Math.round(p.getY(k) * 50) + Math.round(p.getZ(k) * 50) * 7);
-    p.setXYZ(k, p.getX(k) * s, p.getY(k) * s * .8, p.getZ(k) * s);
-  }
-  // Soft rounded shading, darker underneath.
-  const shade = [], v = new THREE.Vector3();
-  for (let k = 0; k < p.count; k++) {
-    v.fromBufferAttribute(p, k).normalize();
-    crown.attributes.normal.setXYZ(k, v.x, v.y, v.z);
-    const s = .5 + .5 * smooth(-.7, .7, v.y) + (hash(Math.round(p.getX(k) * 50), Math.round(p.getZ(k) * 50)) - .5) * .3;
-    shade.push(s, s, s);
-  }
-  crown.setAttribute('color', new THREE.Float32BufferAttribute(shade, 3));
-  const mesh = new THREE.InstancedMesh(crown, new THREE.MeshStandardMaterial({ roughness: 1, vertexColors: true }), trees.length), o = new THREE.Object3D(), c = new THREE.Color();
-  const lush = new THREE.Color('#3f5f2d'), scrub = new THREE.Color('#7c7f4a');
-  trees.forEach(([x, y, z, size, green], k) => {
-    o.position.set(x, y + size * .55, z); o.rotation.y = hash(x, k) * 6.3; o.scale.set(size, size * (.85 + .4 * hash(k, 5)), size); o.updateMatrix();
-    mesh.setMatrixAt(k, o.matrix);
-    mesh.setColorAt(k, c.copy(scrub).lerp(lush, smooth(.3, .8, green + (hash(k, 9) - .5) * .5)).multiplyScalar(.75 + .5 * hash(k, 10)));
-    const top = y + size * 1.5, r = size * .8;      // the camera passes over trees too
+  const clear = (x, z, r) => free(built, x, z, r) && free(roads, x, z, r);
+  const apart = (list, x, z, d) => list.every(t => Math.hypot(t[0] - x, t[1] - z) > d);
+  const overhead = (x, z, r, top) => {               // the camera passes over leafy trees too
     for (let j = Math.floor((z - r) / 2); j <= (z + r) / 2; j++) for (let i = Math.floor((x - r) / 2); i <= (x + r) / 2; i++)
       if (i >= 0 && j >= 0 && i < ROOF_N && j < ROOF_N) ROOFS[j * ROOF_N + i] = Math.max(ROOFS[j * ROOF_N + i], top);
+  };
+  const o = new THREE.Object3D(), c = new THREE.Color();
+  const plant = (name, geo, list, place, side = THREE.FrontSide) => {   // place(tree, k) sets `o` and `c`
+    const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 1, vertexColors: true, side }), list.length);
+    list.forEach((t, k) => { place(t, k); o.updateMatrix(); mesh.setMatrixAt(k, o.matrix); mesh.setColorAt(k, c); });
+    mesh.name = name;
+    mesh.castShadow = mesh.receiveShadow = true;
+    map.add(mesh);
+    return mesh;
+  };
+  const geometry = (pos, col, nor) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    if (nor) g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); else g.computeVertexNormals();
+    return g;
+  };
+  // Lumpy crown with soft shading, darker underneath. Its corners stay within 1.16 of the centre.
+  const crown = detail => {
+    const g = new THREE.IcosahedronGeometry(1, detail), p = g.attributes.position, pos = [], col = [], nor = [], v = new THREE.Vector3();
+    for (let k = 0; k < p.count; k++) {
+      v.fromBufferAttribute(p, k);
+      const h = hash(Math.round(v.x * 50), Math.round(v.y * 50) + Math.round(v.z * 50) * 7), s = .82 + .34 * h, l = .5 + .5 * smooth(-.7, .7, v.y) + (h - .5) * .3;
+      pos.push(v.x * s, v.y * s * .8, v.z * s); nor.push(v.x, v.y, v.z); col.push(l, l, l);
+    }
+    return { pos, col, nor };
+  };
+  const shape = ({ pos, col, nor }) => geometry(pos, col, nor);
+  crownNear = shape(crown(1)); crownFar = shape(crown(0));
+
+  /* plazas and lawns: leafy trees with a trunk, 1 unit = crown radius */
+  const LEAFY = 1.16, leafy = [];
+  const shade = (x, z, size) => { if (clear(x, z, size * LEAFY + .3) && apart(leafy, x, z, size * 1.7)) leafy.push([x, z, size]); };
+  {
+    const [a, b, d, e] = PLAZA, at = (u, v) => [0, 1].map(k => (a[k] * (1 - u) + b[k] * u) * (1 - v) + (e[k] * (1 - u) + d[k] * u) * v);
+    for (let u = .1; u < .95; u += .16) for (let v = .08; v < .97; v += .14)      // Plaza Vargas: rows round an open centre
+      if (u < .2 || u > .8 || v < .15 || v > .85) shade(...at(u, v), 2.5 + .6 * hash(u * 90, v * 90));
+    for (let k = 0; k < 2600; k++) {                                             // park: groves where the satellite sees them
+      const x = 655 + 341 * hash(k, 501), z = 140 + 175 * hash(k, 502), size = 2.3 + 1.3 * hash(k, 503);
+      if (inside(PARK, x, z) && edgeDistance(PARK, x, z) > 5 && hash(k, 504) < smooth(.22, .6, greenery(x, z)) && free(paving, x, z, size * LEAFY)) shade(x, z, size);
+    }
+  }
+  const { pos, col, nor } = crown(1), trunk = new THREE.CylinderGeometry(.07, .11, 1.3, 7, 1, true).toNonIndexed().translate(0, .65, 0).attributes;
+  for (let k = 1; k < pos.length; k += 3) pos[k] += 1.75;
+  const bark = new THREE.Color('#8a7a62');
+  // Crown colours are baked in, so the brown trunk keeps its colour.
+  const green = new THREE.Color('#4b6c34');
+  for (let k = 0; k < col.length; k += 3) { col[k] *= green.r; col[k + 1] *= green.g; col[k + 2] *= green.b; }
+  pos.push(...trunk.position.array); nor.push(...trunk.normal.array);
+  for (let k = 0; k < trunk.position.count; k++) col.push(bark.r, bark.g, bark.b);
+  plant('plaza-trees', geometry(pos, col, nor), leafy, ([x, z, size], k) => {
+    const y = surface(x, z), h = size * (.95 + .2 * hash(k, 5));
+    o.position.set(x, y, z); o.rotation.y = hash(k, 6) * 6.3; o.scale.set(size, h, size);
+    c.setScalar(.8 + .45 * hash(k, 7));
+    overhead(x, z, size, y + h * 2.7);
   });
-  mesh.name = 'hill-trees';
-  mesh.castShadow = mesh.receiveShadow = true;
-  map.add(mesh);
+
+  /* shore: palms, about 9 m tall at scale 1, fronds reaching 3.6 m */
+  const FROND = 3.6, palms = [];
+  for (let z = 100; z < 330; z += 8) for (let x = 440; x < SIZE; x += 8) {
+    const a = x + (hash(x, z + 11) - .5) * 6, b = z + (hash(x + 13, z) - .5) * 6, size = .75 + .4 * hash(a, b);
+    if (a > SIZE - 5 || !inside(COAST, a, b) || inside(PORT, a, b)) continue;
+    const sea = edgeDistance(COAST, a, b);
+    if (sea < 6 || sea > 130 || hash(b, a) > (sea < 60 ? .8 : .4)) continue;
+    if (clear(a, b, FROND * size + .3) && free(paving, a, b, 1.2) && apart(palms, a, b, 7) && leafy.every(t => Math.hypot(t[0] - a, t[1] - b) > t[2] * LEAFY + 2.4)) palms.push([a, b, size]);
+  }
+  {
+    const pos = [], col = [], wood = new THREE.Color('#94826a'), LEAF = ['#557f38', '#456f2f', '#638a40'].map(q => new THREE.Color(q));
+    const push = (color, ...pts) => { for (const p of pts) { pos.push(...p); col.push(color.r, color.g, color.b); } };
+    const bend = y => .5 * (y / 9) ** 2;             // a slight lean
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) {
+      const y0 = r * 2.25, y1 = y0 + 2.25, w0 = .27 - .03 * r, w1 = w0 - .03, a = k / 3 * Math.PI, b = (k + 1) / 3 * Math.PI;
+      const p = (q, w, y) => [Math.cos(q) * w + bend(y), y, Math.sin(q) * w], [A, B, C, D] = [p(a, w0, y0), p(b, w0, y0), p(b, w1, y1), p(a, w1, y1)];
+      push(wood, A, D, C, A, C, B);
+    }
+    for (let f = 0; f < 13; f++) {                   // arching fronds, folded along the middle
+      const a = f * 2.4, low = f % 3, reach = (FROND - .55) * (1 - .08 * low), rise = 1.25 - .55 * low, color = LEAF[f % 3];
+      const at = (t, w) => [Math.cos(a) * reach * t - Math.sin(a) * w + .5, 9 + rise * t * 1.6 - (1.9 + rise) * t * t - Math.abs(w) * .45, Math.sin(a) * reach * t + Math.cos(a) * w];
+      const W = [.08, .5, .42, 0], T = [0, .33, .7, 1];
+      for (let q = 0; q < 3; q++) for (const e of [-1, 1]) {
+        const m0 = at(T[q], 0), m1 = at(T[q + 1], 0), e0 = at(T[q], e * W[q]), e1 = at(T[q + 1], e * W[q + 1]);
+        push(color, m0, m1, e0); if (q < 2) push(color, e0, m1, e1);
+      }
+    }
+    plant('palms', geometry(pos, col), palms, ([x, z, size], k) => {
+      o.position.set(x, surface(x, z) - .1, z); o.rotation.y = hash(k, 16) * 6.3; o.scale.set(size, size * (.85 + .35 * hash(k, 15)), size);
+      c.setScalar(.85 + .35 * hash(k, 17));
+    }, THREE.DoubleSide);
+  }
+
+  /* mountains and town gaps: dense forest in 125 m blocks */
+  const step = SMALL ? 6.8 : 4.5, blocks = new Map();
+  for (let z = step / 2; z < SIZE; z += step) for (let x = step / 2; x < SIZE; x += step) {
+    const a = x + (hash(x, z + 1) - .5) * step, b = z + (hash(x + 3, z) - .5) * step, g = greenery(a, b);
+    if (inside(PARK, a, b) || inside(PORT, a, b) || inside(TERMINAL, a, b) || inside(PLAZA, a, b) || !inside(COAST, a, b) || edgeDistance(COAST, a, b) < 6) continue;
+    const y = surface(a, b), hill = y > GROUND + 2;
+    if (hash(a, b) > (hill ? smooth(.1, .42, g) : smooth(.22, .75, g))) continue;
+    let size = (hill ? 2.2 + 2.3 * hash(b, a) ** 1.5 : 1.7 + 1.4 * hash(b, a)) * (.7 + .4 * g) * (SMALL && hill ? 1.25 : 1);
+    if (!clear(a, b, size * LEAFY + .3)) { size = 1.3; if (!hill || !clear(a, b, size * LEAFY + .3)) continue; }   // only a shrub fits
+    const key = Math.floor(a / 125) + 8 * Math.floor(b / 125);
+    if (!blocks.has(key)) blocks.set(key, []);
+    blocks.get(key).push([a, y, b, size, g]);
+  }
+  const lush = new THREE.Color('#3f5f2d'), scrub = new THREE.Color('#74794a');
+  for (const [key, list] of blocks) {
+    const mesh = plant('hill-trees', crownFar, list, ([x, y, z, size, g], k) => {
+      o.position.set(x, y + size * .5, z); o.rotation.y = hash(x, k) * 6.3; o.scale.set(size, size * (.85 + .4 * hash(k, 5)), size);
+      c.copy(scrub).lerp(lush, smooth(.2, .65, g + (hash(k, 9) - .5) * .4)).multiplyScalar(.72 + .5 * hash(z, 10));
+    });
+    for (const [x, y, z, size] of list) overhead(x, z, size * .8, y + size * 1.5);
+    WOODS.push([mesh, key % 8 * 125 + 62.5 - HALF, Math.floor(key / 8) * 125 + 62.5 - HALF, list.reduce((m, t) => m + t[1], 0) / list.length]);
+  }
+}
+const NEAR_WOODS = SMALL ? 200 : 320;
+function detailWoods() {
+  const p = camera.position;
+  for (const [mesh, x, z, y] of WOODS) mesh.geometry = Math.hypot(p.x - x, p.y - y, p.z - z) < NEAR_WOODS ? crownNear : crownFar;
 }
 function terrainFloor(x, z) {         // world coordinates; checks around the camera too
   x += HALF; z += HALF;
@@ -1352,6 +1431,7 @@ renderer.setAnimationLoop(ms => {
   controls.update();
   keepOnMap(dt);
   needle.setAttribute('transform', `rotate(${THREE.MathUtils.radToDeg(controls.getAzimuthalAngle())})`);
+  detailWoods();
   renderer.render(scene, camera);
 });
 </script>
@@ -3096,7 +3176,6 @@ const HILL_BUILDINGS = [
 ["",1,2,0,[45.6,853.4,31.8,855.2,29.9,840.0,43.6,838.2]],
 ["",1,1,3.4,[835.3,714.8,835.9,725.8,826.4,726.4,825.1,704.0,831.9,703.6,832.5,715.0]],
 ["",1,3,3.0,[867.1,646.3,856.5,646.8,856.1,637.6,874.2,636.8,874.4,642.8,866.9,643.1]],
-["",1,2,0,[469.2,424.8,462.7,422.8,468.5,403.8,475.0,405.8]],
 ["",1,1,0,[833.5,808.3,843.4,821.3,837.1,826.1,827.4,813.0]],
 ["",1,2,2.2,[927.5,806.0,934.7,811.6,925.9,822.7,922.3,819.9,926.0,815.3,922.4,812.4]],
 ["",1,1,0,[711.3,655.4,719.4,655.5,719.3,668.2,711.2,668.1]],
