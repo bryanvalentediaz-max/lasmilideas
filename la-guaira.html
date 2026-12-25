@@ -93,7 +93,7 @@
   <div class="row"><button id="prev" class="soft" type="button" data-label="prev">‹</button><button id="go" class="main" type="button" data-t="go">Verlo de cerca</button><button id="next" class="soft" type="button" data-label="next">›</button></div>
   <button id="shut" class="shut" type="button" data-label="close">×</button>
 </section>
-<details id="info" class="hud"><summary data-t="sources">Fuentes de datos</summary><div data-t="credits">El mapa no muestra los daños ni los cambios posteriores a los terremotos. Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa: OpenStreetMap y datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Rótulos: solo los nombres de calle presentes en los datos · Alturas estimadas; grúas, contenedores, rocas, autobuses, coches, barcos, aves, farolas y depósitos de agua ilustrativos · Estadio: contorno real y medidas publicadas del campo; gradas, techo, colores, torres de luz y pizarra, ilustrativos · Iglesia de Macuto: contorno real, aspecto ilustrativo · Cielo, nubes, oleaje y luces nocturnas, ilustrativos · Densidad de la vegetación según Sentinel-2; posición y especie de cada árbol, ilustrativas · Laderas: materiales según descripciones publicadas, no casa por casa · Casa Guipuzcoana, Catedral y Castillete: contorno real, detalle según descripciones de guiaccs.com e IAM Venezuela · Textos de los lugares: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela y Wikipedia · Contenedores situados según Sentinel-2; las grúas pórtico del puerto quedan 1 km al oeste, fuera del mapa</div></details>
+<details id="info" class="hud"><summary data-t="sources">Fuentes de datos</summary><div data-t="credits">El mapa no muestra los daños ni los cambios posteriores a los terremotos. Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa: OpenStreetMap y datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Rótulos: solo los nombres de calle presentes en los datos · Alturas estimadas; grúas, contenedores, rocas, autobuses, coches, barcos, aves, farolas y depósitos de agua ilustrativos · Estadio: contorno real y medidas publicadas del campo; gradas, techo, colores, torres de luz y pizarra, ilustrativos · Noria: posición, altura y cabinas reales; estructura, orientación y colores, ilustrativos · Iglesia de Macuto: contorno real, aspecto ilustrativo · Cielo, nubes, oleaje y luces nocturnas, ilustrativos · Densidad de la vegetación según Sentinel-2; posición y especie de cada árbol, ilustrativas · Laderas: materiales según descripciones publicadas, no casa por casa · Casa Guipuzcoana, Catedral y Castillete: contorno real, detalle según descripciones de guiaccs.com e IAM Venezuela · Textos de los lugares: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela y Wikipedia · Contenedores situados según Sentinel-2; las grúas pórtico del puerto quedan 1 km al oeste, fuera del mapa</div></details>
 <div id="stick" class="hud" aria-hidden="true"><div id="knob"></div></div>
 <button id="reset" class="hud" type="button" data-title="keyR" data-t="reset">Reiniciar vista</button>
 <button id="mood" class="hud" type="button" data-title="keyL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path/></svg><span></span></button>
@@ -126,7 +126,7 @@ const TEXT = {
     touch: [['Un dedo', 'Mirar alrededor; a ras de suelo, también hacia el cielo'], ['Palanca', 'Moverte'], ['Pellizcar', 'Acercarte y alejarte'], ['Tocar un lugar', 'Leer su historia']],
     moods: ['Día', 'Atardecer', 'Noche'], light: (now, next) => `Luz: ${now}. Cambiar a ${next}`,
     noWebgl: 'Este navegador no pudo iniciar WebGL, necesario para ver el mapa 3D.', failed: 'No se pudo cargar el mapa. Recarga la página para intentarlo de nuevo.',
-    credits: 'El mapa no muestra los daños ni los cambios posteriores a los terremotos. Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa: OpenStreetMap y datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Rótulos: solo los nombres de calle presentes en los datos · Alturas estimadas; grúas, contenedores, rocas, autobuses, coches, barcos, aves, farolas y depósitos de agua ilustrativos · Estadio: contorno real y medidas publicadas del campo; gradas, techo, colores, torres de luz y pizarra, ilustrativos · Iglesia de Macuto: contorno real, aspecto ilustrativo · Cielo, nubes, oleaje y luces nocturnas, ilustrativos · Densidad de la vegetación según Sentinel-2; posición y especie de cada árbol, ilustrativas · Laderas: materiales según descripciones publicadas, no casa por casa · Casa Guipuzcoana, Catedral y Castillete: contorno real, detalle según descripciones de guiaccs.com e IAM Venezuela · Textos de los lugares: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela y Wikipedia · Contenedores situados según Sentinel-2; las grúas pórtico del puerto quedan 1 km al oeste, fuera del mapa'
+    credits: 'El mapa no muestra los daños ni los cambios posteriores a los terremotos. Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa: OpenStreetMap y datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Rótulos: solo los nombres de calle presentes en los datos · Alturas estimadas; grúas, contenedores, rocas, autobuses, coches, barcos, aves, farolas y depósitos de agua ilustrativos · Estadio: contorno real y medidas publicadas del campo; gradas, techo, colores, torres de luz y pizarra, ilustrativos · Noria: posición, altura y cabinas reales; estructura, orientación y colores, ilustrativos · Iglesia de Macuto: contorno real, aspecto ilustrativo · Cielo, nubes, oleaje y luces nocturnas, ilustrativos · Densidad de la vegetación según Sentinel-2; posición y especie de cada árbol, ilustrativas · Laderas: materiales según descripciones publicadas, no casa por casa · Casa Guipuzcoana, Catedral y Castillete: contorno real, detalle según descripciones de guiaccs.com e IAM Venezuela · Textos de los lugares: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela y Wikipedia · Contenedores situados según Sentinel-2; las grúas pórtico del puerto quedan 1 km al oeste, fuera del mapa'
   },
   en: { tour: 'Tour', stop: 'Stop',
     title: 'La Guaira before the 2026 earthquakes — 3D map', other: 'Español', loading: 'Loading the map…',
@@ -138,7 +138,7 @@ const TEXT = {
     touch: [['One finger', 'Look around; at street level, up at the sky too'], ['Joystick', 'Move'], ['Pinch', 'Zoom in and out'], ['Tap a place', 'Read its story']],
     moods: ['Day', 'Sunset', 'Night'], light: (now, next) => `Light: ${now}. Switch to ${next}`,
     noWebgl: 'This browser could not start WebGL, which the 3D map needs.', failed: 'The map could not be loaded. Reload the page to try again.',
-    credits: "The map does not show the damage or changes after the earthquakes. Elevation: SRTM (NASA/USGS) via Terrain Tiles · Coast: OpenStreetMap and modified Copernicus Sentinel-2 data (2024) · Streets and buildings: © OpenStreetMap contributors, Overture Maps, Google Open Buildings and Microsoft · Street signs: only the names present in the data · Heights are estimates; cranes, containers, rocks, buses, cars, boats, birds, street lamps and water tanks are illustrative · Stadium: real outline and published field dimensions; stands, roof, colours, light towers and scoreboard are illustrative · Macuto church: real outline, illustrative look · Sky, clouds, waves and night lights are illustrative · Vegetation density from Sentinel-2; the position and species of each tree are illustrative · Hillsides: materials follow published descriptions, not house by house · Casa Guipuzcoana, Cathedral and Castillete: real outline, details from descriptions by guiaccs.com and IAM Venezuela · Place descriptions: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela and Wikipedia · Containers placed from Sentinel-2; the port's gantry cranes are 1 km to the west, off the map"
+    credits: "The map does not show the damage or changes after the earthquakes. Elevation: SRTM (NASA/USGS) via Terrain Tiles · Coast: OpenStreetMap and modified Copernicus Sentinel-2 data (2024) · Streets and buildings: © OpenStreetMap contributors, Overture Maps, Google Open Buildings and Microsoft · Street signs: only the names present in the data · Heights are estimates; cranes, containers, rocks, buses, cars, boats, birds, street lamps and water tanks are illustrative · Stadium: real outline and published field dimensions; stands, roof, colours, light towers and scoreboard are illustrative · Ferris wheel: real position, height and cabins; structure, orientation and colours are illustrative · Macuto church: real outline, illustrative look · Sky, clouds, waves and night lights are illustrative · Vegetation density from Sentinel-2; the position and species of each tree are illustrative · Hillsides: materials follow published descriptions, not house by house · Casa Guipuzcoana, Cathedral and Castillete: real outline, details from descriptions by guiaccs.com and IAM Venezuela · Place descriptions: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela and Wikipedia · Containers placed from Sentinel-2; the port's gantry cranes are 1 km to the west, off the map"
   }
 };
 // Landmarks. x, z: where the name floats; r: radius searched for the highest roof; range: how far
@@ -194,7 +194,10 @@ const PLACES = [
     en: ['Armando Reverón Park', 'A seafront theme park named after the painter Armando Reverón. Reverón lived and painted in Macuto, in a home and studio he called El Castillete.'] },
   { x: 1803, z: 217, r: 40, range: 620, from: [-120, 105, -190], ring: EAST_RINGS.hospital,
     es: ['Hospital José María Vargas', 'Hospital general del Seguro Social en la avenida Soublette. Lleva el nombre del médico guaireño que presidió Venezuela.'],
-    en: ['José María Vargas Hospital', 'A general hospital of the social security institute on Avenida Soublette. It bears the name of the La Guaira physician who became president of Venezuela.'] }];
+    en: ['José María Vargas Hospital', 'A general hospital of the social security institute on Avenida Soublette. It bears the name of the La Guaira physician who became president of Venezuela.'] },
+  { x: 3325, z: 232, r: 3, range: 1500, from: [-88, 2, -124], near: 34, top: 70, eye: 31, disc: 34,
+    es: ['Ojo de La Guaira', 'Noria de 66 metros junto al estadio, inaugurada en diciembre de 2022. Tiene 36 cabinas para seis personas cada una y luces led de colores.'],
+    en: ['Ojo de La Guaira', 'A 66-metre Ferris wheel beside the stadium, opened in December 2022. It has 36 cabins for six people each and coloured LED lights.'] }];
 const $ = id => document.getElementById(id);
 let lang = 'es', T = TEXT.es;
 try { if (localStorage.getItem('la-guaira-lang') === 'en') lang = 'en'; } catch {}
@@ -1670,6 +1673,81 @@ await progress();
     const [lx, lz] = mix(.5, -.02); GLOWS.push([lx, y + 6, lz, 14, '#ffcf8f']);
   }
 
+  { // Ojo de La Guaira, the 66 m wheel beside the stadium. Position, height and its 36 cabins are real;
+    // structure, orientation and colours are illustrative. It turns faster than the real 12 minutes.
+    const [cx, cz] = [3325, 232], R = 30.2, HUB = GROUND + 34, CABINS = 36, TAU = Math.PI * 2, y0 = GROUND + .1;
+    const WHITE = '#f4f6f6', rod = (name, p, q, w, color, sides = 6) => {
+      const a = new THREE.Vector3(...p), v = new THREE.Vector3(...q).sub(a), l = v.length();
+      solid(name, new THREE.CylinderGeometry(w, w, l, sides).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize())), color, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2);
+    };
+    // Legs, axle and boarding platform stay still.
+    for (const s of [-1, 1]) {
+      for (const u of [-15, 15]) { rod('ojo-frame', [cx + u, GROUND, cz + s * 9], [cx, HUB, cz + s * 3], .75, WHITE, 12); block('ojo-frame', '#c9ccca', 3.4, 1, 3.4, cx + u, GROUND, cz + s * 9); }
+      rod('ojo-frame', [cx - 7.4, GROUND + 17.4, cz + s * 5.95], [cx + 7.4, GROUND + 17.4, cz + s * 5.95], .32, WHITE, 8);
+    }
+    rod('ojo-frame', [cx, HUB, cz - 4], [cx, HUB, cz + 4], 1.15, '#d5dadb', 18);
+    block('ojo', '#dfe2e0', 22, .7, 9, cx, y0, cz); block('ojo', '#c4504a', 22.2, .12, 1.2, cx, y0 + .7, cz + 3.8);
+    for (const u of [-10.5, 10.5]) block('ojo', '#9fa7aa', .1, 1, 8.8, cx + u, y0 + .7, cz);
+    // Ticket booths and two small rides on the coloured paving.
+    for (const [x, z, c] of [[3346, 246, '#e8b04a'], [3354, 246, '#2f7fb0'], [3362, 246, '#4a9a5b'], [3318, 248, '#f4f6f6']]) { block('ojo', c, 4, 2.6, 3, x, y0, z); block('ojo', '#33444c', 2.6, 1, .1, x, y0 + 1.1, z - 1.52); block('ojo', '#f7f7f3', 5, .25, 4, x, y0 + 2.6, z); GLOWS.push([x, y0 + 3.2, z - 1.8, 5, '#ffd9a0']); }
+    const spin = [];
+    for (const [x, z, a, b] of [[3292, 224, '#c3372f', '#fbf6e6'], [3262, 222, '#2460ae', '#ffd23e']]) {
+      drum('ojo', '#dcd6c8', 6.4, .5, x, y0, z, 6.4, 28); drum('ojo', '#e8dfc8', .9, 4.6, x, y0 + .5, z, .9, 14);
+      const pos = [], col = [], c = new THREE.Color();
+      for (let k = 0; k < 16; k++) { c.set(k % 2 ? a : b); const [p, q] = [k, k + 1].map(n => n / 16 * TAU); for (const v of [[0, 7.4, 0], [Math.cos(q) * 6.6, 4.9, Math.sin(q) * 6.6], [Math.cos(p) * 6.6, 4.9, Math.sin(p) * 6.6], [Math.cos(p) * 6.6, 4.9, Math.sin(p) * 6.6], [Math.cos(q) * 6.6, 4.9, Math.sin(q) * 6.6], [Math.cos(p) * 6.6, 4.3, Math.sin(p) * 6.6], [Math.cos(q) * 6.6, 4.9, Math.sin(q) * 6.6], [Math.cos(q) * 6.6, 4.3, Math.sin(q) * 6.6], [Math.cos(p) * 6.6, 4.3, Math.sin(p) * 6.6]]) { pos.push(...v); col.push(c.r, c.g, c.b); } }
+      const top = cloth('carousel', pos, col); top.position.set(x, y0, z); floodlit(top.material, .7); spin.push(top);
+      for (let k = 0; k < 10; k++) GLOWS.push([x + Math.cos(k / 10 * TAU) * 6.6, y0 + 4.4, z + Math.sin(k / 10 * TAU) * 6.6, 2, '#ffe0a0']);
+    }
+    // The turning part: two rims, lattice between them, and cable spokes.
+    const pos = [], add = g => { const q = g.index ? g.toNonIndexed() : g; pos.push(...q.attributes.position.array); };
+    const bar = (a, b, w) => { const p = new THREE.Vector3(...a), v = new THREE.Vector3(...b).sub(p), l = v.length(), m = p.clone().addScaledVector(v, .5); add(new THREE.CylinderGeometry(w, w, l, 5, 1, true).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize())).translate(m.x, m.y, m.z)); };
+    const on = (a, r, z) => [Math.cos(a) * r, Math.sin(a) * r, z];
+    for (const z of [-1.7, 1.7]) { add(new THREE.TorusGeometry(R, .26, 6, 108).translate(0, 0, z)); add(new THREE.TorusGeometry(R - 3, .16, 5, 72).translate(0, 0, z)); }
+    for (let k = 0; k < CABINS; k++) {
+      const a = k / CABINS * TAU, b = (k + .5) / CABINS * TAU, d = (k + 1) / CABINS * TAU;
+      bar(on(a, R, -1.7), on(a, R, 1.7), .15); bar(on(a, R - 3, -1.7), on(a, R - 3, 1.7), .1);
+      for (const s of [-1, 1]) { bar(on(a, 1.2, s * 3), on(a, R - 3, s * 1.7), .07); bar(on(a, R - 3, s * 1.7), on(b, R, s * 1.7), .09); bar(on(b, R, s * 1.7), on(d, R - 3, s * 1.7), .09); }
+    }
+    for (const s of [-1, 1]) add(new THREE.CylinderGeometry(2.1, 2.1, .5, 24).rotateX(Math.PI / 2).translate(0, 0, s * 3));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+    const wheel = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: WHITE, roughness: .5 }));
+    floodlit(wheel.material, .04);
+    // Coloured lights along the spokes and rims, running outwards.
+    const at = [], from = [];
+    for (let k = 0; k < CABINS; k++) for (const s of [-1, 1]) for (let r = 3; r < R - 3; r += SMALL ? 2 : 1.3) { at.push(...on(k / CABINS * TAU, r, s * (3 - 1.3 * r / (R - 3)))); from.push(r / R, k / CABINS); }
+    for (let k = 0; k < 216; k++) for (const s of [-1, 1]) { at.push(...on(k / 216 * TAU, R, s * 2)); from.push(1, k / 216); }
+    const led = new THREE.BufferGeometry(); led.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); led.setAttribute('from', new THREE.Float32BufferAttribute(from, 2));
+    const leds = new THREE.Points(led, new THREE.PointsMaterial({ map: HALO, size: SMALL ? 3.2 : 2.6, transparent: true, depthWrite: false, fog: false, toneMapped: false }));
+    leds.material.onBeforeCompile = s => {
+      s.uniforms.beat = TIME;
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 from;\nvarying vec2 vFrom;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vFrom = from;').replace('#include <logdepthbuf_vertex>', 'gl_PointSize = max( gl_PointSize, 3.0 );\n#include <logdepthbuf_vertex>');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float beat;\nvarying vec2 vFrom;').replace('#include <color_fragment>', `#include <color_fragment>
+        float petal = abs( fract( vFrom.y * 6.0 ) - .5 );
+        vec3 hue = clamp( abs( mod( ( vFrom.x * .55 + petal * .5 - beat * .05 ) * 6.0 + vec3( 0.0, 4.0, 2.0 ), 6.0 ) - 3.0 ) - 1.0, 0.0, 1.0 );
+        diffuseColor.a = min( 1.0, diffuseColor.a * 2.2 );
+        diffuseColor.rgb = mix( vec3( 1.0 ), hue, .9 ) * ( .85 + .15 * sin( vFrom.x * 16.0 - beat * 2.4 ) );`);
+    };
+    const turning = new THREE.Group(); turning.position.set(cx, HUB, cz); turning.name = 'ojo-wheel';
+    wheel.name = 'ojo-rim'; wheel.castShadow = wheel.receiveShadow = true; leds.name = 'ojo-lights';
+    turning.add(wheel, leds); map.add(turning); NIGHT.push([leds, 1]); leds.renderOrder = 3;
+    // Cabins hang from the rim and stay upright.
+    const cp = [], cc = [], cabin = (geo, color) => { const q = geo.index ? geo.toNonIndexed() : geo, n = q.attributes.position.count, c = new THREE.Color(color); cp.push(...q.attributes.position.array); for (let k = 0; k < n; k++) cc.push(c.r, c.g, c.b); };
+    cabin(new THREE.BoxGeometry(1.9, .75, 2.1).translate(0, -2.25, 0), '#ffffff'); cabin(new THREE.BoxGeometry(1.8, 1, 2).translate(0, -1.4, 0), '#26343c'); cabin(new THREE.CylinderGeometry(.75, 1.25, .5, 8).translate(0, -.68, 0), '#ffffff'); cabin(new THREE.CylinderGeometry(.09, .09, .5, 5).translate(0, -.25, 0), '#d5dadb');
+    const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3)); cg.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3)); cg.computeVertexNormals();
+    const cabins = new THREE.InstancedMesh(cg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .4 }), CABINS), M = new THREE.Matrix4();
+    for (let k = 0; k < CABINS; k++) cabins.setColorAt(k, new THREE.Color(['#e0483b', '#f2b632', '#3b86c8', '#4fa564', '#f4f6f6', '#8e5fb0'][k % 6]));
+    floodlit(cabins.material, .45);
+    cabins.name = 'ojo-cabins'; cabins.castShadow = true; cabins.frustumCulled = false; map.add(cabins);
+    const go = t => {
+      const a = t * TAU / 200; turning.rotation.z = a;
+      for (let k = 0; k < CABINS; k++) { const q = a + k / CABINS * TAU; cabins.setMatrixAt(k, M.makeRotationZ(Math.sin(t * .9 + k) * .025).setPosition(cx + Math.cos(q) * R, HUB + Math.sin(q) * R, cz)); }
+      cabins.instanceMatrix.needsUpdate = true;
+      spin.forEach((m, k) => { m.rotation.y = t * (k ? -.35 : .4); });
+    };
+    MOVERS.push(go); go(0);
+    GLOWS.push([cx, HUB, cz, 70, '#3a3560']);
+  }
+
   { // Boats offshore. Hulls and wakes are illustrative; each follows a slow oval over open water.
     const fleet = [], deep = (x, z) => !onLand(x, z) && coastDistance(x, z, 60) > 55 && x > 20 && x < X1 - 20 && z > Z0 + 15 && z < 1000;
     for (let k = 0; fleet.length < (SMALL ? 14 : 24) && k < 900; k++) {
@@ -1949,7 +2027,7 @@ const focus = controls.target;
 const RX = X1 / 2, RZ = DEEP / 2, ROOFS = new Float32Array(RX * RZ);
 const roofRow = z => Math.floor((z - Z0) / 2);
 {
-  const geo = parts('tile-roofs', 'flat-roofs', 'zinc-roofs', 'port-objects', 'landmarks', 'stadium', 'church').map(m => m.geometry.attributes.position);
+  const geo = parts('tile-roofs', 'flat-roofs', 'zinc-roofs', 'port-objects', 'landmarks', 'stadium', 'church', 'ojo').map(m => m.geometry.attributes.position);
   for (const p of geo) for (let k = 0; k < p.count; k += 3) {
     const xs = [0, 1, 2].map(i => p.getX(k + i)), zs = [0, 1, 2].map(i => p.getZ(k + i));
     const y = Math.max(p.getY(k), p.getY(k + 1), p.getY(k + 2));
@@ -2168,7 +2246,7 @@ const LABELS = [];                     // { sprite, px: height on screen, tall: 
     let top = surface(p.x, p.z);
     for (let j = roofRow(p.z - p.r); j <= roofRow(p.z + p.r); j++) for (let i = Math.floor((p.x - p.r) / 2); i <= (p.x + p.r) / 2; i++)
       if (i >= 0 && j >= 0 && i < RX && j < RZ) top = Math.max(top, ROOFS[j * RX + i]);
-    label(p.es[0], p.x, top + 2.5, p.z, make([p[lang][0]], 14, 'rgba(23,50,60,.86)'), { range: p.range, solid: false });
+    label(p.es[0], p.x, (p.top ?? top) + 2.5, p.z, make([p[lang][0]], 14, 'rgba(23,50,60,.86)'), { range: p.range, solid: false });
     p.label = LABELS.at(-1);
     p.label.place = k;
   });
@@ -2218,7 +2296,7 @@ function roofFloor(x, z) {
   return i < 0 || j < 0 || i >= RX || j >= RZ ? 0 : ROOFS[j * RX + i] + EYE;
 }
 const focusHeight = () =>             // just above the ground up close, sea level from afar
-  (surface(focus.x + HALF, focus.z + HALF) + 5) * (1 - smooth(300, 1000, camera.position.distanceTo(focus)));
+  (surface(focus.x + HALF, focus.z + HALF) + (chosen >= 0 && Math.hypot(PLACES[chosen].x - HALF - focus.x, PLACES[chosen].z - HALF - focus.z) < 4 ? PLACES[chosen].eye ?? 5 : 5)) * (1 - smooth(300, 1000, camera.position.distanceTo(focus)));
 
 // Both points shift together, so the viewing angle never jumps.
 const EDGES = { west: -HALF, east: X1 - HALF, north: Z0 - HALF, south: Z1 - HALF };   // world coordinates
@@ -2341,7 +2419,7 @@ function fly(dt) {
   if (flight.t === 1) flight = null;
 }
 // Guided tour: flies from place to place until someone takes over.
-const ROUTE = [8, 0, 7, 1, 6, 16, 12, 15, 13, 14];                      // indexes in PLACES, from west to east
+const ROUTE = [8, 0, 7, 1, 6, 16, 17, 12, 15, 13, 14];                      // indexes in PLACES, from west to east
 let touring = -1, waitFor = 0;
 function tour(on) {
   touring = on ? 0 : -1; waitFor = 0;
@@ -2385,7 +2463,7 @@ function choose(k, visit) {            // k = -1 closes the card
 }
 function approach() {
   const p = PLACES[chosen], tall = innerWidth <= 640 ? 1.25 : 1;     // narrow screens stand further back
-  flyTo(p.x, surface(p.x, p.z) + 3, p.z, new THREE.Vector3(...p.from).multiplyScalar(tall));
+  flyTo(p.x, surface(p.x, p.z) + (p.eye ?? 3), p.z, new THREE.Vector3(...p.from).multiplyScalar(tall));
 }
 $('go').addEventListener('click', approach);
 $('next').addEventListener('click', () => choose((chosen + 1) % PLACES.length, true));
@@ -2408,10 +2486,15 @@ function placeAt(px, py) {
     const s = (y - PEAK) / -sight.y;
     x += sight.x * s; y -= y - PEAK; z += sight.z * s;
   }
+  let mz0 = z + HALF;
   for (let k = 0; k < 6000; k++, x += sight.x * 1.5, y += sight.y * 1.5, z += sight.z * 1.5) {
     if (y < 0 || y > PEAK) return -1;
     const mx = x + HALF, mz = z + HALF;
     if (mx < 0 || mz < Z0 || mx >= X1 || mz >= Z1) continue;
+    // An open wheel lets the line of sight through, so its whole disc counts as solid.
+    const wheel = PLACES.findIndex(p => p.disc && (mz0 - p.z) * (mz - p.z) <= 0 && Math.hypot(mx - p.x, y - surface(p.x, p.z) - p.disc) < p.disc);
+    mz0 = mz;
+    if (wheel >= 0) return wheel;
     if (y > Math.max(surface(mx, mz), ROOFS[roofRow(mz) * RX + Math.floor(mx / 2)])) continue;
     const hit = p => p.near ? Math.hypot(p.x - mx, p.z - mz) < p.near : inside(p.ring, mx, mz) || !p.last && edgeDistance(p.ring, mx, mz) < 2;
     const first = PLACES.findIndex(p => !p.last && hit(p));          // small places before the park and port around them
@@ -4881,7 +4964,10 @@ const EAST_AREAS = [
 ["pitch","#4c7f9c",[4378.8,365.4,4381.4,387.8,4396.2,386.1,4393.6,363.8]],
 ["parking","#8b8983",[1134.6,274.4,1136.6,318.3,1197.4,311.3,1193.1,279.0,1178.2,278.9,1178.4,270.8]],
 ["parking","#8b8983",[3648.8,188.1,3642.0,208.2,3631.8,205.1,3628.0,217.1,3638.3,220.5,3628.5,250.2,3665.2,249.9,3682.7,199.4]],
-["parking","#8b8983",[3639.3,3.8,3677.7,122.7,3793.8,70.5,3843.7,52.0,3819.4,-36.9,3752.6,-37.7,3709.1,-27.9,3676.2,-14.6]]
+["parking","#8b8983",[3639.3,3.8,3677.7,122.7,3793.8,70.5,3843.7,52.0,3819.4,-36.9,3752.6,-37.7,3709.1,-27.9,3676.2,-14.6]],
+["Ojo","#8a6a78",[3239,206,3300,203,3310,212,3309,240,3280,242,3240,238]],
+["Ojo","#efece4",[3310,212,3340,208,3341,232,3337,252,3311,253]],
+["Ojo","#c4504a",[3341,230,3366,228,3368,254,3337,256,3337,252]]
 ];
 const STANDS = [3515.7, 214.8, 3461.6, 127.2, 3446.5, 137.1, 3497.4, 220.1, 3503.8, 228.5, 3511.2, 235.0, 3523.2, 241.1, 3536.7, 242.3, 3548.0, 242.0, 3559.0, 236.5, 3568.6, 227.9, 3633.3, 155.0, 3620.0, 142.6, 3551.0, 218.9, 3542.0, 223.3, 3532.2, 223.4, 3523.3, 221.1, 3515.7, 214.8];
 const PITCH = [3461.6, 127.2, 3515.7, 214.8, 3523.3, 221.1, 3532.2, 223.4, 3542.0, 223.3, 3551.0, 218.9, 3620.0, 142.6, 3589.6, 109.9, 3553.2, 84.2, 3529.1, 82.7, 3489.5, 102.0, 3461.6, 127.2];
