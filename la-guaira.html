@@ -106,7 +106,7 @@
   <div class="row"><button id="prev" class="soft" type="button" data-label="prev">‹</button><button id="go" class="main" type="button" data-t="go">Verlo de cerca</button><button id="next" class="soft" type="button" data-label="next">›</button></div>
   <button id="shut" class="shut" type="button" data-label="close">×</button>
 </section>
-<details id="info" class="hud"><summary data-t="sources">Fuentes de datos</summary><div data-t="credits">El mapa no muestra los daños ni los cambios posteriores a los terremotos. Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa: OpenStreetMap y datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Rótulos: solo los nombres de calle presentes en los datos · Fuera del centro, alturas medidas por satélite (Google Open Buildings 2.5D Temporal, 2023); las demás, estimadas · Encavas, tráfico, peatones, kioscos, paradas, aviones, grúas, contenedores, rocas, autobuses, coches, barcos, aves, farolas y depósitos de agua ilustrativos · Estadio: contorno real y medidas publicadas del campo; gradas, techo, colores, torres de luz y pizarra, ilustrativos · Noria: posición, altura y cabinas reales; estructura, orientación y colores, ilustrativos · Iglesia de Macuto: contorno real, aspecto ilustrativo · Cielo, nubes, oleaje y luces nocturnas, ilustrativos · Densidad de la vegetación según Sentinel-2; posición y especie de cada árbol, ilustrativas · Laderas: materiales según descripciones publicadas, no casa por casa · Casa Guipuzcoana, Catedral y Castillete: contorno real, detalle según descripciones de guiaccs.com e IAM Venezuela · Textos de los lugares: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela y Wikipedia · Contenedores situados según Sentinel-2; las grúas pórtico del puerto quedan 1 km al oeste, fuera del mapa</div></details>
+<details id="info" class="hud"><summary data-t="sources">Fuentes de datos</summary><div data-t="credits">El mapa no muestra los daños ni los cambios posteriores a los terremotos. Historia: Registro del Patrimonio Cultural, Ministerio de Cultura, IAM Venezuela, Fundación Empresas Polar, Guía CCS, fundaayc, Revista Fairway, USGS, Wikipedia y prensa local; las fechas varían según la fuente · Fortín San Carlos: contorno real; alturas y casas interiores, ilustrativas · Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa: OpenStreetMap y datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Rótulos: solo los nombres de calle presentes en los datos · Fuera del centro, alturas medidas por satélite (Google Open Buildings 2.5D Temporal, 2023); las demás, estimadas · Encavas, tráfico, peatones, kioscos, paradas, aviones, grúas, contenedores, rocas, autobuses, coches, barcos, aves, farolas y depósitos de agua ilustrativos · Estadio: contorno real y medidas publicadas del campo; gradas, techo, colores, torres de luz y pizarra, ilustrativos · Noria: posición, altura y cabinas reales; estructura, orientación y colores, ilustrativos · Iglesia de Macuto: contorno real, aspecto ilustrativo · Cielo, nubes, oleaje y luces nocturnas, ilustrativos · Densidad de la vegetación según Sentinel-2; posición y especie de cada árbol, ilustrativas · Laderas: materiales según descripciones publicadas, no casa por casa · Casa Guipuzcoana, Catedral y Castillete: contorno real, detalle según descripciones de guiaccs.com e IAM Venezuela · Textos de los lugares: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela y Wikipedia · Contenedores situados según Sentinel-2; las grúas pórtico del puerto quedan 1 km al oeste, fuera del mapa</div></details>
 <div id="stick" class="hud" aria-hidden="true"><div id="knob"></div></div>
 <button id="reset" class="hud" type="button" data-title="keyR" data-t="reset">Reiniciar vista</button>
 <button id="mood" class="hud" type="button" data-title="keyL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path/></svg><span></span></button>
@@ -139,7 +139,7 @@ const TEXT = {
     touch: [['Un dedo', 'Mirar alrededor; a ras de suelo, también hacia el cielo'], ['Palanca', 'Moverte'], ['Pellizcar', 'Acercarte y alejarte'], ['Tocar un lugar', 'Leer su historia']],
     moods: ['Día', 'Atardecer', 'Noche'], light: (now, next) => `Luz: ${now}. Cambiar a ${next}`,
     noWebgl: 'Este navegador no pudo iniciar WebGL, necesario para ver el mapa 3D.', failed: 'No se pudo cargar el mapa. Recarga la página para intentarlo de nuevo.',
-    credits: 'El mapa no muestra los daños ni los cambios posteriores a los terremotos. Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa: OpenStreetMap y datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Rótulos: solo los nombres de calle presentes en los datos · Fuera del centro, alturas medidas por satélite (Google Open Buildings 2.5D Temporal, 2023); las demás, estimadas · Encavas, tráfico, peatones, kioscos, paradas, aviones, grúas, contenedores, rocas, autobuses, coches, barcos, aves, farolas y depósitos de agua ilustrativos · Estadio: contorno real y medidas publicadas del campo; gradas, techo, colores, torres de luz y pizarra, ilustrativos · Noria: posición, altura y cabinas reales; estructura, orientación y colores, ilustrativos · Iglesia de Macuto: contorno real, aspecto ilustrativo · Cielo, nubes, oleaje y luces nocturnas, ilustrativos · Densidad de la vegetación según Sentinel-2; posición y especie de cada árbol, ilustrativas · Laderas: materiales según descripciones publicadas, no casa por casa · Casa Guipuzcoana, Catedral y Castillete: contorno real, detalle según descripciones de guiaccs.com e IAM Venezuela · Textos de los lugares: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela y Wikipedia · Contenedores situados según Sentinel-2; las grúas pórtico del puerto quedan 1 km al oeste, fuera del mapa'
+    credits: 'El mapa no muestra los daños ni los cambios posteriores a los terremotos. Historia: Registro del Patrimonio Cultural, Ministerio de Cultura, IAM Venezuela, Fundación Empresas Polar, Guía CCS, fundaayc, Revista Fairway, USGS, Wikipedia y prensa local; las fechas varían según la fuente · Fortín San Carlos: contorno real; alturas y casas interiores, ilustrativas · Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa: OpenStreetMap y datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Rótulos: solo los nombres de calle presentes en los datos · Fuera del centro, alturas medidas por satélite (Google Open Buildings 2.5D Temporal, 2023); las demás, estimadas · Encavas, tráfico, peatones, kioscos, paradas, aviones, grúas, contenedores, rocas, autobuses, coches, barcos, aves, farolas y depósitos de agua ilustrativos · Estadio: contorno real y medidas publicadas del campo; gradas, techo, colores, torres de luz y pizarra, ilustrativos · Noria: posición, altura y cabinas reales; estructura, orientación y colores, ilustrativos · Iglesia de Macuto: contorno real, aspecto ilustrativo · Cielo, nubes, oleaje y luces nocturnas, ilustrativos · Densidad de la vegetación según Sentinel-2; posición y especie de cada árbol, ilustrativas · Laderas: materiales según descripciones publicadas, no casa por casa · Casa Guipuzcoana, Catedral y Castillete: contorno real, detalle según descripciones de guiaccs.com e IAM Venezuela · Textos de los lugares: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela y Wikipedia · Contenedores situados según Sentinel-2; las grúas pórtico del puerto quedan 1 km al oeste, fuera del mapa'
   },
   en: { watch: 'Watch the tour', tour: 'Tour', stop: 'Stop',
     title: 'La Guaira before the 2026 earthquakes — 3D map', other: 'Español', loading: 'Loading the map…',
@@ -151,7 +151,7 @@ const TEXT = {
     touch: [['One finger', 'Look around; at street level, up at the sky too'], ['Joystick', 'Move'], ['Pinch', 'Zoom in and out'], ['Tap a place', 'Read its story']],
     moods: ['Day', 'Sunset', 'Night'], light: (now, next) => `Light: ${now}. Switch to ${next}`,
     noWebgl: 'This browser could not start WebGL, which the 3D map needs.', failed: 'The map could not be loaded. Reload the page to try again.',
-    credits: "The map does not show the damage or changes after the earthquakes. Elevation: SRTM (NASA/USGS) via Terrain Tiles · Coast: OpenStreetMap and modified Copernicus Sentinel-2 data (2024) · Streets and buildings: © OpenStreetMap contributors, Overture Maps, Google Open Buildings and Microsoft · Street signs: only the names present in the data · Outside the centre, heights measured by satellite (Google Open Buildings 2.5D Temporal, 2023); the rest are estimates · Encava buses, traffic, people, kiosks, bus stops, planes, cranes, containers, rocks, buses, cars, boats, birds, street lamps and water tanks are illustrative · Stadium: real outline and published field dimensions; stands, roof, colours, light towers and scoreboard are illustrative · Ferris wheel: real position, height and cabins; structure, orientation and colours are illustrative · Macuto church: real outline, illustrative look · Sky, clouds, waves and night lights are illustrative · Vegetation density from Sentinel-2; the position and species of each tree are illustrative · Hillsides: materials follow published descriptions, not house by house · Casa Guipuzcoana, Cathedral and Castillete: real outline, details from descriptions by guiaccs.com and IAM Venezuela · Place descriptions: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela and Wikipedia · Containers placed from Sentinel-2; the port's gantry cranes are 1 km to the west, off the map"
+    credits: "The map does not show the damage or changes after the earthquakes. History: Registro del Patrimonio Cultural, Ministry of Culture, IAM Venezuela, Fundación Empresas Polar, Guía CCS, fundaayc, Revista Fairway, USGS, Wikipedia and local press; dates vary between sources · Fortín San Carlos: real outline; heights and inner houses are illustrative · Elevation: SRTM (NASA/USGS) via Terrain Tiles · Coast: OpenStreetMap and modified Copernicus Sentinel-2 data (2024) · Streets and buildings: © OpenStreetMap contributors, Overture Maps, Google Open Buildings and Microsoft · Street signs: only the names present in the data · Outside the centre, heights measured by satellite (Google Open Buildings 2.5D Temporal, 2023); the rest are estimates · Encava buses, traffic, people, kiosks, bus stops, planes, cranes, containers, rocks, buses, cars, boats, birds, street lamps and water tanks are illustrative · Stadium: real outline and published field dimensions; stands, roof, colours, light towers and scoreboard are illustrative · Ferris wheel: real position, height and cabins; structure, orientation and colours are illustrative · Macuto church: real outline, illustrative look · Sky, clouds, waves and night lights are illustrative · Vegetation density from Sentinel-2; the position and species of each tree are illustrative · Hillsides: materials follow published descriptions, not house by house · Casa Guipuzcoana, Cathedral and Castillete: real outline, details from descriptions by guiaccs.com and IAM Venezuela · Place descriptions: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela and Wikipedia · Containers placed from Sentinel-2; the port's gantry cranes are 1 km to the west, off the map"
   }
 };
 // Landmarks. x, z: where the name floats; r: radius searched for the highest roof; range: how far
@@ -201,8 +201,8 @@ const PLACES = [   // the last twelve lie beyond the old map
     es: ['Estadio Jorge Luis García Carneiro', 'Estadio de béisbol frente al mar, sede de los Tiburones de La Guaira, abierto en 2020 como Fórum La Guaira. Tiene capacidad para unas 14.300 personas y fue una de las sedes de la Serie del Caribe de 2023.'],
     en: ['Jorge Luis García Carneiro Stadium', 'A seaside baseball stadium, home of the Tiburones de La Guaira, opened in 2020 as the Fórum La Guaira. It holds about 14,300 people and was one of the venues of the 2023 Caribbean Series.'] },
   { x: 4426, z: -36, r: 14, range: 700, from: [58, 44, -92], ring: EAST_RINGS.church,
-    es: ['Iglesia San Bartolomé de Macuto', 'La parroquia de San Bartolomé de Macuto fue fundada el 24 de agosto de 1740. Fuentes locales atribuyen el templo actual al gobierno de Guzmán Blanco, hacia 1883.'],
-    en: ['Church of San Bartolomé, Macuto', 'The parish of San Bartolomé de Macuto was founded on 24 August 1740. Local sources credit the present church to the Guzmán Blanco government, around 1883.'] },
+    es: ['Iglesia San Bartolomé de Macuto', 'La parroquia de San Bartolomé de Macuto fue fundada el 24 de agosto de 1740. El templo actual es de los años cincuenta y sustituyó a uno levantado en 1883.'],
+    en: ['Church of San Bartolomé, Macuto', 'The parish of San Bartolomé de Macuto was founded on 24 August 1740. The present church dates from the 1950s and replaced one built in 1883.'] },
   { x: 4573, z: -84, r: 3, range: 620, from: [-62, 34, -78], ring: EAST_RINGS.palomas,
     es: ['Plaza Las Palomas', 'Plaza de Macuto junto al mar, conocida por sus palomas. En los años cincuenta, los arquitectos Galia y Alcock unieron el casco de Macuto con el mar mediante el paseo de Las Palomas.'],
     en: ['Plaza Las Palomas', 'A seaside square in Macuto, known for its pigeons. In the 1950s the architects Galia and Alcock joined old Macuto to the sea with the Las Palomas promenade.'] },
@@ -222,8 +222,8 @@ const PLACES = [   // the last twelve lie beyond the old map
     es: ['Terminal Especializado de Contenedores', 'Terminal del puerto inaugurado el 28 de abril de 2017. Cuenta con seis grúas pórtico de muelle para descargar grandes barcos.'],
     en: ['Specialised Container Terminal', 'A port terminal opened on 28 April 2017. It has six ship-to-shore gantry cranes for unloading large vessels.'] },
   { x: -10975, z: 140, r: 12, range: 4200, from: [-170, 120, -240], near: 90,
-    es: ['Catia La Mar', 'Ciudad costera al oeste del aeropuerto, con playas, balneario y puerto. Su nombre recuerda al cacique Catia.'],
-    en: ['Catia La Mar', 'A coastal city west of the airport, with beaches and a harbour. Its name recalls the indigenous chief Catia.'] },
+    es: ['Catia La Mar', 'Ciudad costera al oeste del aeropuerto, con playas, balneario y puerto. Su nombre recuerda al cacique Catia, según la tradición.'],
+    en: ['Catia La Mar', 'A coastal city west of the airport, with beaches and a harbour. By tradition, its name recalls the indigenous chief Catia.'] },
   { x: -12200, z: 1800, r: 30, range: 4200, from: [-240, 190, -330], near: 190,
     es: ['Escuela Naval de Venezuela', 'Academia donde se forman los oficiales de la Armada venezolana. Su antecedente es la Escuela Náutica creada en el puerto de La Guaira en 1811.'],
     en: ['Venezuelan Naval School', 'The academy that trains the officers of the Venezuelan Navy. Its forerunner was the Nautical School created in the port of La Guaira in 1811.'] },
@@ -240,8 +240,8 @@ const PLACES = [   // the last twelve lie beyond the old map
     es: ['Los Corales', 'Urbanización que nació como barrio de quintas de playa sobre la antigua hacienda Nepecuay. El deslave de diciembre de 1999 sepultó buena parte del sector bajo el lodo y las rocas.'],
     en: ['Los Corales', 'A district that began as beach villas on the former Nepecuay estate. The debris flows of December 1999 buried much of it under mud and boulders.'] },
   { x: 10780, z: -900, r: 6, range: 3600, from: [-330, 240, -420], near: 260, last: true, ring: [[10100, -1100], [10700, -1320], [11410, -900], [11300, -520], [10500, -540]],
-    es: ['Campo de golf de Caraballeda', 'Campo de 18 hoyos abierto en 1948, según las guías de golf. Ocupa el corazón de la urbanización Caribe, al pie de la montaña.'],
-    en: ['Caraballeda Golf Course', 'An 18-hole course opened in 1948, according to golf guides. It fills the heart of the Caribe district, at the foot of the mountain.'] },
+    es: ['Campo de golf de Caraballeda', 'Campo de 18 hoyos abierto en 1953. Ocupa el corazón de la urbanización Caribe, al pie de la montaña.'],
+    en: ['Caraballeda Golf Course', 'An 18-hole course opened in 1953. It fills the heart of the Caribe district, at the foot of the mountain.'] },
   { x: 10250, z: -1880, r: 30, range: 4200, from: [-250, 170, -330], near: 200,
     es: ['Marina de Caraballeda', 'Puerto deportivo junto al antiguo hotel Macuto Sheraton, que abrió en 1963 y fue el primer Sheraton de América Latina. El deslave de 1999 dejó el hotel abandonado.'],
     en: ['Caraballeda Marina', 'A yacht harbour beside the former Macuto Sheraton hotel, which opened in 1963 as the first Sheraton in Latin America. The 1999 debris flows left the hotel abandoned.'] },
@@ -251,6 +251,156 @@ const PLACES = [   // the last twelve lie beyond the old map
   { x: 13020, z: -885, r: 10, range: 4200, from: [-190, 130, -250], near: 160,
     es: ['Tanaguarena', 'Sector playero en el extremo este de Caraballeda, con un club junto al mar. Aquí termina este mapa; la costa continúa hacia Naiguatá.'],
     en: ['Tanaguarena', 'A beach district at the eastern end of Caraballeda, with a seaside club. This map ends here; the coast goes on towards Naiguatá.'] }];
+PLACES.push(
+  { x: 390, z: 1451, r: 26, range: 1500, from: [-84, 66, -92], near: 40,
+    es: ['Fortín San Carlos', 'La fortificación más alta de las defensas de La Guaira, en el cerro Las Tunas. Tiene forma de estrella, con cuatro baluartes, y vigilaba el Camino de los Españoles hacia Caracas.'],
+    en: ['Fortín San Carlos', 'The highest of La Guaira’s defences, on Las Tunas hill. It is star-shaped, with four bastions, and guarded the Spanish road to Caracas.'] },
+  { x: 6083, z: 30, r: 20, range: 1100, from: [92, 74, -120], near: 42,
+    es: ['Antigua estación El Cojo', 'Estación del teleférico que unía Macuto con Caracas por encima de la montaña. La proyectó el arquitecto Alejandro Pietri y se inauguró en diciembre de 1956.'],
+    en: ['Former El Cojo station', 'Station of the cable car that linked Macuto with Caracas over the mountain. It was designed by the architect Alejandro Pietri and opened in December 1956.'] },
+  { x: 10005, z: -500, r: 16, range: 1500, from: [-90, 74, -130], near: 36,
+    es: ['Plaza Bolívar de Caraballeda', 'Centro del pueblo de Caraballeda, junto a la iglesia de Nuestra Señora de La Candelaria. La Caraballeda del siglo XVI fue el primer puerto de Caracas, antes que La Guaira.'],
+    en: ['Plaza Bolívar, Caraballeda', 'The centre of Caraballeda town, beside the church of Nuestra Señora de La Candelaria. The Caraballeda of the 16th century was the first port of Caracas, before La Guaira.'] });
+// Further history, by place: Spanish, then English. Where sources disagree, the text says so.
+for (const [k, es, en] of [
+  [1, ['1630: La Guaira tiene ya su primera iglesia. El templo que la siguió quedó en ruinas con el terremoto de 1812.',
+    '1847–1857: se construye el edificio actual sobre las ruinas del Hospicio de San Juan de Dios. Se bendice el 8 de octubre de 1857.',
+    '1960: se declara Monumento Histórico Nacional.',
+    '1970: Pablo VI crea la Diócesis de La Guaira y el templo pasa a ser catedral.'],
+   ['1630: La Guaira already has its first church. The one that followed was left in ruins by the 1812 earthquake.',
+    '1847–1857: the present building goes up on the ruins of the San Juan de Dios hospice. It is blessed on 8 October 1857.',
+    '1960: it is declared a National Historic Monument.',
+    '1970: Paul VI creates the Diocese of La Guaira and the church becomes a cathedral.']],
+  [3, ['Hacia 1590: fuentes locales atribuyen al gobernador Diego de Osorio el primer almacén de pólvora.',
+    'Mediados del siglo XVIII: se levanta el edificio que se conserva. Las fuentes dan 1758 o 1760.',
+    'Las descripciones hablan de una nave de unos 10 por 30 metros, con muros muy gruesos y techo abovedado. Cabían 3.000 quintales de pólvora.',
+    '1779: se rodea de un terraplén que lo ocultaba desde el mar y lo protegía de los cañones de los barcos.',
+    '1976: se declara Monumento Histórico Nacional.'],
+   ['Around 1590: local sources credit Governor Diego de Osorio with the first powder store.',
+    'Mid-18th century: the surviving building goes up. Sources give 1758 or 1760.',
+    'Descriptions speak of a hall some 10 by 30 metres, with very thick walls and a vaulted roof. It held 3,000 quintals of gunpowder.',
+    '1779: an earth bank is raised around it, hiding it from the sea and shielding it from ships’ cannon.',
+    '1976: it is declared a National Historic Monument.']],
+  [7, ['1786: José María Vargas nace en La Guaira el 10 de marzo.',
+    '1797: se descubre en La Guaira la conspiración de Manuel Gual y José María España, que buscaba una república independiente. España fue ejecutado en Caracas en 1799.',
+    '1827: Vargas es elegido rector de la Universidad de Caracas, el primer médico en ese cargo.',
+    '1835: se convierte en el primer presidente civil de Venezuela. Dejó el cargo en 1836.',
+    '1854: muere en Nueva York.'],
+   ['1786: José María Vargas is born in La Guaira on 10 March.',
+    '1797: the conspiracy of Manuel Gual and José María España, which sought an independent republic, is uncovered in La Guaira. España was executed in Caracas in 1799.',
+    '1827: Vargas is elected rector of the University of Caracas, the first physician to hold the post.',
+    '1835: he becomes Venezuela’s first civilian president. He left office in 1836.',
+    '1854: he dies in New York.']],
+  [8, ['1589: el gobernador Diego de Osorio dicta las ordenanzas del puerto. Es la fecha oficial de fundación, aunque ya se desembarcaba aquí desde antes.',
+    '1812: Francisco de Miranda es detenido en La Guaira en la madrugada del 31 de julio por un grupo de oficiales en el que estaba Simón Bolívar.',
+    '1883: el ferrocarril une el puerto con Caracas. Funcionó hasta que las tormentas de 1951 dañaron la vía.',
+    '1885: una firma inglesa obtiene la concesión por 99 años y construye el rompeolas. La primera sección abre en 1889.',
+    '1936–1937: el Estado venezolano recupera el puerto.'],
+   ['1589: Governor Diego de Osorio issues the port’s ordinances. This is the official founding date, though ships had landed here before.',
+    '1812: Francisco de Miranda is arrested in La Guaira in the early hours of 31 July by a group of officers that included Simón Bolívar.',
+    '1883: the railway links the port with Caracas. It ran until the storms of 1951 damaged the line.',
+    '1885: an English firm wins a 99-year concession and builds the breakwater. The first section opens in 1889.',
+    '1936–1937: the Venezuelan state takes the port back.']],
+  [12, ['1962: nacen los Tiburones de La Guaira. Durante décadas jugaron en Caracas, en el Estadio Universitario.',
+    '2020: el estadio abre el 5 de enero, y el equipo tiene por fin casa en su propio litoral.',
+    '2023–2024: los Tiburones ganan la liga venezolana, su primer título desde la temporada 1985–1986.'],
+   ['1962: the Tiburones de La Guaira are born. For decades they played in Caracas, at the Estadio Universitario.',
+    '2020: the stadium opens on 5 January, and the team finally has a home on its own coast.',
+    '2023–2024: the Tiburones win the Venezuelan league, their first title since the 1985–1986 season.']],
+  [13, ['1740: se funda la parroquia de San Bartolomé de Macuto.',
+    '1799: José María España, que había sido autoridad de Macuto, regresa en secreto y se esconde en su casa del pueblo. Fue capturado y ejecutado ese mismo año.',
+    '1883: el gobierno de Guzmán Blanco levanta un templo, que desapareció con las obras de los años cincuenta.',
+    '1954: se bendice la iglesia actual, según una fuente local.'],
+   ['1740: the parish of San Bartolomé de Macuto is founded.',
+    '1799: José María España, once an official in Macuto, returns in secret and hides in his house in the town. He was captured and executed that same year.',
+    '1883: the Guzmán Blanco government builds a church, which was lost to the public works of the 1950s.',
+    '1954: the present church is blessed, according to a local source.']],
+  [14, ['1877: el presidente Guzmán Blanco viaja a Macuto a inaugurar su balneario, con baños, parques y acueducto. El pueblo se vuelve el lugar de descanso de Caracas.',
+    'Década de 1880: el tren llega a Macuto, y Guzmán Blanco se hace construir aquí una casona, La Guzmania.',
+    'Principios del siglo XX: se abren los primeros hoteles modernos.',
+    '1999: el deslave de diciembre golpea duramente el pueblo y su paseo.'],
+   ['1877: President Guzmán Blanco travels to Macuto to open its seaside resort, with baths, parks and an aqueduct. The town becomes the place where Caracas goes to rest.',
+    '1880s: the railway reaches Macuto, and Guzmán Blanco has a mansion built here, La Guzmania.',
+    'Early 20th century: the first modern hotels open.',
+    '1999: the debris flows of December hit the town and its promenade hard.']],
+  [15, ['1921: Armando Reverón se instala en Macuto con Juanita Ríos y empieza a levantar El Castillete con sus propias manos.',
+    'Allí pintó la luz del litoral en cuadros casi blancos, y fabricó muñecas y objetos con materiales humildes.',
+    '1999: el deslave destruye El Castillete.',
+    'Los intentos de reconstruirlo quedaron inconclusos, según la prensa venezolana.'],
+   ['1921: Armando Reverón settles in Macuto with Juanita Ríos and starts building El Castillete with his own hands.',
+    'There he painted the light of this coast in almost white canvases, and made dolls and objects from humble materials.',
+    '1999: the debris flows destroy El Castillete.',
+    'Attempts to rebuild it were left unfinished, according to the Venezuelan press.']],
+  [18, ['1942: el gobierno autoriza a la aerolínea Pan American a construir el aeropuerto.',
+    '1945: el presidente Isaías Medina Angarita lo inaugura el 1 de enero.',
+    '1946: la administración pasa de Pan American al Estado venezolano.',
+    '1972: recibe el nombre de Simón Bolívar. En esa década se amplía y se moderniza.'],
+   ['1942: the government authorises the airline Pan American to build the airport.',
+    '1945: President Isaías Medina Angarita opens it on 1 January.',
+    '1946: its management passes from Pan American to the Venezuelan state.',
+    '1972: it is named after Simón Bolívar. It was enlarged and modernised during that decade.']],
+  [20, ['Según la tradición, Catia fue un cacique del siglo XVI, aliado de Guaicaipuro. Algunos investigadores advierten que no hay documentos que lo prueben.',
+    '“La Mar” distingue a la ciudad de la otra Catia, el sector del oeste de Caracas.',
+    'Década de 1960: se crea la parroquia Catia La Mar. Las fuentes dan 1965 o 1966.'],
+   ['Tradition holds that Catia was a 16th-century chief and an ally of Guaicaipuro. Some researchers note that no documents prove it.',
+    '“La Mar” tells the city apart from the other Catia, the district in the west of Caracas.',
+    '1960s: the parish of Catia La Mar is created. Sources give 1965 or 1966.']],
+  [21, ['1811: en plena independencia se abre en La Guaira la primera escuela para formar marinos.',
+    '1967: se inaugura esta sede, en la meseta de Mamo, con vista al Caribe. La proyectó el arquitecto José Hoffman Bossio.'],
+   ['1811: in the midst of independence, the first school to train seamen opens in La Guaira.',
+    '1967: this site opens on the Mamo plateau, overlooking the Caribbean. It was designed by the architect José Hoffman Bossio.']],
+  [23, ['1670: se funda oficialmente San Sebastián de Maiquetía. Ya había una iglesia de tierra, de una sola nave, que acabó por derrumbarse.',
+    '1843: fray Gaspar de los Arcos impulsa el templo actual. La tradición cuenta que parte del dinero salió de multas a quienes decían groserías en la calle.',
+    '1854: se termina la iglesia.',
+    '1884: se bendice la réplica de la gruta de Lourdes.'],
+   ['1670: San Sebastián de Maiquetía is officially founded. There was already an earthen church with a single nave, which eventually collapsed.',
+    '1843: Friar Gaspar de los Arcos promotes the present church. Tradition says that part of the money came from fining people who swore in the street.',
+    '1854: the church is finished.',
+    '1884: the replica of the Lourdes grotto is blessed.']],
+  [25, ['Diciembre de 1999: llueve durante unas dos semanas. En los últimos tres días caen 911 milímetros, más que en un año normal en la costa.',
+    'La montaña se desprende en miles de puntos. Ríos de lodo, troncos y rocas bajan hasta el mar y arrasan los barrios construidos al pie de las quebradas.',
+    'Nunca se supo cuántas personas murieron. Las estimaciones van de miles a decenas de miles, y los investigadores siguen discutiéndolas.'],
+   ['December 1999: it rains for about two weeks. In the last three days 911 millimetres fall, more than in a normal year on this coast.',
+    'The mountain gives way in thousands of places. Rivers of mud, trees and boulders run down to the sea and sweep away the districts built at the foot of the ravines.',
+    'It was never known how many people died. Estimates range from thousands to tens of thousands, and researchers still dispute them.']],
+  [26, ['1608: el gobernador Sancho de Alquiza otorga estas tierras, que serían la hacienda Juan Díaz. Su casona colonial es hoy la casa del club.',
+    '1946: la hacienda empieza a convertirse en la urbanización Caribe, diseñada por Manuel Mujica Millán.',
+    '1951: comienza la construcción del campo. Abre en 1953.'],
+   ['1608: Governor Sancho de Alquiza grants this land, which would become the Juan Díaz estate. Its colonial house is now the clubhouse.',
+    '1946: the estate starts to become the Caribe district, designed by Manuel Mujica Millán.',
+    '1951: work on the course begins. It opens in 1953.']],
+  [27, ['Década de 1950: el arquitecto Luis Malaussena proyecta el hotel, que iba a llamarse Guaicamacuto.',
+    '1963: abre como Macuto Sheraton.',
+    '1980–1985: es sede del concurso Miss Venezuela.',
+    '1999: el deslave lo deja tan dañado que se abandona. Las promesas de recuperarlo no se cumplieron.'],
+   ['1950s: the architect Luis Malaussena designs the hotel, which was to be called Guaicamacuto.',
+    '1963: it opens as the Macuto Sheraton.',
+    '1980–1985: it hosts the Miss Venezuela pageant.',
+    '1999: the debris flows damage it so badly that it is abandoned. Promises to restore it were not kept.']],
+  [30, ['Principios del siglo XVII: una fuente habla de una defensa anterior en este cerro, de 1604.',
+    '1768–1769: el ingeniero Miguel Roncali levanta el fuerte, de piedra y cal, con foso, puente levadizo, aljibe y polvorín.',
+    '1812: varios relatos dicen que Francisco de Miranda estuvo preso aquí tras su detención en La Guaira.',
+    'Por delante pasaba el Camino de los Españoles, la ruta de mulas entre el puerto y Caracas. Humboldt la recorrió en 1799. Cayó en desuso con la carretera de 1845.',
+    '1976: se declara Monumento Histórico Nacional. Fue restaurado bajo la dirección de Graziano Gasparini.'],
+   ['Early 17th century: one source mentions an earlier defence on this hill, from 1604.',
+    '1768–1769: the engineer Miguel Roncali builds the fort in stone and lime, with a moat, drawbridge, cistern and powder store.',
+    '1812: several accounts say that Francisco de Miranda was held here after his arrest in La Guaira.',
+    'The Camino de los Españoles, the mule road between the port and Caracas, ran past it. Humboldt travelled it in 1799. It fell out of use with the road of 1845.',
+    '1976: it is declared a National Historic Monument. It was restored under Graziano Gasparini.']],
+  [31, ['El viaje subía de Caracas a la cumbre del Ávila, junto al hotel Humboldt, y bajaba por la otra cara hasta el mar.',
+    '1977: el servicio se interrumpe en agosto tras una avería de los cables. Las fuentes no coinciden en si volvió a funcionar por temporadas.',
+    'El tramo de Caracas a la cumbre reabrió, pero el del litoral quedó fuera de servicio.'],
+   ['The ride climbed from Caracas to the top of El Ávila, by the Humboldt hotel, and came down the other side to the sea.',
+    '1977: the service stops in August after a cable fault. Sources disagree on whether it ran again for a time.',
+    'The stretch from Caracas to the summit reopened, but the one to the coast stayed out of service.']],
+  [32, ['1560: Francisco Fajardo funda por esta zona el poblado de El Collado.',
+    '1567: Diego de Losada funda Nuestra Señora de Caraballeda para dar puerto a la recién nacida Caracas. Otras fuentes dan 1568.',
+    '1586: los vecinos la abandonan tras un conflicto con el gobernador Luis de Rojas. Tres años después nace oficialmente La Guaira.'],
+   ['1560: Francisco Fajardo founds the settlement of El Collado in this area.',
+    '1567: Diego de Losada founds Nuestra Señora de Caraballeda to give newborn Caracas a port. Other sources give 1568.',
+    '1586: its residents abandon it after a conflict with Governor Luis de Rojas. Three years later La Guaira is officially born.']],
+]) PLACES[k].more = { es, en };
+
 const $ = id => document.getElementById(id);
 let lang = 'es', T = TEXT.es;
 try { if (localStorage.getItem('la-guaira-lang') === 'en') lang = 'en'; } catch {}
@@ -602,6 +752,8 @@ const HOUSES = new Array(NX * NZ).fill(null);
 { let h = 0, p = 0, first = 0; for (const [t, n] of STRIP.tiles) { HOUSES[t] = { h, p, n, first }; for (let k = 0; k < n; k++) { p += STRIP.head[h + 3] * 2; h += 4; } first += n; } }
 // The satellite measured the container cranes as if they were buildings; those shapes are left out.
 const onQuay = (x, z) => { const s = (x + 1496) * .9666 + (z - 112) * .2563, b = (z - 112) * .9666 - (x + 1496) * .2563; return s > -5 && s < 715 && b > -40 && b < 66; };
+const SAN_CARLOS = [[376.4, 1431.8], [361.2, 1429.5], [364.7, 1442.8], [373.3, 1443.5], [375.6, 1462.6], [369.5, 1463.4], [367.5, 1478.3], [380.9, 1472.5], [381.1, 1467.7], [402.6, 1464.7], [404, 1470.7], [417.9, 1473], [412.1, 1459.7], [406.3, 1459.2], [404.6, 1440.2], [409.8, 1439.4], [411.6, 1425.5], [399.5, 1429.8], [400.6, 1435.2], [378, 1437.8]];
+const modelled = (x, z) => onQuay(x, z) || x > 358 && x < 421 && z > 1422 && z < 1482;   // the San Carlos fort has a model of its own
 function eachHouse(t, visit) {         // visit(kind, floors, inset, [x0, z0, x1, z1…] in map metres, number)
   const s = HOUSES[t];
   if (!s) return;
@@ -609,7 +761,7 @@ function eachHouse(t, visit) {         // visit(kind, floors, inset, [x0, z0, x1
   for (let k = 0, h = s.h, p = s.p; k < s.n; k++, h += 4) {
     const n = STRIP.head[h + 3] * 2, ring = new Array(n);
     for (let q = 0; q < n; q += 2) { ring[q] = mx + STRIP.xy[p + q] / 10; ring[q + 1] = mz + STRIP.xy[p + q + 1] / 10; }
-    if (onQuay(ring[0], ring[1])) { p += n; continue; }
+    if (modelled(ring[0], ring[1])) { p += n; continue; }
     visit(STRIP.head[h], STRIP.head[h + 1], STRIP.head[h + 2] / 10, ring, s.first + k);
     p += n;
   }
@@ -3228,6 +3380,43 @@ function street(out, kiosks, shelters) {
   map.add(pool); NIGHT.push([pool, 1]);
 }
 await progress();
+{ // Fortín San Carlos: the outline is real; four bastions, embrasures, sentry boxes and three houses follow published descriptions. Heights are estimates.
+  const ring = SAN_CARLOS, n = ring.length, cx = 390, cz = 1451, feet = ring.map(p => surface(...p)), deck = Math.max(...feet) + 4.2, top = deck + 1.3, low = Math.min(...feet) - 1.5;
+  const area = ring.reduce((s, p, k) => { const q = ring[(k + 1) % n]; return s + p[0] * q[1] - q[0] * p[1]; }, 0), way = Math.sign(area);
+  const inner = ring.map((p, k) => {   // the parapet's inner edge, 1.3 m in
+    const a = ring[(k + n - 1) % n], b = ring[(k + 1) % n], u = [p[0] - a[0], p[1] - a[1]], v = [b[0] - p[0], b[1] - p[1]], lu = Math.hypot(...u), lv = Math.hypot(...v);
+    const m = [-u[1] / lu * way, u[0] / lu * way], w = [-v[1] / lv * way, v[0] / lv * way], d = 1.3 / Math.max(.45, 1 + m[0] * w[0] + m[1] * w[1]);
+    return [p[0] + (m[0] + w[0]) * d, p[1] + (m[1] + w[1]) * d];
+  });
+  const pieces = [], face = (color, ...tris) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(tris.flat().map((v, i) => v - [cx, 0, cz][i % 3]), 3)); pieces.push([g, color]); };
+  const quad = (color, a, b, c, d) => way > 0 ? face(color, a, b, c, a, c, d) : face(color, a, c, b, a, d, c), at = (p, y) => [p[0], y, p[1]];
+  const out = (p, d) => { const l = Math.hypot(p[0] - cx, p[1] - cz); return [p[0] + (p[0] - cx) / l * d, p[1] + (p[1] - cz) / l * d]; };
+  ring.forEach((p, k) => {
+    const m = (k + 1) % n, q = ring[m], l = Math.hypot(q[0] - p[0], q[1] - p[1]), turn = Math.atan2(-(q[1] - p[1]), q[0] - p[0]);
+    quad('#a39678', at(q, deck), at(p, deck), at(out(p, .9), low), at(out(q, .9), low));          // battered stone wall
+    quad('#cdc0a2', at(q, top), at(p, top), at(p, deck), at(q, deck)); quad('#b9ab8c', at(inner[k], top), at(inner[m], top), at(inner[m], deck), at(inner[k], deck));
+    quad('#c6b999', at(p, top), at(q, top), at(inner[m], top), at(inner[k], top));
+    for (let s = 1.2, step = l / Math.max(1, Math.round(l / 2.6)); s < l - .8; s += step) {       // merlons, with gaps for the guns
+      const t = s / l, i = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t], j = [inner[k][0] + (inner[m][0] - inner[k][0]) * t, inner[k][1] + (inner[m][1] - inner[k][1]) * t];
+      pieces.push([cube(1.5, .9, 1.15, (i[0] + j[0]) / 2 - cx, top, (i[1] + j[1]) / 2 - cz, turn), '#c6b999']);
+    }
+  });
+  for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(inner.map(p => new THREE.Vector2(...p)), [])) { const [p, q, r] = [a, b, c].map(i => at(inner[i], deck)), up = (q[2] - p[2]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[2] - p[2]) > 0; face('#b8ad94', p, ...(up ? [q, r] : [r, q])); }
+  for (const [x, z] of [0, 1, 2, 3].map(q => ring.reduce((b, p) => { const v = (p[0] - cx) * (q & 1 ? 1 : -1) + (p[1] - cz) * (q & 2 ? 1 : -1); return v > b[2] ? [...p, v] : b; }, [0, 0, -1e9]))) {   // a sentry box on each point
+    pieces.push([tube(.35, 1, 1.8, x - cx, deck - 1.4, z - cz, 10).rotateX(0), '#b5a689'], [tube(1, 1, 2.7, x - cx, deck + .4, z - cz, 10), '#cdc0a2'], [new THREE.SphereGeometry(1.08, 10, 6, 0, 7, 0, Math.PI / 2).translate(x - cx, deck + 3.1, z - cz), '#a39678'], [cube(.5, 1, 2.1, x - cx, deck + 1.4, z - cz), '#3b352b']);
+  }
+  const a = -.12, spin = (x, z) => [x * Math.cos(a) - z * Math.sin(a), x * Math.sin(a) + z * Math.cos(a)];
+  for (const [x, z, w, d, h] of [[0, 6.6, 17, 5, 3.4], [-7.6, -4.4, 5, 8, 3], [7.6, -4.4, 5, 8, 3]]) {      // garrison, munitions and powder
+    const [u, v] = spin(x, z); pieces.push([cube(w, h, d, u, deck, v, -a), '#eee6d4']);
+    const roof = new THREE.CylinderGeometry(.02, Math.SQRT1_2, 1.7, 4, 1).rotateY(Math.PI / 4).scale(w + .8, 1, d + .8).rotateY(-a).translate(u, deck + h + .85, v); pieces.push([roof, '#a9553a']);
+    for (let k = -1; k <= 1; k++) { const long = w > d, [i, j] = long ? spin(x + k * w / 3.2, z - d / 2) : spin(x - Math.sign(x) * w / 2, z + k * d / 3.4); pieces.push([long ? cube(1.1, 2.1, .16, i, deck, j, -a) : cube(.16, 2.1, 1.1, i, deck, j, -a), '#4d3220']); }
+  }
+  const [gx, gz] = [390 - cx, 1436.4 - cz], sill = surface(390, 1427) + .2;                                // gate and bridge on the side facing the sea
+  pieces.push([cube(2.6, 3, .5, gx, Math.min(deck - 3, sill + .3), gz - .7, .11), '#33291d'], [cube(3, .3, 9, gx - .4, sill, gz - 5, .11), '#6b4e33']);
+  const fort = new THREE.Mesh(kit(pieces), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, side: THREE.DoubleSide }));
+  fort.name = 'san-carlos'; fort.position.set(cx, 0, cz); fort.castShadow = fort.receiveShadow = true; map.add(fort);
+  standTall(ring.flat(), top);
+}
 /* ---------- traffic and people, always around the point being looked at ---------- */
 {
   // A saloon car drawn from its side outline, 4.3 m long, facing +x; the white parts take each car's colour.
@@ -3759,7 +3948,7 @@ function fly(dt) {
   if (flight.t === 1) flight = null;
 }
 // Guided tour: flies from place to place until someone takes over.
-const ROUTE = [20, 18, 23, 19, 8, 0, 1, 17, 12, 13, 24, 27, 28];                      // indexes in PLACES, from west to east
+const ROUTE = [20, 18, 23, 19, 8, 0, 2, 30, 1, 17, 12, 13, 24, 27, 28];                      // indexes in PLACES, from west to east
 let touring = -1, waitFor = 0;
 let staged = -1;                       // the light last set by the tour
 function tour(on) {
@@ -3777,7 +3966,7 @@ function guide(dt) {
     camera.position.x = focus.x + x * Math.cos(a) - z * Math.sin(a); camera.position.z = focus.z + x * Math.sin(a) + z * Math.cos(a);
     return;
   }
-  const over = touring >= ROUTE.length, light = over || touring < 7 ? 0 : touring < 11 ? 1 : 2;      // day, then sunset, then night
+  const over = touring >= ROUTE.length, light = over || touring < 9 ? 0 : touring < 13 ? 1 : 2;      // day, then sunset, then night
   if (mood === staged && mood !== light) { setMood(light, still.matches); staged = light; }
   if (over) { tour(false); choose(-1); resetView(); return; }
   choose(ROUTE[touring++], true);
