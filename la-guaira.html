@@ -45,6 +45,8 @@
   #card[hidden]{display:none}
   #card h2{margin:0 40px 6px 0;font-size:16px;line-height:1.25}
   #card p{margin:0 0 11px;font-size:13.5px;line-height:1.5}
+  #more{margin:0 0 11px;font-size:13.5px;line-height:1.5}#more summary{padding:9px 0;font-weight:600;cursor:pointer}#more ul{margin:0;padding:0 6px 0 17px;max-height:min(250px,34vh);overflow-y:auto;overscroll-behavior:contain}#more li{margin:0 0 7px}
+  @media (max-height:480px){#card{max-height:calc(100dvh - 24px);overflow-y:auto}#more ul{max-height:none}}
   #card .row{display:flex;gap:7px;align-items:center}
   #card .row .main{flex:1;min-height:40px;padding:0 8px;font-size:13px}
   #card .row .soft{min-width:44px;min-height:40px;padding:0;font-size:17px}
@@ -68,7 +70,7 @@
   #welcome .soft{min-height:44px;border-radius:22px}
   #welcome .row{flex-wrap:wrap}
   #welcome .main{white-space:nowrap}
-  .show :is(#help,#stick,#reset,#mood,#plan,#places,#card .row,#card .shut){display:none}
+  .show :is(#more,#help,#stick,#reset,#mood,#plan,#places,#card .row,#card .shut){display:none}
   .show #mini{width:auto;background:none}
   .show #mini .row{margin:0}
   .show #tour{min-height:44px;padding:0 20px;border-radius:22px}
@@ -100,6 +102,7 @@
   <div class="row"><button id="places" class="soft" type="button" data-t="places">Lugares</button><button id="tour" class="soft" type="button" data-t="tour" aria-pressed="false">Recorrido</button></div>
 </div>
 <section id="card" class="hud" hidden aria-live="polite"><h2></h2><p></p>
+  <details id="more" hidden><summary data-t="more">Más historia</summary><ul></ul></details>
   <div class="row"><button id="prev" class="soft" type="button" data-label="prev">‹</button><button id="go" class="main" type="button" data-t="go">Verlo de cerca</button><button id="next" class="soft" type="button" data-label="next">›</button></div>
   <button id="shut" class="shut" type="button" data-label="close">×</button>
 </section>
@@ -130,7 +133,7 @@ const TEXT = {
     title: 'La Guaira antes de los terremotos de 2026 — mapa 3D', other: 'English', loading: 'Cargando el mapa…',
     steps: ['Levantando las montañas…', 'Llenando el mar…', 'Trazando las calles…', 'Construyendo las casas…', 'Montando el puerto y el malecón…', 'Plantando los árboles…', 'Encendiendo el sol…', 'Extendiendo la costa hasta Catia La Mar…', 'Llegando a Caribe…', 'Poniendo Encavas en la calle…'],
     before: 'Antes de los terremotos del 24 de junio de 2026', controls: 'Controles', places: 'Lugares', planLabel: 'Minimapa con el norte arriba. Toca un punto para ir allí.',
-    prev: 'Lugar anterior', next: 'Lugar siguiente', go: 'Verlo de cerca', close: 'Cerrar', sources: 'Fuentes de datos', reset: 'Reiniciar vista', keyR: 'Tecla R', keyL: 'Tecla L',
+    more: 'Más historia', prev: 'Lugar anterior', next: 'Lugar siguiente', go: 'Verlo de cerca', close: 'Cerrar', sources: 'Fuentes de datos', reset: 'Reiniciar vista', keyR: 'Tecla R', keyL: 'Tecla L',
     hello: 'Te damos la bienvenida a La Guaira', intro: 'Recorre en 3D los 27 kilómetros del litoral, de Catia La Mar a Caribe: el aeropuerto, el puerto, el casco histórico, Macuto y Caraballeda, antes de los terremotos del 24 de junio de 2026.', start: 'Explorar',
     mouse: [['Arrastrar', 'Mirar alrededor; a ras de suelo, también hacia el cielo'], ['WASD o flechas', 'Moverte (con Mayús, más rápido)'], ['Rueda', 'Acercarte y alejarte'], ['Clic en un lugar', 'Leer su historia'], ['L · R', 'Cambiar la luz · Reiniciar la vista']],
     touch: [['Un dedo', 'Mirar alrededor; a ras de suelo, también hacia el cielo'], ['Palanca', 'Moverte'], ['Pellizcar', 'Acercarte y alejarte'], ['Tocar un lugar', 'Leer su historia']],
@@ -142,7 +145,7 @@ const TEXT = {
     title: 'La Guaira before the 2026 earthquakes — 3D map', other: 'Español', loading: 'Loading the map…',
     steps: ['Raising the mountains…', 'Filling the sea…', 'Laying out the streets…', 'Building the houses…', 'Setting up the port and seafront…', 'Planting the trees…', 'Switching on the sun…', 'Extending the coast to Catia La Mar…', 'Reaching Caribe…', 'Putting the buses on the road…'],
     before: 'Before the earthquakes of 24 June 2026', controls: 'Controls', places: 'Places', planLabel: 'Mini-map with north at the top. Tap a spot to go there.',
-    prev: 'Previous place', next: 'Next place', go: 'See it up close', close: 'Close', sources: 'Data sources', reset: 'Reset view', keyR: 'R key', keyL: 'L key',
+    more: 'More history', prev: 'Previous place', next: 'Next place', go: 'See it up close', close: 'Close', sources: 'Data sources', reset: 'Reset view', keyR: 'R key', keyL: 'L key',
     hello: 'Welcome to La Guaira', intro: 'Explore all 27 kilometres of this coast in 3D, from Catia La Mar to Caribe: the airport, the port, the old town, Macuto and Caraballeda, before the earthquakes of 24 June 2026.', start: 'Explore',
     mouse: [['Drag', 'Look around; at street level, up at the sky too'], ['WASD or arrows', 'Move (hold Shift to go faster)'], ['Wheel', 'Zoom in and out'], ['Click a place', 'Read its story'], ['L · R', 'Change the light · Reset the view']],
     touch: [['One finger', 'Look around; at street level, up at the sky too'], ['Joystick', 'Move'], ['Pinch', 'Zoom in and out'], ['Tap a place', 'Read its story']],
@@ -156,13 +159,17 @@ const TEXT = {
 const PLACES = [   // the last twelve lie beyond the old map
   { x: 397, z: 653, r: 22, range: 480, from: [-72, 62, -88], outline: 'Casa Guipuzcoana',
     es: ['Casa Guipuzcoana', 'Antigua sede de la Compañía Guipuzcoana, levantada en el siglo XVIII. Sus tres plantas rodean un patio central y su fachada luce tres balcones.'],
-    en: ['Casa Guipuzcoana', 'The former headquarters of the Guipuzcoan Company, built in the 18th century. Its three storeys surround a central courtyard, and three balconies line its main facade.'] },
+    en: ['Casa Guipuzcoana', 'The former headquarters of the Guipuzcoan Company, built in the 18th century. Its three storeys surround a central courtyard, and three balconies line its main facade.'],
+    more: { es: ["1728: Felipe V autoriza la Real Compañía Guipuzcoana, una sociedad vasca que tendría el monopolio del comercio entre Venezuela y España. El cacao era su gran negocio.", "1734–1736: se levanta la casa, según varias fuentes. Abajo estaban los almacenes. Los muros son de piedra; las columnas del patio, de piedra coralina; los pisos y techos, de madera.", "1749: los bajos precios que pagaba la Compañía desatan la protesta encabezada por Juan Francisco de León, cultivador de cacao.", "1785: la Compañía se disuelve. El edificio fue después aduana del puerto, uso que mantenía a mediados de la década de 1950.", "1964: se declara Monumento Histórico Nacional. Más tarde alojó oficinas públicas."],
+      en: ["1728: Philip V charters the Royal Guipuzcoan Company, a Basque firm that would hold the monopoly on trade between Venezuela and Spain. Cacao was its main business.", "1734–1736: the house is built, according to several sources. The ground floor held the warehouses. The walls are stone, the courtyard columns coral stone, and the floors and roofs wood.", "1749: the low prices paid by the Company spark a protest led by Juan Francisco de León, a cacao planter.", "1785: the Company is dissolved. The building later became the port’s customs house, and still was in the mid-1950s.", "1964: it is declared a National Historic Monument. It later housed public offices."] } },
   { x: 783, z: 408, r: 18, range: 480, from: [112, 66, -40], outline: 'Catedral de San Pedro Apóstol',
     es: ['Catedral de San Pedro Apóstol', 'Se construyó entre 1847 y 1857, con tres naves. Su fachada de dos niveles mira al este, frente a las figuras de los cuatro evangelistas.'],
     en: ['St Peter the Apostle Cathedral', 'It was built between 1847 and 1857, with three naves. Its two-level facade faces east, behind figures of the four evangelists.'] },
   { x: 621, z: 641, r: 12, range: 480, from: [-70, 62, -96], outline: 'Fortín Castillete de La Guaira',
-    es: ['Fortín Castillete de La Guaira', 'Este fortín se alza en la ladera, justo encima del casco histórico. A finales del siglo XVIII, las defensas del puerto sumaban unas veinte obras entre castillos, fuertes y baterías.'],
-    en: ['Fortín Castillete de La Guaira', 'This small fort stands on the hillside just above the old town. By the late 18th century, the port’s defences comprised some twenty works, including castles, forts and batteries.'] },
+    es: ['Fortín Castillete de La Guaira', 'Este fortín domina el casco histórico y el puerto desde la loma que hay detrás de la Casa Guipuzcoana. Todo indica que es el que las fuentes históricas llaman El Vigía o del Zamuro; “Castillete” es su nombre en OpenStreetMap.'],
+    en: ['Fortín Castillete de La Guaira', 'This small fort overlooks the old town and the port from the hill behind the Casa Guipuzcoana. It is most likely the one historical sources call El Vigía or El Zamuro; “Castillete” is its name on OpenStreetMap.'],
+    more: { es: ["Finales del siglo XVII: el gobernador Francisco de Alberro inicia un torreón en el cerro El Zamuro y Diego de Melo Maldonado continúa la obra. Un informe de 1692 ya lo menciona. Otras fuentes lo sitúan a principios del XVIII.", "Su trabajo era vigilar: con campanas y banderas anunciaba los barcos que llegaban y avisaba a las demás defensas si eran enemigos.", "1743: una escuadra inglesa de 19 barcos, al mando de Charles Knowles, ataca La Guaira en marzo. Las defensas del puerto la rechazan.", "Hacia 1770: el ingeniero Miguel Roncali amplía la fortificación, conocida desde entonces como Fuerte del Príncipe.", "1976: se declara Monumento Histórico Nacional. De las cerca de veinte defensas del puerto, un reportaje cuenta solo tres en pie: El Vigía, San Carlos y La Pólvora.", "Diciembre de 2025: reabre restaurado, con una escalinata que sube desde el casco histórico."],
+      en: ["Late 17th century: Governor Francisco de Alberro starts a tower on El Zamuro hill and Diego de Melo Maldonado continues the work. A report from 1692 already mentions it. Other sources date it to the early 18th century.", "Its job was to keep watch: with bells and flags it announced arriving ships and warned the other defences of enemies.", "1743: an English squadron of 19 ships under Charles Knowles attacks La Guaira in March. The port’s defences drive it off.", "Around 1770: the engineer Miguel Roncali extends the fortification, known from then on as Fuerte del Príncipe.", "1976: it is declared a National Historic Monument. Of the port’s twenty or so defences, one report counts only three still standing: El Vigía, San Carlos and La Pólvora.", "December 2025: it reopens after restoration, with a stairway up from the old town."] } },
   { x: 721, z: 977, r: 6, range: 480, from: [-46, 42, -84], outline: 'Fortín El Polvorin',
     es: ['Fortín El Polvorín', 'Su nombre recuerda la pólvora que guardaban las defensas coloniales. Fuentes locales sitúan la Casa de la Pólvora junto al inicio del antiguo camino de los españoles a Caracas.'],
     en: ['Fortín El Polvorín', 'Its name recalls the gunpowder stored for the colonial defences. Local sources place the old powder house near the start of the Spanish road to Caracas.'] },
@@ -3791,11 +3798,14 @@ PLACES.forEach(p => {
 function writeCard() {
   if (chosen < 0) return;
   [card.querySelector('h2').textContent, card.querySelector('p').textContent] = PLACES[chosen][lang];
+  const more = PLACES[chosen].more?.[lang];
+  $('more').hidden = !more;
+  $('more').querySelector('ul').replaceChildren(...(more ?? []).map(t => Object.assign(document.createElement('li'), { textContent: t })));
 }
 onLanguage.push(writeCard);
 function choose(k, visit) {            // k = -1 closes the card
   const was = chosen;
-  chosen = k;
+  chosen = k; if (k !== was) $('more').open = false;
   for (const i of new Set([was, k])) if (i >= 0) { nameLabel(PLACES[i]); PLACES[i].dot.classList.toggle('on', i === k); }
   card.hidden = k < 0;
   if (k < 0) return;
