@@ -14,9 +14,14 @@
   #help .touch{display:none}
   #info{left:12px;bottom:12px;max-width:min(560px,calc(100vw - 190px));padding:5px 9px;border-radius:6px;background:#e6f0f4d9;font-size:10.5px;pointer-events:auto}
   #info summary{cursor:pointer}
-  #reset{right:14px;bottom:12px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#17323c;color:#fff;font-weight:600;cursor:pointer;pointer-events:auto;touch-action:manipulation}
-  #reset:hover{background:#24505f}
-  #reset:focus-visible,#info summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  #reset,#mood{right:14px;bottom:12px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#17323c;color:#fff;font-weight:600;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+  #mood{bottom:66px;display:flex;align-items:center;gap:7px;padding:0 16px 0 12px}
+  #mood svg{width:20px;height:20px}
+  #reset:hover,#mood:hover{background:#24505f}
+  body[data-mood=night] :is(#reset,#mood){background:#2c4a63}
+  body[data-mood=night] :is(#reset,#mood):hover{background:#3b617f}
+  body[data-mood=night] #needle *{fill:#e6f0f4}
+  #reset:focus-visible,#mood:focus-visible,#info summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
   #stick{display:none;left:20px;bottom:64px;width:116px;height:116px;border-radius:50%;background:#17323c47;border:2px solid #ffffffb0;box-sizing:border-box;pointer-events:auto;touch-action:none}
   #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fffffff0;box-shadow:0 1px 5px #17323c66}
   #info[open]~#stick{visibility:hidden}
@@ -38,9 +43,10 @@
   <span class="mouse">Arrastra para mirar · WASD para moverte (Mayús: más rápido) · Rueda: zoom y nombres</span>
   <span class="touch">Un dedo para mirar · Palanca para moverte · Pellizca: zoom y nombres</span>
 </div>
-<details id="info" class="hud"><summary>Fuentes de datos</summary>El mapa no muestra los daños ni los cambios posteriores a los terremotos. Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa trazada sobre datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Rótulos: solo los nombres de calle presentes en los datos · Alturas estimadas; grúas, contenedores, rocas, autobuses, coches, farolas y depósitos de agua ilustrativos · Densidad de la vegetación según Sentinel-2; posición y especie de cada árbol, ilustrativas · Laderas: materiales según descripciones publicadas, no casa por casa · Casa Guipuzcoana, Catedral y Castillete: contorno real, detalle según descripciones de guiaccs.com e IAM Venezuela · Contenedores situados según Sentinel-2; las grúas pórtico del puerto quedan 1 km al oeste, fuera del mapa</details>
+<details id="info" class="hud"><summary>Fuentes de datos</summary>El mapa no muestra los daños ni los cambios posteriores a los terremotos. Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa trazada sobre datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Rótulos: solo los nombres de calle presentes en los datos · Alturas estimadas; grúas, contenedores, rocas, autobuses, coches, farolas y depósitos de agua ilustrativos · Cielo, nubes, oleaje y luces nocturnas, ilustrativos · Densidad de la vegetación según Sentinel-2; posición y especie de cada árbol, ilustrativas · Laderas: materiales según descripciones publicadas, no casa por casa · Casa Guipuzcoana, Catedral y Castillete: contorno real, detalle según descripciones de guiaccs.com e IAM Venezuela · Contenedores situados según Sentinel-2; las grúas pórtico del puerto quedan 1 km al oeste, fuera del mapa</details>
 <div id="stick" class="hud" aria-hidden="true"><div id="knob"></div></div>
 <button id="reset" class="hud" type="button" title="Tecla R">Reiniciar vista</button>
+<button id="mood" class="hud" type="button" title="Tecla L"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path/></svg><span></span></button>
 <div id="error" class="hud">Este navegador no pudo iniciar WebGL, necesario para ver el mapa 3D.</div>
 
 <!-- Runs after the embedded Three.js at the end of this file (modules are deferred). -->
@@ -211,30 +217,77 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
-const SKY = (() => {                   // clear tropical sky with thin cloud, hazy at the horizon
-  const w = 1024, h = 512, data = new Uint8Array(w * h * 4), c = new THREE.Color();
-  const high = new THREE.Color('#3f7fb8'), mid = new THREE.Color('#8fbcd8'), haze = new THREE.Color('#d3e2e8'), cloud = new THREE.Color('#ffffff');
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const up = (j / h - .5) * 2;                      // -1 straight down … 1 straight up
-    c.copy(haze).lerp(mid, smooth(0, .28, up)).lerp(high, smooth(.2, .9, up));
-    if (up > .02) {
-      const a = i / w * Math.PI * 2, d = 1 / (up + .12);
-      const x = Math.cos(a) * d * 1.4 + 40, y = Math.sin(a) * d * 1.4 + 40;
-      c.lerp(cloud, smooth(.52, .78, fbm(x, y) * .7 + fbm(x * 2.7, y * 2.7) * .3) * .75 * smooth(.02, .14, up));
-    }
-    c.convertLinearToSRGB();
-    data.set([c.r * 255, c.g * 255, c.b * 255, 255], (j * w + i) * 4);
+// Low sea haze: the fog is denser near the water and thins out with height.
+THREE.ShaderChunk.fog_pars_vertex += '\n#ifdef USE_FOG\n varying float vHaze;\n#endif\n';
+THREE.ShaderChunk.fog_vertex += '\n#ifdef USE_FOG\n vHaze = exp( - max( 0.0, dot( viewMatrix[ 1 ].xyz, mvPosition.xyz - viewMatrix[ 3 ].xyz ) ) / 45.0 );\n#endif\n';
+THREE.ShaderChunk.fog_pars_fragment += '\n#ifdef USE_FOG\n varying float vHaze;\n#endif\n';
+THREE.ShaderChunk.fog_fragment = THREE.ShaderChunk.fog_fragment.replace('exp( - fogDensity', 'exp( - ( 1.0 + 1.8 * vHaze ) * fogDensity');
+scene.fog = new THREE.FogExp2('#cfe0e8', .00016);
+
+const CLOUDS = (() => {                // seamless cloud noise
+  const n = 256, data = new Uint8Array(n * n * 4);
+  const wave = (x, z, p) => {                       // value noise that repeats every p cells
+    const i = Math.floor(x), j = Math.floor(z), u = smooth(0, 1, x - i), v = smooth(0, 1, z - j), at = (a, b) => hash(a % p + p * 3, b % p + p * 7);
+    return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
+  };
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    let v = 0;
+    for (let o = 0, p = 4, a = .5; o < 5; o++, p *= 2, a /= 2) v += a * wave(i / n * p, j / n * p, p);
+    data.fill(clamp((v / .97 - .5) * 1.7 + .5, 0, 1) * 255, (j * n + i) * 4, (j * n + i) * 4 + 4);
   }
-  const t = new THREE.DataTexture(data, w, h);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.mapping = THREE.EquirectangularReflectionMapping;
-  t.magFilter = t.minFilter = THREE.LinearFilter;
-  t.wrapS = THREE.RepeatWrapping;
-  t.needsUpdate = true;
+  const t = new THREE.DataTexture(data, n, n);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true; t.needsUpdate = true;
   return t;
 })();
-scene.background = SKY;
-scene.fog = new THREE.FogExp2('#cfe0e8', .00016);
+const TIME = { value: 0 };             // seconds; drives clouds, waves and stars
+const sky = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 3), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, toneMapped: false, fog: false,
+  uniforms: { time: TIME, clouds: { value: CLOUDS }, dir: { value: new THREE.Vector3(0, 1, 0) }, disc: { value: 1 }, stars: { value: 0 }, size: { value: .02 }, spread: { value: 0 },
+    ...Object.fromEntries(['high', 'mid', 'haze', 'glow', 'orb', 'lit', 'shade'].map(k => [k, { value: new THREE.Color() }])) },
+  vertexShader: `varying vec3 vDir;
+    void main() {                      // always behind everything, whatever the camera does
+      vDir = position;
+      gl_Position = projectionMatrix * vec4( mat3( viewMatrix ) * position, 1.0 );
+      gl_Position.z = gl_Position.w * 0.999999;
+    }`,
+  fragmentShader: `uniform float time, disc, stars, size, spread;
+    uniform sampler2D clouds;
+    uniform vec3 dir, high, mid, haze, glow, orb, lit, shade;
+    varying vec3 vDir;
+    float rnd( vec3 p ) { p = fract( p * vec3( .1031, .1030, .0973 ) ); p += dot( p, p.yxz + 33.33 ); return fract( ( p.x + p.y ) * p.z ); }
+    float cover( vec2 p ) { return texture2D( clouds, p ).r * .66 + texture2D( clouds, p * 3.1 + time * .0006 ).r * .34; }
+    void main() {
+      vec3 d = normalize( vDir );
+      float up = d.y, near = max( dot( d, dir ), 0.0 );
+      vec3 c = mix( mix( haze, mid, smoothstep( 0.0, .2, up ) + .6 * smoothstep( .05, .75, - up ) ), high, smoothstep( .08, .7, up ) );
+      if ( up > -.06 ) {                // below the horizon there is only haze
+      float open = smoothstep( -.06, .02, up );
+      // Warmth around the sun, widest along the horizon.
+      c += glow * open * ( pow( near, 900.0 ) * .9 + pow( near, 60.0 ) * .4 + pow( near, 5.0 ) * .28 * ( 1.0 + spread * exp( - max( up, 0.0 ) * 7.0 ) ) );
+      if ( stars > 0.0 && up > 0.0 ) {
+        vec3 p = d * 130.0, cell = floor( p );
+        float h = rnd( cell );
+        c += stars * smoothstep( .05, .3, up ) * step( .988, h ) * smoothstep( .42, .0, length( fract( p ) - .5 ) ) * ( .45 + .9 * fract( h * 917.0 ) ) * ( .8 + .2 * sin( time * 2.0 + h * 4000.0 ) );
+      }
+      float edge = acos( min( dot( d, dir ), 1.0 ) ) / size;
+      c = mix( c, orb, disc * open * smoothstep( 1.0, .86, edge ) );
+      if ( up > .01 ) {
+        vec2 p = d.xz / ( up + .13 ) * .19 + vec2( time * .0009, time * .0004 );
+        float n = cover( p ), thick = smoothstep( .5, .74, n ), side = clamp( ( n - cover( p + dir.xz * .02 ) ) * 4.0 + .66, 0.0, 1.0 );
+        vec3 puff = mix( shade, lit, side ) + glow * pow( near, 12.0 ) * .3;
+        c = mix( c, puff, thick * .92 * smoothstep( .01, .1, up ) );
+      }
+      }
+      gl_FragColor = vec4( c, 1.0 );
+      #include <colorspace_fragment>
+      gl_FragColor.rgb += ( rnd( vec3( gl_FragCoord.xy, 1.0 ) ) - .5 ) / 255.0;   // hides banding
+    }` }));
+sky.name = 'sky';
+sky.frustumCulled = false;
+sky.renderOrder = 5;                   // after the opaque map, so hidden sky costs nothing
+scene.add(sky);
 const SMALL = matchMedia('(any-pointer: coarse)').matches;   // phones and tablets get a lighter scene
 const camera = new THREE.PerspectiveCamera(38, 1, 5, 8000);
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -243,9 +296,9 @@ controls.screenSpacePanning = false;  // right-drag or two fingers slide along t
 controls.minDistance = 14;
 controls.maxPolarAngle = Math.PI * .55;
 
-scene.add(new THREE.HemisphereLight('#d3e8f8', '#7d7a60', 1.55));
+const dome = new THREE.HemisphereLight('#d3e8f8', '#7d7a60', 1.55);
+scene.add(dome);
 const sun = new THREE.DirectionalLight('#fff0d2', 3.4);
-sun.position.set(850, 800, -480);     // mid-morning, June: the sun is north of La Guaira
 sun.castShadow = true;
 sun.shadow.mapSize.setScalar(SMALL ? 2048 : 4096);
 Object.assign(sun.shadow.camera, { left: -760, right: 760, top: 760, bottom: -760, near: 100, far: 2400 });
@@ -373,6 +426,7 @@ const ripples = (() => {               // seamless normal map from a few summed 
   t.needsUpdate = true;
   return t;
 })();
+let sea;
 {
   // Colour: turquoise shallows on the open coast, deep blue offshore, dark harbour water.
   const n = 250, step = SIZE / n, data = new Uint8Array(n * n * 4);
@@ -380,27 +434,55 @@ const ripples = (() => {               // seamless normal map from a few summed 
         harbour = new THREE.Color('#17566a'), foam = new THREE.Color('#dff1ee'), c = new THREE.Color();
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const x = (i + .5) * step, z = (j + .5) * step;
+    let off = 1;                                    // distance offshore, up to 60 m; none in the harbour
     if (z > 285 && x < 400) c.copy(harbour);
     else {
       const d = edgeDistance(COAST, x, z);
+      off = inside(COAST, x, z) ? 0 : Math.min(1, d / 60);
       c.copy(shallow).lerp(deep, smooth(0, 190, d + (fbm(x / 60, z / 60) - .5) * 60));
-      c.lerp(foam, (1 - smooth(2, 11, d)) * .75);
+      c.lerp(foam, (1 - smooth(1, 8, d)) * .55);
     }
     c.convertLinearToSRGB();
-    data.set([c.r * 255, c.g * 255, c.b * 255, 255], ((n - 1 - j) * n + i) * 4);
+    data.set([c.r * 255, c.g * 255, c.b * 255, off * 255], ((n - 1 - j) * n + i) * 4);
   }
   const tint = new THREE.DataTexture(data, n, n);
   tint.colorSpace = THREE.SRGBColorSpace;
   tint.magFilter = tint.minFilter = THREE.LinearFilter;
   tint.needsUpdate = true;
 
-  const sea = new THREE.Mesh(
-    new THREE.PlaneGeometry(SIZE, SIZE).rotateX(-Math.PI / 2).translate(HALF, 0, HALF),
+  const cells = SMALL ? 90 : 160;
+  sea = new THREE.Mesh(
+    new THREE.PlaneGeometry(SIZE, SIZE, cells, cells).rotateX(-Math.PI / 2).translate(HALF, 0, HALF),
     new THREE.MeshStandardMaterial({ map: tint, normalMap: ripples,
       normalScale: new THREE.Vector2(.55, .55), roughness: .3, envMapIntensity: .55 }));
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  sea.material.envMap = pmrem.fromEquirectangular(SKY).texture;
-  pmrem.dispose();
+  sea.material.onBeforeCompile = shader => {
+    shader.uniforms.time = TIME;
+    // Gentle swell: three long waves, almost still in the harbour and flat along the map's cut edge.
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>
+      uniform float time;
+      vec3 swell( vec2 p ) {                         // height, slope along x, slope along z
+        vec3 s = vec3( 0.0 );
+        vec2 k; float a, w;
+        k = vec2( .035, .085 ); w = dot( k, p ) + time * .8; a = .24; s += a * vec3( sin( w ), k * cos( w ) );
+        k = vec2( -.07, .11 ); w = dot( k, p ) + time * 1.05; a = .14; s += a * vec3( sin( w ), k * cos( w ) );
+        k = vec2( .17, .06 ); w = dot( k, p ) + time * 1.3; a = .07; s += a * vec3( sin( w ), k * cos( w ) );
+        vec2 e = min( p, ${SIZE.toFixed(1)} - p );
+        float calm = 1.0 - .8 * smoothstep( 270.0, 300.0, p.y ) * ( 1.0 - smoothstep( 400.0, 430.0, p.x ) );
+        return s * calm * smoothstep( 0.0, 14.0, min( e.x, e.y ) );
+      }`)
+      .replace('#include <beginnormal_vertex>', `vec3 sw = swell( position.xz );
+      vec3 objectNormal = normalize( vec3( - sw.y, 1.0, - sw.z ) );`)
+      .replace('#include <begin_vertex>', 'vec3 transformed = position + vec3( 0.0, sw.x, 0.0 );');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform float time;')
+      // Two ripple patterns crossing each other never look like one sliding sheet.
+      .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace(/texture2D\( normalMap, vNormalMapUv \)\.xyz/,
+        '( texture2D( normalMap, vNormalMapUv ).xyz * .55 + texture2D( normalMap, vNormalMapUv.yx * .43 - time * vec2( .004, .0062 ) ).xyz * .45 )'))
+      // Surf: thin lines of foam that roll in and break up on the open shore.
+      .replace('#include <map_fragment>', `#include <map_fragment>
+      float off = sampledDiffuseColor.a * 60.0, ragged = texture2D( normalMap, vNormalMapUv * .7 + time * .002 ).x;
+      float roll = sin( off * .5 + time * .75 + ragged * 5.0 );
+      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .86, .94, .93 ), smoothstep( .72, 1.0, roll ) * ( 1.0 - smoothstep( 5.0, 24.0, off ) ) * smoothstep( .3, .62, ragged ) * .7 );`);
+  };
   sea.name = 'sea';
   sea.receiveShadow = true;
   map.add(sea);
@@ -522,6 +604,17 @@ function paved(positions, color, name, order = 2) {
 
 /* ---------- buildings ---------- */
 const LANDMARKS = new Set(['Casa Guipuzcoana', 'Catedral de San Pedro Apóstol', 'Fortín Castillete de La Guaira']);
+let WINDOWS;                           // material whose panes glow at night
+const NIGHT = [];                      // [object, full opacity], shown only after dark
+const HALO = (() => {                  // soft round glow
+  const g = document.createElement('canvas').getContext('2d');
+  g.canvas.width = g.canvas.height = 64;
+  const f = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  f.addColorStop(0, '#fff'); f.addColorStop(.12, 'rgba(255,255,255,.75)'); f.addColorStop(.4, 'rgba(255,255,255,.2)'); f.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = f; g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(g.canvas);
+})();
+const GLOWS = [];                      // night lights: [x, y, z, size in metres, colour]
 const DETAILS = [];                    // landmark parts, built with the solid shapes further down
 const GROUND_AT = (x, z) => surface(x, z);
 {
@@ -566,6 +659,23 @@ const GROUND_AT = (x, z) => surface(x, z);
   facade.colorSpace = THREE.SRGBColorSpace;
   facade.wrapS = THREE.RepeatWrapping;
   facade.anisotropy = 8;
+  // The same atlas with only the panes, lit from inside after dark.
+  const night = document.createElement('canvas');
+  night.width = W; night.height = H * ROWS;
+  {
+    const g = night.getContext('2d'), pane = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+    pane('#000', 0, 0, W, H * ROWS);
+    pane('#ffb765', 46, 28, 16, 50); pane('#ffb765', 66, 28, 16, 50);
+    pane('#ffb765', 79, H + 39, 26, 52); for (let x = 82; x < 104; x += 6) pane('#000', x, H + 39, 2, 52);
+    pane('#ffd9a0', 30, 2 * H + 38, 32, 44); pane('#ffd9a0', 66, 2 * H + 38, 32, 44);
+    pane('#ffd9a0', 72, 3 * H + 44, 36, 34);
+    pane('#ffc67d', 48, 6 * H + 42, 40, 38); for (let x = 52; x < 88; x += 7) pane('#000', x, 6 * H + 42, 2, 38);
+    pane('#ffc67d', 78, 7 * H + 46, 30, 32); for (let x = 82; x < 106; x += 7) pane('#000', x, 7 * H + 46, 2, 32);
+  }
+  const lights = new THREE.CanvasTexture(night);
+  lights.colorSpace = THREE.SRGBColorSpace;
+  lights.wrapS = THREE.RepeatWrapping;
+  lights.anisotropy = 8;
 
   const tc = document.createElement('canvas');      // clay tiles, 1 m × 1 m
   tc.width = tc.height = 64;
@@ -843,6 +953,17 @@ const GROUND_AT = (x, z) => surface(x, z);
     geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
       roughness: .95, ...options, vertexColors: true, side: b === walls ? THREE.FrontSide : THREE.DoubleSide, shadowSide: THREE.FrontSide }));
+    if (b === walls) {
+      Object.assign(m.material, { emissive: new THREE.Color('#ffffff'), emissiveMap: lights, emissiveIntensity: 0 });
+      m.material.onBeforeCompile = shader => {          // about half the rooms have a light on
+        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nflat varying float vHouse;')
+          .replace('#include <color_vertex>', '#include <color_vertex>\nvHouse = fract( sin( dot( floor( color.rgb * 255.0 ), vec3( 12.99, 78.23, 37.72 ) ) ) * 4375.85 );');
+        shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nflat varying float vHouse;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          float room = fract( sin( dot( floor( vec2( vEmissiveMapUv.x, vEmissiveMapUv.y * 8.0 ) ), vec2( 12.99, 78.23 ) ) + floor( vHouse * 97.0 ) ) * 4375.85 );
+          totalEmissiveRadiance *= step( .52, room ) * ( .45 + room * .6 );`);
+      };
+      WINDOWS = m.material;
+    }
     m.name = name;
     m.castShadow = m.receiveShadow = true;
     map.add(m);
@@ -1079,7 +1200,7 @@ const GROUND_AT = (x, z) => surface(x, z);
 
   // Illustrative street lamps and traffic on the avenue.
   {
-    const cars = [];
+    const cars = [], pools = [];
     AVENUE.forEach((flatLine, side) => {
       const line = [];
       for (let k = 0; k < flatLine.length; k += 2) line.push([flatLine[k], flatLine[k + 1]]);
@@ -1090,6 +1211,7 @@ const GROUND_AT = (x, z) => surface(x, z);
           block('street-lamps', '#6e7477', .16, 8, .16, x + nx * o, y, z + nz * o, turn);
           block('street-lamps', '#6e7477', .12, .12, 2.4, x + nx * (o - 1.1), y + 7.9, z + nz * (o - 1.1), turn);
           block('street-lamps', '#e8e6dc', .3, .12, .8, x + nx * (o - 2.1), y + 7.8, z + nz * (o - 2.1), turn);
+          GLOWS.push([x + nx * (o - 2.1), y + 7.75, z + nz * (o - 2.1), 5, '#ffc98a']); pools.push([x + nx * (o - 3), z + nz * (o - 3)]);
         }
       });
       along(line, 15, (x, z, nx, nz) => {
@@ -1116,6 +1238,29 @@ const GROUND_AT = (x, z) => surface(x, z);
     mesh.name = 'traffic';
     mesh.castShadow = true;
     map.add(mesh);
+    for (const [x, z, turn] of cars) for (const [ahead, size, color] of [[2.2, 1.9, '#fff3d6'], [-2.2, 1.3, '#ff3a26']]) for (const w of [-.6, .6])
+      GLOWS.push([x + Math.cos(turn) * ahead + Math.sin(turn) * w, surface(x, z) + .95, z - Math.sin(turn) * ahead + Math.cos(turn) * w, size, color]);
+
+    const pool = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({
+      map: HALO, color: '#ffb469', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 }), pools.length);
+    pools.forEach(([x, z], k) => pool.setMatrixAt(k, new THREE.Matrix4().makeScale(22, 1, 22).setPosition(x, surface(x, z) + .5, z)));
+    pool.name = 'lamp-pools';
+    map.add(pool);
+    NIGHT.push([pool, .42]);
+
+    const glow = new THREE.BufferGeometry(), at = [], tone = [], big = [], q = new THREE.Color();
+    for (const [x, y, z, size, color] of GLOWS) { at.push(x, y, z); q.set(color); tone.push(q.r, q.g, q.b); big.push(size); }
+    glow.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
+    glow.setAttribute('color', new THREE.Float32BufferAttribute(tone, 3));
+    glow.setAttribute('big', new THREE.Float32BufferAttribute(big, 1));
+    const dots = new THREE.Points(glow, new THREE.PointsMaterial({ map: HALO, vertexColors: true, size: 1, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    dots.material.onBeforeCompile = shader => {       // each light has its own size, and never shrinks to nothing
+      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute float big;')
+        .replace('#include <logdepthbuf_vertex>', 'gl_PointSize = max( gl_PointSize * big, 2.4 );\n#include <logdepthbuf_vertex>');
+    };
+    dots.name = 'night-lights';
+    map.add(dots);
+    NIGHT.push([dots, 1]);
   }
 
   for (const [name, part] of Object.entries(solids)) {
@@ -1132,6 +1277,72 @@ const GROUND_AT = (x, z) => surface(x, z);
 }
 renderer.shadowMap.autoUpdate = false;               // nothing moves but the water
 renderer.shadowMap.needsUpdate = true;
+
+/* ---------- day, sunset and night ---------- */
+const MOODS = [
+  { id: 'day', name: 'Día', icon: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M5 19l1.7-1.7M17.3 6.7 19 5',
+    dir: [850, 800, -480],             // mid-morning in June, when the sun is north of La Guaira
+    high: '#2a72b8', mid: '#7fb6db', haze: '#d3e4ea', glow: '#fff1cf', orb: '#fffdf2', lit: '#ffffff', shade: '#b4c6d6',
+    light: '#fff0d2', power: 3.4, above: '#d3e8f8', below: '#7d7a60', fill: 1.55, fog: .00017, sea: .42, gloss: .3, size: .021, spread: 0, stars: 0, lamps: 0, rooms: 0 },
+  { id: 'sunset', name: 'Atardecer', icon: 'M3 18h18M7 21.5h10M7.5 14.5a4.5 4.5 0 1 1 9 0M12 3v3M3.5 14.5H5M19 14.5h1.5M5.6 8.1l1.6 1.6M18.4 8.1l-1.6 1.6',
+    dir: [-1000, 235, -430],           // low over the sea, north of west
+    high: '#38568f', mid: '#b9899f', haze: '#eeb48c', glow: '#ff8a3c', orb: '#fff6d8', lit: '#ffbd8e', shade: '#846a8c',
+    light: '#ff9d58', power: 3.3, above: '#c3a6c4', below: '#80604e', fill: 1.4, fog: .0002, sea: .7, gloss: .46, size: .03, spread: 1.3, stars: 0, lamps: .55, rooms: .5 },
+  { id: 'night', name: 'Noche', icon: 'M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z',
+    dir: [-620, 640, -760],            // a bright moon over the sea
+    high: '#050a1a', mid: '#0d1930', haze: '#1c2c45', glow: '#26395c', orb: '#f3f0e0', lit: '#40506e', shade: '#151e33',
+    light: '#a9c0ee', power: 1.5, above: '#6f90cc', below: '#2c3550', fill: 1.05, fog: .00018, sea: .8, gloss: .42, size: .024, spread: 0, stars: 1, lamps: 1, rooms: 2.4 }];
+for (const m of MOODS) {
+  m.dir = new THREE.Vector3(...m.dir).normalize();
+  for (const k of ['high', 'mid', 'haze', 'glow', 'orb', 'lit', 'shade', 'light', 'above', 'below']) m[k] = new THREE.Color(m[k]);
+}
+let mood = 0, blend = 1, hazeFit = 1, before = MOODS[0], current = null;
+const FADE = 1.6;                      // seconds from one mood to the next
+function applyMood(from, to, t) {      // t: 0 all `from`, 1 all `to`
+  const e = smooth(0, 1, t), mix = k => from[k] + (to[k] - from[k]) * e, u = sky.material.uniforms;
+  const orb = t < .5 ? from : to, dip = from === to ? 1 : Math.abs(1 - 2 * e);   // the sun fades out, moves, and fades back in
+  for (const k of ['high', 'mid', 'haze', 'glow', 'lit', 'shade']) u[k].value.lerpColors(from[k], to[k], e);
+  u.orb.value.copy(orb.orb); u.dir.value.copy(orb.dir); u.size.value = orb.size; u.disc.value = dip;
+  u.stars.value = mix('stars'); u.spread.value = mix('spread');
+  scene.fog.color.copy(u.haze.value);
+  scene.fog.density = mix('fog') * hazeFit;
+  dome.color.lerpColors(from.above, to.above, e); dome.groundColor.lerpColors(from.below, to.below, e); dome.intensity = mix('fill');
+  sun.color.copy(orb.light); sun.intensity = orb.power * dip;
+  sun.position.copy(orb.dir).multiplyScalar(1262);
+  sea.material.envMapIntensity = orb.sea * dip; sea.material.roughness = orb.gloss;
+  WINDOWS.emissiveIntensity = mix('rooms');
+  for (const [o, full] of NIGHT) { o.material.opacity = full * mix('lamps'); o.visible = o.material.opacity > .01; }
+  if (current !== orb) {               // the only moment the shadows and reflections are redrawn
+    current = orb;
+    sea.material.envMap = orb.mirror;
+    renderer.shadowMap.needsUpdate = true;
+  }
+}
+function mirror(m) {                   // the sky as the sea reflects it; the sun's own glint comes from the light
+  if (m.mirror) return;
+  const pmrem = new THREE.PMREMGenerator(renderer), alone = new THREE.Scene(), u = sky.material.uniforms;
+  for (const k of ['high', 'mid', 'haze', 'glow', 'lit', 'shade']) u[k].value.copy(m[k]);
+  u.dir.value.copy(m.dir); u.disc.value = u.stars.value = 0; u.spread.value = m.spread;
+  alone.add(sky);
+  m.mirror = pmrem.fromScene(alone, 0, .1, 10).texture;
+  scene.add(sky);
+  pmrem.dispose();
+}
+const moodButton = document.getElementById('mood');
+function setMood(k, instant) {
+  before = MOODS[mood]; mood = k; blend = instant ? 1 : 0;
+  const m = MOODS[k];
+  mirror(m);
+  applyMood(blend ? m : before, m, blend);
+  document.body.dataset.mood = m.id;
+  moodButton.querySelector('path').setAttribute('d', m.icon);
+  moodButton.querySelector('span').textContent = m.name;
+  moodButton.setAttribute('aria-label', `Luz: ${m.name}. Cambiar a ${MOODS[(k + 1) % MOODS.length].name}`);
+}
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const nextMood = () => setMood((mood + 1) % MOODS.length, still.matches);
+moodButton.addEventListener('click', nextMood);
+setMood(0, true);
 
 /* ---------- controls ---------- */
 // The camera orbits a focus point on the ground. Dragging turns around it, zooming
@@ -1359,7 +1570,7 @@ const LABELS = [];                     // { sprite, px: height on screen, tall: 
     label(name, x, top + 2.5, z, make([name], 14, 'rgba(23,50,60,.86)'), { range, solid: false });
   }
 }
-const PANELS = ['north', 'help', 'info', 'stick', 'reset'].map(id => document.getElementById(id));
+const PANELS = ['north', 'help', 'info', 'stick', 'reset', 'mood'].map(id => document.getElementById(id));
 const spot = new THREE.Vector3(), ahead = new THREE.Vector3();
 function showLabels() {
   camera.updateMatrixWorld();
@@ -1403,6 +1614,26 @@ function slide(x, y, z) {
   focus.x += x; focus.y += y; focus.z += z;
   camera.position.x += x; camera.position.y += y; camera.position.z += z;
 }
+// Looking up at the sky: once the camera is down at its lowest, dragging on tilts the view upwards.
+let lift = 0, tilt = 0;                // wanted and current tilt, in radians
+const fingers = new Map(), MAX_POLAR = controls.maxPolarAngle;
+function setLift(v) {
+  lift = clamp(v, 0, .72);
+  const p = controls.getPolarAngle();  // the orbit waits until the view has tilted back down
+  controls.minPolarAngle = lift ? p : 0;
+  controls.maxPolarAngle = lift ? p : MAX_POLAR;
+}
+renderer.domElement.addEventListener('pointerdown', e => { if (e.button === 0) fingers.set(e.pointerId, e.clientY); });
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => fingers.delete(e.pointerId));
+addEventListener('blur', () => fingers.clear());
+renderer.domElement.addEventListener('pointermove', e => {
+  if (!fingers.has(e.pointerId)) return;
+  const dy = e.clientY - fingers.get(e.pointerId);
+  fingers.set(e.pointerId, e.clientY);
+  if (fingers.size !== 1 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const cam = camera.position, lowest = controls.getPolarAngle() > MAX_POLAR - .01 || cam.y < Math.max(terrainFloor(cam.x, cam.z), roofFloor(cam.x, cam.z)) + .1 && cam.y < focus.y + 1;
+  if (lift || lowest && dy < 0) setLift(lift - dy / innerHeight * 1.8);
+});
 function keepOnMap(dt) {
   const cam = camera.position;
   slide(clamp(focus.x, -HALF, HALF) - focus.x, 0, clamp(focus.z, -HALF, HALF) - focus.z);
@@ -1419,6 +1650,8 @@ function keepOnMap(dt) {
   if (cam.y < roof) cam.y += (roof - cam.y) * (1 - Math.exp(-14 * dt));
   cam.y = Math.max(cam.y, terrainFloor(cam.x, cam.z));
   camera.lookAt(focus);
+  tilt += (lift - tilt) * (1 - Math.exp(-14 * dt));
+  camera.rotateX(tilt);
 
   const near = clamp((cam.y - terrainFloor(cam.x, cam.z) + EYE) * .3, .4, 5);
   if (Math.abs(near - camera.near) > .05) { camera.near = near; camera.updateProjectionMatrix(); }
@@ -1434,6 +1667,7 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (KEYS[e.code]) { held.add(e.code); touched = true; e.preventDefault(); }
   else if (e.code === 'KeyR' && !e.repeat) resetView();
+  else if (e.code === 'KeyL' && !e.repeat) nextMood();
 });
 addEventListener('keyup', e => { fast = e.shiftKey; held.delete(e.code); });
 
@@ -1477,13 +1711,15 @@ function move(dt) {
 /* reset */
 function resetView() {
   letGo();
+  setLift(0); tilt = 0;
   pace.set(0, 0);
   controls.enableDamping = false;     // drops any leftover spin
   controls.update();
   const fit = Math.max(1, 1.5 / camera.aspect);
   focus.set(20, 0, -70);
-  scene.fog.density = .00014 / fit;     // narrow screens start further back; keep the haze even
+  hazeFit = 1 / fit;                  // narrow screens start further back; keep the haze even
   camera.position.set(-540, 750, -1270).multiplyScalar(fit).add(focus);
+  scene.fog.density = MOODS[mood].fog * hazeFit;
   controls.maxDistance = camera.position.distanceTo(focus) * 1.15;
   controls.update();
   controls.enableDamping = true;
@@ -1502,12 +1738,15 @@ addEventListener('resize', resize);
 resize();
 
 const needle = document.getElementById('needle');
-const still = matchMedia('(prefers-reduced-motion: reduce)');
 let last = 0;
 renderer.setAnimationLoop(ms => {
   const dt = Math.min(.1, Math.max(0, (ms - last) / 1000));
   last = ms;
-  if (!still.matches) ripples.offset.set(ms * 6e-6, ms * 1.5e-5);
+  if (!still.matches) {
+    TIME.value += dt;
+    ripples.offset.set(TIME.value * .006, TIME.value * .012);
+  }
+  if (blend < 1) applyMood(before, MOODS[mood], blend = Math.min(1, blend + dt / FADE));
   move(dt);
   controls.update();
   keepOnMap(dt);
