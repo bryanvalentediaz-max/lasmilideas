@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>La Guaira antes de los terremotos de 2026 — mapa 3D</title>
+<meta name="claude:search" content="Mapa 3D interactivo de La Guaira, Venezuela: 27 kilómetros de costa, de Catia La Mar a Caribe. Se puede volar, caminar a ras de suelo, tocar lugares para leer su historia, cambiar entre día, atardecer y noche, o ver un recorrido guiado. Interactive 3D city map, like a small Google Earth, in Spanish and English.">
 <style>
   html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;background:#c9dde6}
   canvas{display:block;touch-action:none}
@@ -65,6 +66,15 @@
   #welcome .row{display:flex;gap:10px;align-items:center}
   #welcome .main{flex:1}
   #welcome .soft{min-height:44px;border-radius:22px}
+  #welcome .row{flex-wrap:wrap}
+  #welcome .main{white-space:nowrap}
+  .show :is(#help,#stick,#reset,#mood,#plan,#places,#card .row,#card .shut){display:none}
+  .show #mini{width:auto;background:none}
+  .show #mini .row{margin:0}
+  .show #tour{min-height:44px;padding:0 20px;border-radius:22px}
+  .show #card{left:24px;top:auto;bottom:56px;right:auto;width:min(440px,calc(100vw - 48px));padding:16px 20px 18px;border-radius:12px}
+  .show #card h2{margin-right:0;font-size:22px}
+  .show #card p{margin:0;font-size:15px}
   @media (max-width:640px){
     #mini{width:112px}
     #plan{aspect-ratio:1}#sheet{width:525%}
@@ -102,7 +112,7 @@
   <h2 id="hello" data-t="hello"></h2>
   <p data-t="intro"></p>
   <dl id="keys"></dl>
-  <div class="row"><button id="start" class="main" type="button" data-t="start" autofocus></button><button class="soft lang" type="button" lang="en">English</button></div>
+  <div class="row"><button id="start" class="main" type="button" data-t="start" autofocus></button><button id="watch" class="main" type="button" data-t="watch"></button><button class="soft lang" type="button" lang="en">English</button></div>
 </dialog>
 
 <!-- Runs after the embedded Three.js at the end of this file (modules are deferred). -->
@@ -116,7 +126,7 @@
 --------------------------------------------------------------------------- */
 /* ---------- texts, in Spanish and English ---------- */
 const TEXT = {
-  es: { tour: 'Recorrido', stop: 'Parar',
+  es: { watch: 'Ver recorrido', tour: 'Recorrido', stop: 'Parar',
     title: 'La Guaira antes de los terremotos de 2026 — mapa 3D', other: 'English', loading: 'Cargando el mapa…',
     steps: ['Levantando las montañas…', 'Llenando el mar…', 'Trazando las calles…', 'Construyendo las casas…', 'Montando el puerto y el malecón…', 'Plantando los árboles…', 'Encendiendo el sol…', 'Extendiendo la costa hasta Catia La Mar…', 'Llegando a Caribe…', 'Poniendo Encavas en la calle…'],
     before: 'Antes de los terremotos del 24 de junio de 2026', controls: 'Controles', places: 'Lugares', planLabel: 'Minimapa con el norte arriba. Toca un punto para ir allí.',
@@ -128,7 +138,7 @@ const TEXT = {
     noWebgl: 'Este navegador no pudo iniciar WebGL, necesario para ver el mapa 3D.', failed: 'No se pudo cargar el mapa. Recarga la página para intentarlo de nuevo.',
     credits: 'El mapa no muestra los daños ni los cambios posteriores a los terremotos. Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa: OpenStreetMap y datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Rótulos: solo los nombres de calle presentes en los datos · Fuera del centro, alturas medidas por satélite (Google Open Buildings 2.5D Temporal, 2023); las demás, estimadas · Encavas, tráfico, peatones, kioscos, paradas, aviones, grúas, contenedores, rocas, autobuses, coches, barcos, aves, farolas y depósitos de agua ilustrativos · Estadio: contorno real y medidas publicadas del campo; gradas, techo, colores, torres de luz y pizarra, ilustrativos · Noria: posición, altura y cabinas reales; estructura, orientación y colores, ilustrativos · Iglesia de Macuto: contorno real, aspecto ilustrativo · Cielo, nubes, oleaje y luces nocturnas, ilustrativos · Densidad de la vegetación según Sentinel-2; posición y especie de cada árbol, ilustrativas · Laderas: materiales según descripciones publicadas, no casa por casa · Casa Guipuzcoana, Catedral y Castillete: contorno real, detalle según descripciones de guiaccs.com e IAM Venezuela · Textos de los lugares: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela y Wikipedia · Contenedores situados según Sentinel-2; las grúas pórtico del puerto quedan 1 km al oeste, fuera del mapa'
   },
-  en: { tour: 'Tour', stop: 'Stop',
+  en: { watch: 'Watch the tour', tour: 'Tour', stop: 'Stop',
     title: 'La Guaira before the 2026 earthquakes — 3D map', other: 'Español', loading: 'Loading the map…',
     steps: ['Raising the mountains…', 'Filling the sea…', 'Laying out the streets…', 'Building the houses…', 'Setting up the port and seafront…', 'Planting the trees…', 'Switching on the sun…', 'Extending the coast to Catia La Mar…', 'Reaching Caribe…', 'Putting the buses on the road…'],
     before: 'Before the earthquakes of 24 June 2026', controls: 'Controls', places: 'Places', planLabel: 'Mini-map with north at the top. Tap a spot to go there.',
@@ -3391,7 +3401,8 @@ await progress();
     if (!folk.visible) { settled = false; return; }
     walkers.forEach((w, k) => {
       if (!w.line || Math.hypot(w.x - middle.x, w.z - middle.z) > 470) start(w, !settled); else if (dt > 0) step(w, dt);
-      if (!w.line) { folk.setMatrixAt(k, OFF); blob.setMatrixAt(k, OFF); return; }
+      w.hidden = !w.line || roofTop(w.x, w.z) > 0;                    // behind a corner: never seen walking through a wall
+      if (w.hidden) { folk.setMatrixAt(k, OFF); blob.setMatrixAt(k, OFF); return; }
       const y = surface(w.x, w.z) + (inCore(w.x, w.z) ? .28 : .04), size = .88 + .16 * hash(k, 42);
       M.makeRotationY(Math.atan2(-w.hz, w.hx)).setPosition(w.x, y, w.z); blob.setMatrixAt(k, M); M.scale(S.setScalar(size)); folk.setMatrixAt(k, M);
       folk.gait.setY(k, dt > 0 || !still.matches ? 1 : .0);
@@ -3415,7 +3426,8 @@ function setLevel(n) {
   if (sun.shadow.mapSize.x !== map) { sun.shadow.mapSize.setScalar(map); sun.shadow.map?.dispose(); sun.shadow.map = null; }
   shadowDue = true; idle = false;
 }
-const took = [];
+const took = [], failed = [0, 0, 0, 0, 0];
+let calm = 0;
 let rest = 12;
 function watchPace(ms) {               // ms since the last frame
   if (document.hidden || ms > 4000) { took.length = 0; rest = 6; return; }
@@ -3424,7 +3436,9 @@ function watchPace(ms) {               // ms since the last frame
   if (took.length < 24 && took.reduce((a, b) => a + b, 0) < 2500) return;
   const mid = took.sort((a, b) => a - b)[took.length >> 1];
   took.length = 0;
-  if (mid > 40 && level < LEVELS.length - 1) { setLevel(level + (mid > 110 ? 2 : 1)); rest = 12; }
+  if (mid > 40 && level < LEVELS.length - 1) { failed[level]++; calm = 0; setLevel(level + (mid > 110 ? 2 : 1)); rest = 12; }
+  else if (mid < 20 && idle && level > (SMALL ? 1 : 0) && failed[level - 1] < 2) { if (++calm > 5) { calm = 0; setLevel(level - 1); rest = 30; } }   // room to spare: a second chance
+  else calm = 0;
 }
 function shadows() {                   // redrawing them costs as much as a whole picture, so not on every frame
   const now = performance.now();
@@ -3491,7 +3505,7 @@ function region() {                    // every frame
   const p = camera.position, away = p.distanceTo(focus);
   scene.fog.density = fogBase * clamp(3000 / Math.max(away, p.y * 1.6), .1, 1);
   for (const k of ['envMap', 'envMapIntensity', 'roughness']) wideSea.material[k] = sea.material[k];
-  wideSea.material.color.setScalar(1 - .5 * LAMPS.value);
+  wideSea.material.color.setScalar(1 - .5 * LAMPS.value); sea.material.color.copy(wideSea.material.color);
   if (lookAt.distanceTo(p) > 25 || !idle || task) {
     lookAt.copy(p);
     const until = performance.now() + (ready ? 5 : 0);
@@ -3738,18 +3752,27 @@ function fly(dt) {
   if (flight.t === 1) flight = null;
 }
 // Guided tour: flies from place to place until someone takes over.
-const ROUTE = [21, 20, 22, 18, 23, 19, 8, 0, 7, 1, 6, 16, 17, 12, 15, 13, 14, 24, 25, 26, 27, 28, 29];                      // indexes in PLACES, from west to east
+const ROUTE = [20, 18, 23, 19, 8, 0, 1, 17, 12, 13, 24, 27, 28];                      // indexes in PLACES, from west to east
 let touring = -1, waitFor = 0;
+let staged = -1;                       // the light last set by the tour
 function tour(on) {
-  touring = on ? 0 : -1; waitFor = 0;
+  touring = on ? 0 : -1; waitFor = 0; staged = on ? mood : -1;
+  document.body.classList.toggle('show', on);        // a clean screen: just the view and its caption
   $('tour').setAttribute('aria-pressed', on);
   $('tour').textContent = on ? T.stop : T.tour;
 }
 onLanguage.push(() => tour(touring >= 0));
 function guide(dt) {
   if (touring < 0 || flight) return;
-  if ((waitFor -= dt) > 0) return;
-  if (touring >= ROUTE.length) { tour(false); return; }
+  if ((waitFor -= dt) > 0) {           // a slow turn round the place
+    if (still.matches) return;
+    const a = .045 * dt * smooth(8, 6.5, waitFor) * smooth(0, 1, waitFor), x = camera.position.x - focus.x, z = camera.position.z - focus.z;
+    camera.position.x = focus.x + x * Math.cos(a) - z * Math.sin(a); camera.position.z = focus.z + x * Math.sin(a) + z * Math.cos(a);
+    return;
+  }
+  const over = touring >= ROUTE.length, light = over || touring < 7 ? 0 : touring < 11 ? 1 : 2;      // day, then sunset, then night
+  if (mood === staged && mood !== light) { setMood(light, still.matches); staged = light; }
+  if (over) { tour(false); choose(-1); resetView(); return; }
   choose(ROUTE[touring++], true);
   waitFor = 9;
 }
@@ -3898,6 +3921,7 @@ function markHere() {                  // where the camera is and which way it l
 function openWelcome() { letGo(); welcome.showModal(); }
 $('again').addEventListener('click', openWelcome);
 $('start').addEventListener('click', () => welcome.close());
+$('watch').addEventListener('click', () => { welcome.close(); if (mood) setMood(0, true); tour(true); });
 welcome.addEventListener('click', e => { if (e.target === welcome) welcome.close(); });   // a click outside the box
 
 /* reset */
