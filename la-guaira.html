@@ -8,10 +8,9 @@
   html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;background:#c9dde6}
   canvas{display:block;touch-action:none}
   .hud{position:fixed;color:#17323c;font:13px/1.45 system-ui,sans-serif;pointer-events:none}
-  #help{left:12px;top:12px;max-width:min(520px,calc(100vw - 110px));padding:8px 11px;border-radius:6px;background:#e6f0f4d9;font-size:12px}
+  #help{left:12px;top:12px;max-width:min(330px,calc(100vw - 144px));box-sizing:border-box;padding:8px 11px 10px;border-radius:6px;background:#e6f0f4d9;font-size:12px}
   #help h1{margin:0;font-size:16px;line-height:1.25}
   #help p{margin:1px 0 5px;font-size:12.5px}
-  #help .touch{display:none}
   #info{left:12px;bottom:12px;max-width:min(560px,calc(100vw - 190px));padding:5px 9px;border-radius:6px;background:#e6f0f4d9;font-size:10.5px;pointer-events:auto}
   #info summary{cursor:pointer}
   #reset,#mood{right:14px;bottom:12px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#17323c;color:#fff;font-weight:600;cursor:pointer;pointer-events:auto;touch-action:manipulation}
@@ -20,34 +19,85 @@
   #reset:hover,#mood:hover{background:#24505f}
   body[data-mood=night] :is(#reset,#mood){background:#2c4a63}
   body[data-mood=night] :is(#reset,#mood):hover{background:#3b617f}
-  body[data-mood=night] #needle *{fill:#e6f0f4}
-  #reset:focus-visible,#mood:focus-visible,#info summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  :is(button,summary):focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #17323c}
   #stick{display:none;left:20px;bottom:64px;width:116px;height:116px;border-radius:50%;background:#17323c47;border:2px solid #ffffffb0;box-sizing:border-box;pointer-events:auto;touch-action:none}
   #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fffffff0;box-shadow:0 1px 5px #17323c66}
   #info[open]~#stick{visibility:hidden}
   #info[open]{max-height:42vh;overflow-y:auto}
   @media (any-pointer:coarse){#stick{display:block}}
-  @media (hover:none) and (pointer:coarse){#help .mouse{display:none}#help .touch{display:inline}}
-  #north{right:18px;top:16px;width:40px;height:40px}
-  #error{inset:0;display:none;place-content:center;text-align:center;font-size:16px;padding:24px}
+  .soft{min-height:36px;padding:0 12px;border:1px solid #17323c55;border-radius:18px;background:#fff9;color:inherit;font:600 12.5px/1 system-ui,sans-serif;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+  .soft:hover{background:#fff}
+  .main{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:#17323c;color:#fff;font:600 14px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+  .main:hover{background:#24505f}
+  #help .soft{margin:4px 6px 0 0}
+  #mini{right:14px;top:12px;width:168px;padding:5px;border-radius:8px;background:#e6f0f4d9;box-sizing:border-box;pointer-events:auto}
+  #plan{position:relative;aspect-ratio:1;overflow:hidden;border-radius:5px;cursor:pointer;touch-action:manipulation}
+  #plan :is(canvas,svg){position:absolute;inset:0;width:100%;height:100%}
+  #plan circle{fill:#fff;stroke:#17323c;stroke-width:7}
+  #plan circle.on{fill:#ffb02e;r:27px}
+  #mini .soft{width:100%;margin-top:5px}
+  #card{left:12px;top:132px;width:min(330px,calc(100vw - 24px));box-sizing:border-box;padding:12px 14px 14px;border-radius:8px;background:#f3f8faf2;pointer-events:auto;box-shadow:0 3px 14px #17323c40;-webkit-user-select:text;user-select:text}
+  #card[hidden]{display:none}
+  #card h2{margin:0 40px 6px 0;font-size:16px;line-height:1.25}
+  #card p{margin:0 0 11px;font-size:13.5px;line-height:1.5}
+  #card .row{display:flex;gap:7px;align-items:center}
+  #card .row .main{flex:1;min-height:40px;padding:0 8px;font-size:13px}
+  #card .row .soft{min-width:44px;min-height:40px;padding:0;font-size:17px}
+  .shut{position:absolute;right:6px;top:6px;width:36px;height:36px;border:0;border-radius:50%;background:none;color:inherit;font-size:20px;line-height:1;cursor:pointer}
+  .shut:hover{background:#17323c1f}
+  #loading{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:6px;padding:24px;text-align:center;color:#fff;font:15px/1.45 system-ui,sans-serif;background:linear-gradient(#2a72b8,#8fc3df 52%,#1d7f92 52.2%,#0f4468);transition:opacity .5s}
+  #loading.done{opacity:0;pointer-events:none}
+  #loading b{font-size:30px;line-height:1.15;text-shadow:0 1px 8px #0f446880}
+  #loading span{min-height:1.5em;text-shadow:0 1px 5px #0f4468b0}
+  #bar{width:min(260px,70vw);height:6px;margin-top:22px;border-radius:3px;background:#ffffff4d;overflow:hidden}
+  #bar i{display:block;height:100%;background:#fff;transform:scaleX(.03);transform-origin:left;transition:transform .25s}
+  #welcome{max-width:min(430px,calc(100vw - 28px));max-height:calc(100dvh - 28px);box-sizing:border-box;padding:22px 22px 20px;border:0;border-radius:14px;color:#17323c;background:#f6fafb;font:14px/1.5 system-ui,sans-serif;box-shadow:0 10px 40px #0f446866}
+  #welcome::backdrop{background:#0f2c3d73}
+  #welcome h2{margin:0 0 6px;font-size:21px;line-height:1.2}
+  #welcome p{margin:0 0 14px}
+  #welcome dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:0 0 18px}
+  #welcome dt{font-weight:650}
+  #welcome dd{margin:0}
+  #welcome .row{display:flex;gap:10px;align-items:center}
+  #welcome .main{flex:1}
+  #welcome .soft{min-height:44px;border-radius:22px}
+  @media (max-width:640px){
+    #mini{width:112px}
+    #help .soft{padding:0 9px;margin-right:3px}
+    #card{left:0;right:0;top:auto;bottom:0;width:auto;z-index:2;background:#f3f8fa;border-radius:14px 14px 0 0;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  }
+  @media (max-height:480px) and (min-width:641px){#help{max-width:262px}#mini{width:128px}#welcome{padding:14px 20px}#welcome p,#welcome dl{margin-bottom:10px}#card{top:12px;left:auto;right:154px;width:300px;z-index:2}}
+  @media (prefers-reduced-motion:reduce){#loading,#bar i{transition:none}}
+  #error{inset:0;z-index:6;background:#e6f0f4;display:none;place-content:center;text-align:center;font-size:16px;padding:24px}
 </style>
 </head>
 <body>
-<svg id="north" class="hud" viewBox="-20 -20 40 40" role="img" aria-label="Norte">
-  <g id="needle"><path d="M0-9 6 12 0 8-6 12Z" fill="#17323c"/>
-  <text y="-11" text-anchor="middle" font-size="9" font-weight="700" fill="#17323c">N</text></g>
-</svg>
+<div id="loading" role="status"><b>La Guaira</b><span data-t="loading">Cargando el mapa…</span><div id="bar"><i></i></div></div>
+<noscript><style>#loading{display:none}</style>Este mapa necesita JavaScript. / This map needs JavaScript.</noscript>
 <div id="help" class="hud">
   <h1>La Guaira</h1>
-  <p>Antes de los terremotos del 24 de junio de 2026</p>
-  <span class="mouse">Arrastra para mirar · WASD para moverte (Mayús: más rápido) · Rueda: zoom y nombres</span>
-  <span class="touch">Un dedo para mirar · Palanca para moverte · Pellizca: zoom y nombres</span>
+  <p data-t="before">Antes de los terremotos del 24 de junio de 2026</p>
+  <button id="again" class="soft" type="button" data-t="controls">Controles</button><button class="soft lang" type="button" lang="en">English</button>
 </div>
-<details id="info" class="hud"><summary>Fuentes de datos</summary>El mapa no muestra los daños ni los cambios posteriores a los terremotos. Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa trazada sobre datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Rótulos: solo los nombres de calle presentes en los datos · Alturas estimadas; grúas, contenedores, rocas, autobuses, coches, farolas y depósitos de agua ilustrativos · Cielo, nubes, oleaje y luces nocturnas, ilustrativos · Densidad de la vegetación según Sentinel-2; posición y especie de cada árbol, ilustrativas · Laderas: materiales según descripciones publicadas, no casa por casa · Casa Guipuzcoana, Catedral y Castillete: contorno real, detalle según descripciones de guiaccs.com e IAM Venezuela · Contenedores situados según Sentinel-2; las grúas pórtico del puerto quedan 1 km al oeste, fuera del mapa</details>
+<div id="mini" class="hud">
+  <div id="plan" role="img" data-label="planLabel"><canvas width="336" height="336"></canvas><svg viewBox="0 0 1000 1000" aria-hidden="true"><g id="pins"></g><g id="here"><path d="M0 0-125-215Q0-262 125-215Z" fill="#ffb02e" fill-opacity=".55"/><circle r="30" style="fill:#ff7a1a;stroke:#fff"/></g><text x="500" y="82" text-anchor="middle" font-size="86" font-weight="700" fill="#fff" stroke="#17323c" stroke-width="14" paint-order="stroke">N</text></svg></div>
+  <button id="places" class="soft" type="button" data-t="places">Lugares</button>
+</div>
+<section id="card" class="hud" hidden aria-live="polite"><h2></h2><p></p>
+  <div class="row"><button id="prev" class="soft" type="button" data-label="prev">‹</button><button id="go" class="main" type="button" data-t="go">Verlo de cerca</button><button id="next" class="soft" type="button" data-label="next">›</button></div>
+  <button id="shut" class="shut" type="button" data-label="close">×</button>
+</section>
+<details id="info" class="hud"><summary data-t="sources">Fuentes de datos</summary><div data-t="credits">El mapa no muestra los daños ni los cambios posteriores a los terremotos. Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa trazada sobre datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Rótulos: solo los nombres de calle presentes en los datos · Alturas estimadas; grúas, contenedores, rocas, autobuses, coches, farolas y depósitos de agua ilustrativos · Cielo, nubes, oleaje y luces nocturnas, ilustrativos · Densidad de la vegetación según Sentinel-2; posición y especie de cada árbol, ilustrativas · Laderas: materiales según descripciones publicadas, no casa por casa · Casa Guipuzcoana, Catedral y Castillete: contorno real, detalle según descripciones de guiaccs.com e IAM Venezuela · Textos de los lugares: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela y Wikipedia · Contenedores situados según Sentinel-2; las grúas pórtico del puerto quedan 1 km al oeste, fuera del mapa</div></details>
 <div id="stick" class="hud" aria-hidden="true"><div id="knob"></div></div>
-<button id="reset" class="hud" type="button" title="Tecla R">Reiniciar vista</button>
-<button id="mood" class="hud" type="button" title="Tecla L"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path/></svg><span></span></button>
-<div id="error" class="hud">Este navegador no pudo iniciar WebGL, necesario para ver el mapa 3D.</div>
+<button id="reset" class="hud" type="button" data-title="keyR" data-t="reset">Reiniciar vista</button>
+<button id="mood" class="hud" type="button" data-title="keyL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path/></svg><span></span></button>
+<div id="error" class="hud" role="alert"></div>
+<dialog id="welcome" aria-labelledby="hello">
+  <h2 id="hello" data-t="hello"></h2>
+  <p data-t="intro"></p>
+  <dl id="keys"></dl>
+  <div class="row"><button id="start" class="main" type="button" data-t="start" autofocus></button><button class="soft lang" type="button" lang="en">English</button></div>
+</dialog>
 
 <!-- Runs after the embedded Three.js at the end of this file (modules are deferred). -->
 <script type="module">
@@ -58,6 +108,113 @@
    Origin = map centre, 10.6004° N, 66.9337° W.  Map spans -500…+500 on X and Z.
    Data below uses "map metres": x from the west edge, z from the north edge.
 --------------------------------------------------------------------------- */
+/* ---------- texts, in Spanish and English ---------- */
+const TEXT = {
+  es: {
+    title: 'La Guaira antes de los terremotos de 2026 — mapa 3D', other: 'English', loading: 'Cargando el mapa…',
+    steps: ['Levantando las montañas…', 'Llenando el mar…', 'Trazando las calles…', 'Construyendo las casas…', 'Montando el puerto y el malecón…', 'Plantando los árboles…', 'Encendiendo el sol…'],
+    before: 'Antes de los terremotos del 24 de junio de 2026', controls: 'Controles', places: 'Lugares', planLabel: 'Minimapa con el norte arriba. Toca un punto para ir allí.',
+    prev: 'Lugar anterior', next: 'Lugar siguiente', go: 'Verlo de cerca', close: 'Cerrar', sources: 'Fuentes de datos', reset: 'Reiniciar vista', keyR: 'Tecla R', keyL: 'Tecla L',
+    hello: 'Te damos la bienvenida a La Guaira', intro: 'Recorre en 3D un kilómetro cuadrado del casco histórico y el puerto, antes de los terremotos del 24 de junio de 2026.', start: 'Explorar',
+    mouse: [['Arrastrar', 'Mirar alrededor; a ras de suelo, también hacia el cielo'], ['WASD o flechas', 'Moverte (con Mayús, más rápido)'], ['Rueda', 'Acercarte y alejarte'], ['Clic en un lugar', 'Leer su historia'], ['L · R', 'Cambiar la luz · Reiniciar la vista']],
+    touch: [['Un dedo', 'Mirar alrededor; a ras de suelo, también hacia el cielo'], ['Palanca', 'Moverte'], ['Pellizcar', 'Acercarte y alejarte'], ['Tocar un lugar', 'Leer su historia']],
+    moods: ['Día', 'Atardecer', 'Noche'], light: (now, next) => `Luz: ${now}. Cambiar a ${next}`,
+    noWebgl: 'Este navegador no pudo iniciar WebGL, necesario para ver el mapa 3D.', failed: 'No se pudo cargar el mapa. Recarga la página para intentarlo de nuevo.',
+    credits: 'El mapa no muestra los daños ni los cambios posteriores a los terremotos. Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa trazada sobre datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Rótulos: solo los nombres de calle presentes en los datos · Alturas estimadas; grúas, contenedores, rocas, autobuses, coches, farolas y depósitos de agua ilustrativos · Cielo, nubes, oleaje y luces nocturnas, ilustrativos · Densidad de la vegetación según Sentinel-2; posición y especie de cada árbol, ilustrativas · Laderas: materiales según descripciones publicadas, no casa por casa · Casa Guipuzcoana, Catedral y Castillete: contorno real, detalle según descripciones de guiaccs.com e IAM Venezuela · Textos de los lugares: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela y Wikipedia · Contenedores situados según Sentinel-2; las grúas pórtico del puerto quedan 1 km al oeste, fuera del mapa'
+  },
+  en: {
+    title: 'La Guaira before the 2026 earthquakes — 3D map', other: 'Español', loading: 'Loading the map…',
+    steps: ['Raising the mountains…', 'Filling the sea…', 'Laying out the streets…', 'Building the houses…', 'Setting up the port and seafront…', 'Planting the trees…', 'Switching on the sun…'],
+    before: 'Before the earthquakes of 24 June 2026', controls: 'Controls', places: 'Places', planLabel: 'Mini-map with north at the top. Tap a spot to go there.',
+    prev: 'Previous place', next: 'Next place', go: 'See it up close', close: 'Close', sources: 'Data sources', reset: 'Reset view', keyR: 'R key', keyL: 'L key',
+    hello: 'Welcome to La Guaira', intro: 'Explore one square kilometre of the old town and port in 3D, before the earthquakes of 24 June 2026.', start: 'Explore',
+    mouse: [['Drag', 'Look around; at street level, up at the sky too'], ['WASD or arrows', 'Move (hold Shift to go faster)'], ['Wheel', 'Zoom in and out'], ['Click a place', 'Read its story'], ['L · R', 'Change the light · Reset the view']],
+    touch: [['One finger', 'Look around; at street level, up at the sky too'], ['Joystick', 'Move'], ['Pinch', 'Zoom in and out'], ['Tap a place', 'Read its story']],
+    moods: ['Day', 'Sunset', 'Night'], light: (now, next) => `Light: ${now}. Switch to ${next}`,
+    noWebgl: 'This browser could not start WebGL, which the 3D map needs.', failed: 'The map could not be loaded. Reload the page to try again.',
+    credits: "The map does not show the damage or changes after the earthquakes. Elevation: SRTM (NASA/USGS) via Terrain Tiles · Coast traced from modified Copernicus Sentinel-2 data (2024) · Streets and buildings: © OpenStreetMap contributors, Overture Maps, Google Open Buildings and Microsoft · Street signs: only the names present in the data · Heights are estimates; cranes, containers, rocks, buses, cars, street lamps and water tanks are illustrative · Sky, clouds, waves and night lights are illustrative · Vegetation density from Sentinel-2; the position and species of each tree are illustrative · Hillsides: materials follow published descriptions, not house by house · Casa Guipuzcoana, Cathedral and Castillete: real outline, details from descriptions by guiaccs.com and IAM Venezuela · Place descriptions: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela and Wikipedia · Containers placed from Sentinel-2; the port's gantry cranes are 1 km to the west, off the map"
+  }
+};
+// Landmarks. x, z: where the name floats; r: radius searched for the highest roof; range: how far
+// away the name shows; from: where the camera stands to look at it. Two sentences per language.
+const PLACES = [
+  { x: 397, z: 653, r: 22, range: 480, from: [-72, 62, -88], outline: 'Casa Guipuzcoana',
+    es: ['Casa Guipuzcoana', 'Antigua sede de la Compañía Guipuzcoana, levantada en el siglo XVIII. Sus tres plantas rodean un patio central y su fachada luce tres balcones.'],
+    en: ['Casa Guipuzcoana', 'The former headquarters of the Guipuzcoan Company, built in the 18th century. Its three storeys surround a central courtyard, and three balconies line its main facade.'] },
+  { x: 783, z: 408, r: 18, range: 480, from: [112, 66, -40], outline: 'Catedral de San Pedro Apóstol',
+    es: ['Catedral de San Pedro Apóstol', 'Se construyó entre 1847 y 1857, con tres naves. Su fachada de dos niveles mira al este, frente a las figuras de los cuatro evangelistas.'],
+    en: ['St Peter the Apostle Cathedral', 'It was built between 1847 and 1857, with three naves. Its two-level facade faces east, behind figures of the four evangelists.'] },
+  { x: 621, z: 641, r: 12, range: 480, from: [-70, 62, -96], outline: 'Fortín Castillete de La Guaira',
+    es: ['Fortín Castillete de La Guaira', 'Este fortín se alza en la ladera, justo encima del casco histórico. A finales del siglo XVIII, las defensas del puerto sumaban unas veinte obras entre castillos, fuertes y baterías.'],
+    en: ['Fortín Castillete de La Guaira', 'This small fort stands on the hillside just above the old town. By the late 18th century, the port’s defences comprised some twenty works, including castles, forts and batteries.'] },
+  { x: 721, z: 977, r: 6, range: 480, from: [-46, 42, -84], outline: 'Fortín El Polvorin',
+    es: ['Fortín El Polvorín', 'Su nombre recuerda la pólvora que guardaban las defensas coloniales. Fuentes locales sitúan la Casa de la Pólvora junto al inicio del antiguo camino de los españoles a Caracas.'],
+    en: ['Fortín El Polvorín', 'Its name recalls the gunpowder stored for the colonial defences. Local sources place the old powder house near the start of the Spanish road to Caracas.'] },
+  { x: HEMICICLO[0], z: HEMICICLO[1], r: 12, range: 480, from: [-14, 42, 74], near: 17,
+    es: ['Hemiciclo', 'Espacio semicircular junto al mar, dentro del parque de la Plaza Bolívar. Su posición y su tamaño son reales; las gradas de este modelo son una interpretación.'],
+    en: ['Hemiciclo', 'A semicircular space by the sea, inside the Plaza Bolívar park. Its position and size are real; the tiers in this model are an interpretation.'] },
+  { x: 912, z: 361, r: 20, range: 480, from: [-78, 62, -96], ring: TERMINAL,
+    es: ['Terminal de La Guaira', 'Terminal de autobuses inaugurado el 20 de agosto de 2019. Según el gobierno, abrió con 22 rutas, urbanas e interurbanas.'],
+    en: ['La Guaira Bus Terminal', 'A bus terminal opened on 20 August 2019. According to the government, it started with 22 routes, both urban and intercity.'] },
+  { x: 853, z: 227, r: 3, range: 480, from: [-62, 84, -128], ring: PARK, last: true,
+    es: ['Plaza Bolívar', 'Plaza frente al mar, rodeada por un parque e inaugurada en abril de 2017. Aquí se encuentran las estatuas de Simón Bolívar y Hugo Chávez, el Hemiciclo y el Ancla.'],
+    en: ['Plaza Bolívar', 'A seafront square set in a park, opened in April 2017. It holds the statues of Simón Bolívar and Hugo Chávez, the Hemiciclo and the Anchor.'] },
+  { x: 485, z: 416, r: 4, range: 480, from: [-34, 58, 72], ring: PLAZA,
+    es: ['Plaza José María Vargas', 'Plaza del casco histórico dedicada a José María Vargas, médico nacido en La Guaira en 1786. Vargas fue presidente de Venezuela entre 1835 y 1836.'],
+    en: ['Plaza José María Vargas', 'An old-town square named after José María Vargas, a physician born in La Guaira in 1786. Vargas was president of Venezuela between 1835 and 1836.'] },
+  { x: 170, z: 464, r: 12, range: 560, from: [190, 120, -215], ring: PORT, last: true,
+    es: ['Puerto de La Guaira', 'La Guaira fue fundada en 1589 como puerto de entrada a Caracas. En 1885 se contrató a una empresa británica para construir un rompeolas de unos 625 metros.'],
+    en: ['Port of La Guaira', 'La Guaira was founded in 1589 as the port of entry to Caracas. In 1885 a British company was hired to build a breakwater some 625 metres long.'] },
+  { x: 925, z: 249, r: 2, range: 170, from: [-15, 11, 31], near: 4,
+    es: ['Estatua de Simón Bolívar', 'Homenaje a Simón Bolívar, el Libertador, en la plaza que lleva su nombre. Se inauguró con la plaza en abril de 2017.'],
+    en: ['Statue of Simón Bolívar', 'A tribute to Simón Bolívar, the Liberator, in the square that bears his name. It was unveiled with the square in April 2017.'] },
+  { x: 951, z: 241, r: 2, range: 170, from: [13, 10, 27], near: 4,
+    es: ['Estatua de Hugo Chávez', 'La primera estatua del expresidente Hugo Chávez se instaló aquí en enero de 2017. Fue derribada durante las protestas de julio de 2024 y en agosto se develó una nueva.'],
+    en: ['Statue of Hugo Chávez', 'The first statue of former president Hugo Chávez was installed here in January 2017. It was pulled down during the July 2024 protests, and a new one was unveiled that August.'] },
+  { x: 772, z: 236, r: 2, range: 170, from: [-12, 9, 24], near: 5,
+    es: ['Ancla', 'Ancla monumental del parque, situada cerca del Hemiciclo. No encontramos datos fiables sobre su origen.'],
+    en: ['Anchor', 'A monumental anchor in the park, close to the Hemiciclo. We found no reliable information about its origin.'] }];
+const $ = id => document.getElementById(id);
+let lang = 'es', T = TEXT.es;
+try { if (localStorage.getItem('la-guaira-lang') === 'en') lang = 'en'; } catch {}
+const onLanguage = [];                 // redraws what is not plain page text
+function setLanguage(l) {
+  lang = l; T = TEXT[l];
+  document.documentElement.lang = l;
+  document.title = T.title;
+  for (const e of document.querySelectorAll('[data-t]')) e.textContent = T[e.dataset.t];
+  for (const e of document.querySelectorAll('[data-label]')) e.setAttribute('aria-label', T[e.dataset.label]);
+  for (const e of document.querySelectorAll('[data-title]')) e.title = T[e.dataset.title];
+  for (const e of document.querySelectorAll('.lang')) { e.textContent = T.other; e.lang = l === 'es' ? 'en' : 'es'; }
+  const finger = matchMedia('(hover:none) and (pointer:coarse)').matches;
+  $('keys').replaceChildren(...T[finger ? 'touch' : 'mouse'].flatMap(([k, v]) => {
+    const a = document.createElement('dt'), b = document.createElement('dd');
+    a.textContent = k; b.textContent = v;
+    return [a, b];
+  }));
+  for (const f of onLanguage) f();
+}
+setLanguage(lang);
+for (const e of document.querySelectorAll('.lang')) e.addEventListener('click', () => {
+  setLanguage(lang === 'es' ? 'en' : 'es');
+  try { localStorage.setItem('la-guaira-lang', lang); } catch {}
+});
+
+/* ---------- loading screen ---------- */
+let ready = false;
+function fail(key) {
+  const e = $('error');
+  if (!e.textContent) e.textContent = T[key];
+  e.style.display = 'grid';
+}
+addEventListener('error', () => { if (!ready) fail('failed'); });
+let step = 0;
+async function progress() {            // shows the next step, then lets the browser draw it
+  $('loading').querySelector('span').textContent = T.steps[step++];
+  $('bar').firstChild.style.transform = `scaleX(${step / (T.steps.length + 1)})`;
+  await new Promise(done => { requestAnimationFrame(() => setTimeout(done)); setTimeout(done, 80); });
+}
+
 const SIZE = 1000, HALF = SIZE / 2;
 const GROUND = 3;       // height of the flat ground above the sea
 const BASE = -14;       // underside of the model
@@ -210,7 +367,7 @@ function greenery(x, z) {
 /* ---------- scene ---------- */
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
-catch (e) { document.getElementById('error').style.display = 'grid'; throw e; }
+catch (e) { fail('noWebgl'); throw e; }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -343,6 +500,7 @@ const DIRT = (() => {
   map.add(ground);
 }
 
+await progress();
 /* ---------- mountains ---------- */
 {
   const n = GRID, pos = [], col = [], idx = [];
@@ -403,6 +561,7 @@ const DIRT = (() => {
   map.add(cutMesh);
 }
 
+await progress();
 /* ---------- Caribbean Sea ---------- */
 const ripples = (() => {               // seamless normal map from a few summed waves
   const n = 256, waves = [[2,5,.3],[5,-3,.28],[-6,7,.28],[9,4,.26],[-8,-11,.24],[13,-9,.22],[6,17,.2],[-19,5,.18]];
@@ -504,6 +663,7 @@ let sea;
   }
 }
 
+await progress();
 /* ---------- roads ---------- */
 // Lays a strip along a centre line, following the ground. `shift` moves it sideways,
 // `dash` = [painted, gap] in metres breaks it up, `cap` rounds the ends.
@@ -602,6 +762,7 @@ function paved(positions, color, name, order = 2) {
   paved(flatten([[916, 257], [932, 257], [934, 278], [928, 287], [916, 287]], .14), '#b8402f', 'plaza-red', 3);
 }
 
+await progress();
 /* ---------- buildings ---------- */
 const LANDMARKS = new Set(['Casa Guipuzcoana', 'Catedral de San Pedro Apóstol', 'Fortín Castillete de La Guaira']);
 let WINDOWS;                           // material whose panes glow at night
@@ -970,6 +1131,7 @@ const GROUND_AT = (x, z) => surface(x, z);
   }
 }
 
+await progress();
 /* ---------- port and seafront structures ---------- */
 {
   // Boxes and other solids, merged into one mesh per name.
@@ -1280,15 +1442,15 @@ renderer.shadowMap.needsUpdate = true;
 
 /* ---------- day, sunset and night ---------- */
 const MOODS = [
-  { id: 'day', name: 'Día', icon: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M5 19l1.7-1.7M17.3 6.7 19 5',
+  { id: 'day', icon: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M5 19l1.7-1.7M17.3 6.7 19 5',
     dir: [850, 800, -480],             // mid-morning in June, when the sun is north of La Guaira
     high: '#2a72b8', mid: '#7fb6db', haze: '#d3e4ea', glow: '#fff1cf', orb: '#fffdf2', lit: '#ffffff', shade: '#b4c6d6',
     light: '#fff0d2', power: 3.4, above: '#d3e8f8', below: '#7d7a60', fill: 1.55, fog: .00017, sea: .42, gloss: .3, size: .021, spread: 0, stars: 0, lamps: 0, rooms: 0 },
-  { id: 'sunset', name: 'Atardecer', icon: 'M3 18h18M7 21.5h10M7.5 14.5a4.5 4.5 0 1 1 9 0M12 3v3M3.5 14.5H5M19 14.5h1.5M5.6 8.1l1.6 1.6M18.4 8.1l-1.6 1.6',
+  { id: 'sunset', icon: 'M3 18h18M7 21.5h10M7.5 14.5a4.5 4.5 0 1 1 9 0M12 3v3M3.5 14.5H5M19 14.5h1.5M5.6 8.1l1.6 1.6M18.4 8.1l-1.6 1.6',
     dir: [-1000, 235, -430],           // low over the sea, north of west
     high: '#38568f', mid: '#b9899f', haze: '#eeb48c', glow: '#ff8a3c', orb: '#fff6d8', lit: '#ffbd8e', shade: '#846a8c',
     light: '#ff9d58', power: 3.3, above: '#c3a6c4', below: '#80604e', fill: 1.4, fog: .0002, sea: .7, gloss: .46, size: .03, spread: 1.3, stars: 0, lamps: .55, rooms: .5 },
-  { id: 'night', name: 'Noche', icon: 'M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z',
+  { id: 'night', icon: 'M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z',
     dir: [-620, 640, -760],            // a bright moon over the sea
     high: '#050a1a', mid: '#0d1930', haze: '#1c2c45', glow: '#26395c', orb: '#f3f0e0', lit: '#40506e', shade: '#151e33',
     light: '#a9c0ee', power: 1.5, above: '#6f90cc', below: '#2c3550', fill: 1.05, fog: .00018, sea: .8, gloss: .42, size: .024, spread: 0, stars: 1, lamps: 1, rooms: 2.4 }];
@@ -1329,6 +1491,11 @@ function mirror(m) {                   // the sky as the sea reflects it; the su
   pmrem.dispose();
 }
 const moodButton = document.getElementById('mood');
+function nameMood() {
+  moodButton.querySelector('span').textContent = T.moods[mood];
+  moodButton.setAttribute('aria-label', T.light(T.moods[mood], T.moods[(mood + 1) % MOODS.length]));
+}
+onLanguage.push(nameMood);
 function setMood(k, instant) {
   before = MOODS[mood]; mood = k; blend = instant ? 1 : 0;
   const m = MOODS[k];
@@ -1336,8 +1503,7 @@ function setMood(k, instant) {
   applyMood(blend ? m : before, m, blend);
   document.body.dataset.mood = m.id;
   moodButton.querySelector('path').setAttribute('d', m.icon);
-  moodButton.querySelector('span').textContent = m.name;
-  moodButton.setAttribute('aria-label', `Luz: ${m.name}. Cambiar a ${MOODS[(k + 1) % MOODS.length].name}`);
+  nameMood();
 }
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const nextMood = () => setMood((mood + 1) % MOODS.length, still.matches);
@@ -1366,6 +1532,7 @@ const ROOF_N = SIZE / 2, ROOFS = new Float32Array(ROOF_N * ROOF_N);
       }
   }
 }
+await progress();
 // Planting, all instanced: palms by the shore, leafy trees in the plazas, forest on the mountains.
 // Density follows the satellite's vegetation; each tree's exact place is illustrative. A tree is
 // planted only where its whole crown clears every building and road.
@@ -1517,8 +1684,10 @@ function detailWoods() {
   const p = camera.position;
   for (const [mesh, x, z, y] of WOODS) mesh.geometry = Math.hypot(p.x - x, p.y - y, p.z - z) < NEAR_WOODS ? crownNear : crownFar;
 }
+await progress();
 /* ---------- street signs and landmark names ---------- */
 // Drawn facing the camera, never smaller than a readable size, and faded out with distance.
+let nameLabel, chosen = -1;            // chosen: index in PLACES of the open card
 const LABELS = [];                     // { sprite, px: height on screen, tall: least height in metres, range }
 {
   const font = 'system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif', Q = 3;        // Q: texture pixels per screen pixel
@@ -1557,20 +1726,24 @@ const LABELS = [];                     // { sprite, px: height on screen, tall: 
   poles.castShadow = true;
   map.add(poles);
 
-  // [name, x, z, radius searched for its highest roof, seen within this many metres]
-  for (const [name, x, z, r, range] of [
-    ['Casa Guipuzcoana', 397, 653, 22, 480], ['Catedral de San Pedro Apóstol', 783, 408, 18, 480],
-    ['Fortín Castillete de La Guaira', 621, 641, 12, 480], ['Fortín El Polvorín', 721, 977, 6, 480],
-    ['Hemiciclo', ...HEMICICLO.slice(0, 2), 12, 480], ['Terminal de La Guaira', 912, 361, 20, 480],
-    ['Plaza Bolívar', 853, 227, 3, 480], ['Plaza José María Vargas', 485, 416, 4, 480], ['Puerto de La Guaira', 170, 464, 12, 560],
-    ['Estatua de Simón Bolívar', 925, 249, 2, 170], ['Estatua de Hugo Chávez', 951, 241, 2, 170], ['Ancla', 772, 236, 2, 170]]) {
-    let top = surface(x, z);
-    for (let j = Math.floor((z - r) / 2); j <= (z + r) / 2; j++) for (let i = Math.floor((x - r) / 2); i <= (x + r) / 2; i++)
+  PLACES.forEach((p, k) => {
+    let top = surface(p.x, p.z);
+    for (let j = Math.floor((p.z - p.r) / 2); j <= (p.z + p.r) / 2; j++) for (let i = Math.floor((p.x - p.r) / 2); i <= (p.x + p.r) / 2; i++)
       if (i >= 0 && j >= 0 && i < ROOF_N && j < ROOF_N) top = Math.max(top, ROOFS[j * ROOF_N + i]);
-    label(name, x, top + 2.5, z, make([name], 14, 'rgba(23,50,60,.86)'), { range, solid: false });
-  }
+    label(p.es[0], p.x, top + 2.5, p.z, make([p[lang][0]], 14, 'rgba(23,50,60,.86)'), { range: p.range, solid: false });
+    p.label = LABELS.at(-1);
+    p.label.place = k;
+  });
+  // Names follow the language, and the chosen place stands out.
+  nameLabel = p => {
+    const on = PLACES[chosen] === p, art = make([p[lang][0]], on ? 15 : 14, on ? '#b35a00' : 'rgba(23,50,60,.86)'), l = p.label;
+    l.sprite.material.map.dispose();
+    l.sprite.material.map = art.map;
+    l.px = art.px; l.aspect = art.aspect;
+  };
 }
-const PANELS = ['north', 'help', 'info', 'stick', 'reset', 'mood'].map(id => document.getElementById(id));
+onLanguage.push(() => PLACES.forEach(nameLabel));
+const PANELS = ['help', 'mini', 'card', 'info', 'stick', 'reset', 'mood'].map(id => document.getElementById(id));
 const spot = new THREE.Vector3(), ahead = new THREE.Vector3();
 function showLabels() {
   camera.updateMatrixWorld();
@@ -1579,22 +1752,22 @@ function showLabels() {
   // Names keep clear of the panels.
   const taken = PANELS.map(p => p.getBoundingClientRect()).filter(b => b.width).map(b => [b.left, b.top, b.right, b.bottom]);
   for (const l of LABELS) {
-    l.sprite.visible = false;
+    l.sprite.visible = false; l.box = null;
     l.sprite.getWorldPosition(spot);
     const distance = spot.distanceTo(camera.position), depth = spot.sub(camera.position).dot(ahead);
-    if (distance < l.range && depth > camera.near * 1.5) near.push([l, distance, depth]);
+    if ((distance < l.range || l.place === chosen && chosen >= 0) && depth > camera.near * 1.5) near.push([l, distance, depth]);
   }
   // Nearest first; one that would cover another already shown waits its turn.
-  near.sort((a, b) => a[1] - b[1]);
+  near.sort((a, b) => (b[0].place === chosen) - (a[0].place === chosen) || a[1] - b[1]);
   for (const [l, distance, depth] of near) {
     const h = Math.max(l.tall, l.px * depth * perPixel), H = h / depth / perPixel, W = H * l.aspect;
     l.sprite.getWorldPosition(spot).project(camera);
     const x = (spot.x + 1) / 2 * innerWidth, y = (1 - spot.y) / 2 * innerHeight, box = [x - W / 2 - 4, y - H - 4, x + W / 2 + 4, y + 4];
     if (box[2] < 0 || box[0] > innerWidth || box[3] < 0 || box[1] > innerHeight) continue;
     if (taken.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
-    taken.push(box);
+    taken.push(box); l.box = box;
     l.sprite.scale.set(h * l.aspect, h, 1);
-    l.sprite.material.opacity = 1 - smooth(l.range * .8, l.range, distance);
+    l.sprite.material.opacity = l.place === chosen ? 1 : 1 - smooth(l.range * .8, l.range, distance);
     l.sprite.visible = true;
   }
 }
@@ -1664,8 +1837,8 @@ const held = new Set(), stick = { x: 0, y: 0 };
 let fast = false, touched = false;
 addEventListener('keydown', e => {
   fast = e.shiftKey;
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (KEYS[e.code]) { held.add(e.code); touched = true; e.preventDefault(); }
+  if (e.ctrlKey || e.metaKey || e.altKey || welcome.open) return;
+  if (KEYS[e.code]) { held.add(e.code); touched = true; flight = null; e.preventDefault(); }
   else if (e.code === 'KeyR' && !e.repeat) resetView();
   else if (e.code === 'KeyL' && !e.repeat) nextMood();
 });
@@ -1684,7 +1857,7 @@ function pushStick(e) {
 function releaseStick() { finger = null; stick.x = stick.y = 0; knob.style.transform = ''; }
 stickEl.addEventListener('pointerdown', e => {
   if (finger !== null) return;
-  finger = e.pointerId; touched = true;
+  finger = e.pointerId; touched = true; flight = null;
   stickEl.setPointerCapture(finger);
   pushStick(e);
 });
@@ -1708,9 +1881,149 @@ function move(dt) {
   slide((pace.x * cos - pace.y * sin) * dt, 0, (-pace.x * sin - pace.y * cos) * dt);
 }
 
+/* ---------- places: cards, clicks and the mini-map ---------- */
+const welcome = $('welcome');
+let flight = null;                     // camera on its way somewhere: { t, f0, f1, c0, c1 }
+function flyTo(x, y, z, from) {        // map metres; `from` is the camera's offset
+  const f1 = new THREE.Vector3(x - HALF, y, z - HALF), c1 = f1.clone().add(from);
+  setLift(0); touched = true;
+  flight = { t: still.matches ? 1 : 0, f0: focus.clone(), f1, c0: camera.position.clone(), c1 };
+}
+function fly(dt) {
+  if (!flight) return;
+  flight.t = Math.min(1, flight.t + dt / 1.8);
+  const e = smooth(0, 1, flight.t);
+  focus.lerpVectors(flight.f0, flight.f1, e);
+  camera.position.lerpVectors(flight.c0, flight.c1, e);
+  if (flight.t === 1) flight = null;
+}
+const card = $('card'), pins = $('pins');
+PLACES.forEach(p => {
+  if (p.outline) p.ring = [...BUILDINGS, ...HILL_BUILDINGS].filter(b => b[0] === p.outline).map(b => b[4])
+    .map(f => f.reduce((ring, v, k) => (k % 2 ? ring.at(-1).push(v) : ring.push([v]), ring), []))[0];
+  const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.z); dot.setAttribute('r', 19);
+  pins.append(p.dot = dot);
+});
+function writeCard() {
+  if (chosen < 0) return;
+  [card.querySelector('h2').textContent, card.querySelector('p').textContent] = PLACES[chosen][lang];
+}
+onLanguage.push(writeCard);
+function choose(k, visit) {            // k = -1 closes the card
+  const was = chosen;
+  chosen = k;
+  for (const i of new Set([was, k])) if (i >= 0) { nameLabel(PLACES[i]); PLACES[i].dot.classList.toggle('on', i === k); }
+  card.hidden = k < 0;
+  if (k < 0) return;
+  pins.append(PLACES[k].dot);          // drawn over its neighbours
+  writeCard();
+  if (visit) approach();
+}
+function approach() {
+  const p = PLACES[chosen], tall = innerWidth <= 640 ? 1.25 : 1;     // narrow screens stand further back
+  flyTo(p.x, surface(p.x, p.z) + 3, p.z, new THREE.Vector3(...p.from).multiplyScalar(tall));
+}
+$('go').addEventListener('click', approach);
+$('next').addEventListener('click', () => choose((chosen + 1) % PLACES.length, true));
+$('prev').addEventListener('click', () => choose((chosen + PLACES.length - 1) % PLACES.length, true));
+$('shut').addEventListener('click', () => { choose(-1); $('places').focus({ preventScroll: true }); });
+$('places').addEventListener('click', () => {      // opens the place nearest to the current view
+  const far = p => Math.hypot(p.x - HALF - focus.x, p.z - HALF - focus.z);
+  choose(chosen >= 0 ? (chosen + 1) % PLACES.length : PLACES.reduce((m, p, k) => far(p) < far(PLACES[m]) ? k : m, 0), true);
+});
+addEventListener('keydown', e => { if (e.code === 'Escape' && !welcome.open && chosen >= 0) choose(-1); });
+
+// What lies under a point of the screen: a name, or the first ground or roof the line of sight meets.
+const sight = new THREE.Vector3(), PEAK = HEIGHTS.reduce((a, b) => Math.max(a, b)) + 20;
+function placeAt(px, py) {
+  for (const l of LABELS) if (l.place >= 0 && l.box && px > l.box[0] && px < l.box[2] && py > l.box[1] && py < l.box[3]) return l.place;
+  sight.set(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2, .5).unproject(camera).sub(camera.position).normalize();
+  let { x, y, z } = camera.position;
+  if (y > PEAK) {
+    if (sight.y >= 0) return -1;
+    const s = (y - PEAK) / -sight.y;
+    x += sight.x * s; y -= y - PEAK; z += sight.z * s;
+  }
+  for (let k = 0; k < 2000; k++, x += sight.x * 1.5, y += sight.y * 1.5, z += sight.z * 1.5) {
+    if (y < 0 || y > PEAK) return -1;
+    const mx = x + HALF, mz = z + HALF;
+    if (mx < 0 || mz < 0 || mx >= SIZE || mz >= SIZE) continue;
+    if (y > Math.max(surface(mx, mz), ROOFS[Math.floor(mz / 2) * ROOF_N + Math.floor(mx / 2)])) continue;
+    const hit = p => p.near ? Math.hypot(p.x - mx, p.z - mz) < p.near : inside(p.ring, mx, mz) || !p.last && edgeDistance(p.ring, mx, mz) < 2;
+    const first = PLACES.findIndex(p => !p.last && hit(p));          // small places before the park and port around them
+    return first >= 0 ? first : PLACES.findIndex(p => p.last && hit(p));
+  }
+  return -1;
+}
+{
+  const el = renderer.domElement;
+  let down = null, over = 0;
+  el.addEventListener('pointerdown', e => { down = down || !e.isPrimary || e.button ? { x: 1e9 } : { x: e.clientX, y: e.clientY, t: e.timeStamp }; });
+  el.addEventListener('pointerup', e => {
+    const tap = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < (e.pointerType === 'mouse' ? 5 : 12) && e.timeStamp - down.t < 500;
+    if (e.isPrimary) down = null;
+    if (!tap) return;
+    const k = placeAt(e.clientX, e.clientY);
+    if (k >= 0) choose(k);
+  });
+  el.addEventListener('pointercancel', () => { down = null; });
+  el.addEventListener('pointermove', e => {         // a hand over anything that can be clicked
+    if (e.pointerType !== 'mouse' || e.buttons || e.timeStamp - over < 60) return;
+    over = e.timeStamp;
+    el.style.cursor = placeAt(e.clientX, e.clientY) >= 0 ? 'pointer' : '';
+  });
+}
+
+{ // The mini-map, drawn once from the same data as the city.
+  const canvas = $('plan').querySelector('canvas'), g = canvas.getContext('2d'), n = canvas.width, k = n / SIZE;
+  const shape = (ring, color) => { g.fillStyle = color; g.beginPath(); for (const [x, z] of ring) g.lineTo(x, z); g.closePath(); g.fill(); };
+  const flat = f => { const ring = []; for (let i = 0; i < f.length; i += 2) ring.push([f[i], f[i + 1]]); return ring; };
+  const line = (f, w, color) => { g.strokeStyle = color; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.beginPath(); for (const [x, z] of flat(f)) g.lineTo(x, z); g.stroke(); };
+  const land = document.createElement('canvas');
+  land.width = land.height = n;
+  const lg = land.getContext('2d'), px = lg.createImageData(n, n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const x = (i + .5) / k, z = (j + .5) / k, y = surface(x, z), hill = smooth(GROUND + 1, 30, y), v = greenery(x, z) * hill;
+    const light = 1 + clamp((surface(x - 5, z - 5) - y) * -.05, -.28, .28);      // lit from the north-west
+    px.data.set([(214 - 118 * v) * light, (203 - 76 * v) * light, (180 - 104 * v) * light, 255], (j * n + i) * 4);
+  }
+  lg.putImageData(px, 0, 0);
+  g.fillStyle = '#2f86a6'; g.fillRect(0, 0, n, n);
+  g.scale(k, k);
+  g.save(); g.beginPath(); for (const [x, z] of COAST) g.lineTo(x, z); g.closePath(); g.clip(); g.drawImage(land, 0, 0, SIZE, SIZE);
+  shape(PARK, '#a9bb78'); shape(PORT, '#bfc0bd');
+  for (const [w, f] of STREETS) line(f, w, '#f4efe4');
+  for (const [w, f] of PORT_ROADS) line(f, w, '#dcdcd8');
+  for (const b of [...BUILDINGS, ...HILL_BUILDINGS]) shape(flat(b[4]), '#b4694c');
+  for (const b of [...PORT_BUILDINGS, ...SEA_BUILDINGS]) shape(flat(b[4]), '#8d9296');
+  for (const f of AVENUE) line(f, 9, '#4d5458');
+  g.restore();
+
+  $('plan').addEventListener('click', e => {
+    const box = $('plan').getBoundingClientRect(), x = (e.clientX - box.left) / box.width * SIZE, z = (e.clientY - box.top) / box.height * SIZE;
+    const far = p => Math.hypot(p.x - x, p.z - z), best = PLACES.reduce((m, p, i) => far(p) < far(PLACES[m]) ? i : m, 0);
+    if (far(PLACES[best]) < 9 / box.width * SIZE) return choose(best, true);
+    const from = camera.position.clone().sub(focus);
+    flyTo(x, surface(x, z), z, from.setLength(clamp(from.length(), 60, 420)));
+  });
+}
+const here = $('here');
+function markHere() {                  // where the camera is and which way it looks
+  const p = camera.position, turn = THREE.MathUtils.radToDeg(Math.atan2(focus.x - p.x, p.z - focus.z));
+  here.setAttribute('transform', `translate(${clamp(p.x + HALF, 32, SIZE - 32).toFixed(1)} ${clamp(p.z + HALF, 32, SIZE - 32).toFixed(1)}) rotate(${turn.toFixed(1)})`);
+}
+
+/* welcome */
+function openWelcome() { letGo(); welcome.showModal(); }
+$('again').addEventListener('click', openWelcome);
+$('start').addEventListener('click', () => welcome.close());
+welcome.addEventListener('click', e => { if (e.target === welcome) welcome.close(); });   // a click outside the box
+
 /* reset */
 function resetView() {
   letGo();
+  flight = null;
   setLift(0); tilt = 0;
   pace.set(0, 0);
   controls.enableDamping = false;     // drops any leftover spin
@@ -1726,7 +2039,8 @@ function resetView() {
   touched = false;
 }
 document.getElementById('reset').addEventListener('click', resetView);
-controls.addEventListener('start', () => { touched = true; });
+controls.addEventListener('start', () => { touched = true; flight = null; });
+renderer.domElement.addEventListener('wheel', () => { flight = null; }, { passive: true });
 
 function resize() {
   camera.aspect = innerWidth / innerHeight;
@@ -1737,7 +2051,6 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 
-const needle = document.getElementById('needle');
 let last = 0;
 renderer.setAnimationLoop(ms => {
   const dt = Math.min(.1, Math.max(0, (ms - last) / 1000));
@@ -1748,12 +2061,20 @@ renderer.setAnimationLoop(ms => {
   }
   if (blend < 1) applyMood(before, MOODS[mood], blend = Math.min(1, blend + dt / FADE));
   move(dt);
+  fly(dt);
   controls.update();
   keepOnMap(dt);
-  needle.setAttribute('transform', `rotate(${THREE.MathUtils.radToDeg(controls.getAzimuthalAngle())})`);
+  markHere();
   detailWoods();
   showLabels();
   renderer.render(scene, camera);
+  if (!ready) {                        // first picture done: lift the curtain
+    ready = true;
+    $('bar').firstChild.style.transform = 'none';
+    $('loading').classList.add('done');
+    setTimeout(() => $('loading').remove(), 600);
+    openWelcome();                     // greeting
+  }
 });
 </script>
 
