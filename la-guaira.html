@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Bryan Valente Díaz">
 <title>La Guaira antes de los terremotos de 2026 — mapa 3D</title>
 <meta name="claude:search" content="Mapa 3D interactivo de La Guaira, Venezuela: 27 kilómetros de costa, de Catia La Mar a Caribe. Se puede volar, caminar a ras de suelo, tocar lugares para leer su historia, cambiar entre día, atardecer y noche, o ver un recorrido guiado. Interactive 3D city map, like a small Google Earth, in Spanish and English.">
 <style>
@@ -31,6 +32,9 @@
   .main{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:#17323c;color:#fff;font:600 14px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
   .main:hover{background:#24505f}
   #help .soft{margin:4px 6px 0 0}
+  #help :is(h1,.by){display:inline-block;margin-right:7px}
+  #help .by{font-size:12px;font-weight:650;margin-bottom:0}
+  #welcome .by{margin:0;font-size:13px;font-weight:650}
   #mini{right:14px;top:12px;width:min(560px,calc(100vw - 390px));padding:5px;border-radius:8px;background:#e6f0f4d9;box-sizing:border-box;pointer-events:auto}
   #plan{position:relative;aspect-ratio:26880/5120;overflow:hidden;border-radius:5px;cursor:pointer;touch-action:manipulation}
   #sheet{position:absolute;left:0;top:0;width:100%;height:100%}
@@ -70,7 +74,9 @@
   #welcome .soft{min-height:44px;border-radius:22px}
   #welcome .row{flex-wrap:wrap}
   #welcome .main{white-space:nowrap}
-  .show :is(#more,#help,#stick,#reset,#mood,#plan,#places,#card .row,#card .shut){display:none}
+  .show #help>:not(.by){display:none}
+  .show #help .by{margin:0}
+  .show :is(#more,#stick,#reset,#mood,#plan,#places,#card .row,#card .shut){display:none}
   .show #mini{width:auto;background:none}
   .show #mini .row{margin:0}
   .show #tour{min-height:44px;padding:0 20px;border-radius:22px}
@@ -84,7 +90,7 @@
     #help .soft{padding:0 9px;margin-right:3px}
     #card{left:0;right:0;top:auto;bottom:0;width:auto;z-index:2;background:#f3f8fa;border-radius:14px 14px 0 0;padding-bottom:max(14px,env(safe-area-inset-bottom))}
   }
-  @media (max-height:480px) and (min-width:641px){#help{max-width:262px}#mini{width:128px}#plan{aspect-ratio:1}#sheet{width:525%}#mini .row{flex-direction:column}#mini .soft{flex:none;min-height:32px}#welcome{padding:14px 20px}#welcome p,#welcome dl{margin-bottom:10px}#card{top:12px;left:auto;right:154px;width:300px;z-index:2}}
+  @media (max-height:480px) and (min-width:641px){#help{max-width:262px}#mini{width:128px}#plan{aspect-ratio:1}#sheet{width:525%}#mini .row{flex-direction:column}#mini .soft{flex:none;min-height:32px}#welcome{padding:14px 20px}#welcome p,#welcome dl{margin-bottom:10px}#welcome .by{display:none}#card{top:12px;left:auto;right:154px;width:300px;z-index:2}}
   @media (prefers-reduced-motion:reduce){#loading,#bar i{transition:none}}
   #error{inset:0;z-index:6;background:#e6f0f4;display:none;place-content:center;text-align:center;font-size:16px;padding:24px}
 </style>
@@ -93,7 +99,7 @@
 <div id="loading" role="status"><b>La Guaira</b><span data-t="loading">Cargando el mapa…</span><div id="bar"><i></i></div></div>
 <noscript><style>#loading{display:none}</style>Este mapa necesita JavaScript. / This map needs JavaScript.</noscript>
 <div id="help" class="hud">
-  <h1>La Guaira</h1>
+  <h1>La Guaira</h1> <p class="by" data-t="by">Creado por Bryan Valente Díaz</p>
   <p data-t="before">Antes de los terremotos del 24 de junio de 2026</p>
   <button id="again" class="soft" type="button" data-t="controls">Controles</button><button class="soft lang" type="button" lang="en">English</button>
 </div>
@@ -115,12 +121,13 @@
   <h2 id="hello" data-t="hello"></h2>
   <p data-t="intro"></p>
   <dl id="keys"></dl>
-  <div class="row"><button id="start" class="main" type="button" data-t="start" autofocus></button><button id="watch" class="main" type="button" data-t="watch"></button><button class="soft lang" type="button" lang="en">English</button></div>
+  <div class="row"><button id="start" class="main" type="button" data-t="start" autofocus></button><button id="watch" class="main" type="button" data-t="watch"></button><button class="soft lang" type="button" lang="en">English</button><p class="by" data-t="by"></p></div>
 </dialog>
 
 <!-- Runs after the embedded Three.js at the end of this file (modules are deferred). -->
 <script type="module">
 /* ---------------------------------------------------------------------------
+   © 2026 Bryan Valente Díaz. Map data belongs to its sources, listed in the credits.
    LA GUAIRA — 27 km × 5 km of coast from Catia La Mar to Caribe. The middle 4.7 km (port, old town, Macuto) is modelled in most detail; the rest loads in tiles as the camera nears.  1 unit = 1 metre, no vertical exaggeration.
    Shows the city before the earthquakes of 24 June 2026.
    World axes:  +X = east,  -Z = north,  +Y = up.  Sea level is y = 0.
@@ -129,7 +136,7 @@
 --------------------------------------------------------------------------- */
 /* ---------- texts, in Spanish and English ---------- */
 const TEXT = {
-  es: { watch: 'Ver recorrido', tour: 'Recorrido', stop: 'Parar',
+  es: { by: 'Creado por Bryan Valente Díaz', watch: 'Ver recorrido', tour: 'Recorrido', stop: 'Parar',
     title: 'La Guaira antes de los terremotos de 2026 — mapa 3D', other: 'English', loading: 'Cargando el mapa…',
     steps: ['Levantando las montañas…', 'Llenando el mar…', 'Trazando las calles…', 'Construyendo las casas…', 'Montando el puerto y el malecón…', 'Plantando los árboles…', 'Encendiendo el sol…', 'Extendiendo la costa hasta Catia La Mar…', 'Llegando a Caribe…', 'Poniendo Encavas en la calle…'],
     before: 'Antes de los terremotos del 24 de junio de 2026', controls: 'Controles', places: 'Lugares', planLabel: 'Minimapa con el norte arriba. Toca un punto para ir allí.',
@@ -139,9 +146,9 @@ const TEXT = {
     touch: [['Un dedo', 'Mirar alrededor; a ras de suelo, también hacia el cielo'], ['Palanca', 'Moverte'], ['Pellizcar', 'Acercarte y alejarte'], ['Tocar un lugar', 'Leer su historia']],
     moods: ['Día', 'Atardecer', 'Noche'], light: (now, next) => `Luz: ${now}. Cambiar a ${next}`,
     noWebgl: 'Este navegador no pudo iniciar WebGL, necesario para ver el mapa 3D.', failed: 'No se pudo cargar el mapa. Recarga la página para intentarlo de nuevo.',
-    credits: 'El mapa no muestra los daños ni los cambios posteriores a los terremotos. Historia: Registro del Patrimonio Cultural, Ministerio de Cultura, IAM Venezuela, Fundación Empresas Polar, Guía CCS, fundaayc, Revista Fairway, USGS, Wikipedia y prensa local; las fechas varían según la fuente · Fortín San Carlos: contorno real; alturas y casas interiores, ilustrativas · Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa: OpenStreetMap y datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Rótulos: solo los nombres de calle presentes en los datos · Fuera del centro, alturas medidas por satélite (Google Open Buildings 2.5D Temporal, 2023); las demás, estimadas · Encavas, tráfico, peatones, kioscos, paradas, aviones, grúas, contenedores, rocas, autobuses, coches, barcos, aves, farolas y depósitos de agua ilustrativos · Estadio: contorno real y medidas publicadas del campo; gradas, techo, colores, torres de luz y pizarra, ilustrativos · Noria: posición, altura y cabinas reales; estructura, orientación y colores, ilustrativos · Iglesia de Macuto: contorno real, aspecto ilustrativo · Cielo, nubes, oleaje y luces nocturnas, ilustrativos · Densidad de la vegetación según Sentinel-2; posición y especie de cada árbol, ilustrativas · Laderas: materiales según descripciones publicadas, no casa por casa · Casa Guipuzcoana, Catedral y Castillete: contorno real, detalle según descripciones de guiaccs.com e IAM Venezuela · Textos de los lugares: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela y Wikipedia · Contenedores situados según Sentinel-2; las grúas pórtico del puerto quedan 1 km al oeste, fuera del mapa'
+    credits: 'Creado por Bryan Valente Díaz, con datos abiertos y ayuda de inteligencia artificial. El mapa no muestra los daños ni los cambios posteriores a los terremotos. Historia: Registro del Patrimonio Cultural, Ministerio de Cultura, IAM Venezuela, Fundación Empresas Polar, Guía CCS, fundaayc, Revista Fairway, USGS, Wikipedia y prensa local; las fechas varían según la fuente · Fortín San Carlos: contorno real; alturas y casas interiores, ilustrativas · Elevación: SRTM (NASA/USGS) vía Terrain Tiles · Costa: OpenStreetMap y datos Copernicus Sentinel-2 modificados (2024) · Calles y edificios: © colaboradores de OpenStreetMap, Overture Maps, Google Open Buildings y Microsoft · Rótulos: solo los nombres de calle presentes en los datos · Fuera del centro, alturas medidas por satélite (Google Open Buildings 2.5D Temporal, 2023); las demás, estimadas · Encavas, tráfico, peatones, kioscos, paradas, aviones, grúas, contenedores, rocas, autobuses, coches, barcos, aves, farolas y depósitos de agua ilustrativos · Estadio: contorno real y medidas publicadas del campo; gradas, techo, colores, torres de luz y pizarra, ilustrativos · Noria: posición, altura y cabinas reales; estructura, orientación y colores, ilustrativos · Iglesia de Macuto: contorno real, aspecto ilustrativo · Cielo, nubes, oleaje y luces nocturnas, ilustrativos · Densidad de la vegetación según Sentinel-2; posición y especie de cada árbol, ilustrativas · Laderas: materiales según descripciones publicadas, no casa por casa · Casa Guipuzcoana, Catedral y Castillete: contorno real, detalle según descripciones de guiaccs.com e IAM Venezuela · Textos de los lugares: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela y Wikipedia · Contenedores situados según Sentinel-2; las grúas pórtico del puerto quedan 1 km al oeste, fuera del mapa'
   },
-  en: { watch: 'Watch the tour', tour: 'Tour', stop: 'Stop',
+  en: { by: 'Created by Bryan Valente Díaz', watch: 'Watch the tour', tour: 'Tour', stop: 'Stop',
     title: 'La Guaira before the 2026 earthquakes — 3D map', other: 'Español', loading: 'Loading the map…',
     steps: ['Raising the mountains…', 'Filling the sea…', 'Laying out the streets…', 'Building the houses…', 'Setting up the port and seafront…', 'Planting the trees…', 'Switching on the sun…', 'Extending the coast to Catia La Mar…', 'Reaching Caribe…', 'Putting the buses on the road…'],
     before: 'Before the earthquakes of 24 June 2026', controls: 'Controls', places: 'Places', planLabel: 'Mini-map with north at the top. Tap a spot to go there.',
@@ -151,7 +158,7 @@ const TEXT = {
     touch: [['One finger', 'Look around; at street level, up at the sky too'], ['Joystick', 'Move'], ['Pinch', 'Zoom in and out'], ['Tap a place', 'Read its story']],
     moods: ['Day', 'Sunset', 'Night'], light: (now, next) => `Light: ${now}. Switch to ${next}`,
     noWebgl: 'This browser could not start WebGL, which the 3D map needs.', failed: 'The map could not be loaded. Reload the page to try again.',
-    credits: "The map does not show the damage or changes after the earthquakes. History: Registro del Patrimonio Cultural, Ministry of Culture, IAM Venezuela, Fundación Empresas Polar, Guía CCS, fundaayc, Revista Fairway, USGS, Wikipedia and local press; dates vary between sources · Fortín San Carlos: real outline; heights and inner houses are illustrative · Elevation: SRTM (NASA/USGS) via Terrain Tiles · Coast: OpenStreetMap and modified Copernicus Sentinel-2 data (2024) · Streets and buildings: © OpenStreetMap contributors, Overture Maps, Google Open Buildings and Microsoft · Street signs: only the names present in the data · Outside the centre, heights measured by satellite (Google Open Buildings 2.5D Temporal, 2023); the rest are estimates · Encava buses, traffic, people, kiosks, bus stops, planes, cranes, containers, rocks, buses, cars, boats, birds, street lamps and water tanks are illustrative · Stadium: real outline and published field dimensions; stands, roof, colours, light towers and scoreboard are illustrative · Ferris wheel: real position, height and cabins; structure, orientation and colours are illustrative · Macuto church: real outline, illustrative look · Sky, clouds, waves and night lights are illustrative · Vegetation density from Sentinel-2; the position and species of each tree are illustrative · Hillsides: materials follow published descriptions, not house by house · Casa Guipuzcoana, Cathedral and Castillete: real outline, details from descriptions by guiaccs.com and IAM Venezuela · Place descriptions: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela and Wikipedia · Containers placed from Sentinel-2; the port's gantry cranes are 1 km to the west, off the map"
+    credits: "Created by Bryan Valente Díaz, with open data and help from artificial intelligence. The map does not show the damage or changes after the earthquakes. History: Registro del Patrimonio Cultural, Ministry of Culture, IAM Venezuela, Fundación Empresas Polar, Guía CCS, fundaayc, Revista Fairway, USGS, Wikipedia and local press; dates vary between sources · Fortín San Carlos: real outline; heights and inner houses are illustrative · Elevation: SRTM (NASA/USGS) via Terrain Tiles · Coast: OpenStreetMap and modified Copernicus Sentinel-2 data (2024) · Streets and buildings: © OpenStreetMap contributors, Overture Maps, Google Open Buildings and Microsoft · Street signs: only the names present in the data · Outside the centre, heights measured by satellite (Google Open Buildings 2.5D Temporal, 2023); the rest are estimates · Encava buses, traffic, people, kiosks, bus stops, planes, cranes, containers, rocks, buses, cars, boats, birds, street lamps and water tanks are illustrative · Stadium: real outline and published field dimensions; stands, roof, colours, light towers and scoreboard are illustrative · Ferris wheel: real position, height and cabins; structure, orientation and colours are illustrative · Macuto church: real outline, illustrative look · Sky, clouds, waves and night lights are illustrative · Vegetation density from Sentinel-2; the position and species of each tree are illustrative · Hillsides: materials follow published descriptions, not house by house · Casa Guipuzcoana, Cathedral and Castillete: real outline, details from descriptions by guiaccs.com and IAM Venezuela · Place descriptions: guiaccs.com, EcuRed, UNESCO, El Nacional, El Carabobeño, El Pitazo, Radio Nacional de Venezuela and Wikipedia · Containers placed from Sentinel-2; the port's gantry cranes are 1 km to the west, off the map"
   }
 };
 // Landmarks. x, z: where the name floats; r: radius searched for the highest roof; range: how far
