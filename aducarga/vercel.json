@@ -2,9 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "aducargagroup.vercel.app" }],
-      "destination": "https://grupoaducarga.com/:path*",
+      "destination": "https://grupoaducarga.com/$1",
       "permanent": false
     }
   ],
